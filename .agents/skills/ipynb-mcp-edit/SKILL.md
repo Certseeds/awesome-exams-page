@@ -21,7 +21,11 @@ disable-model-invocation: false
 
 ## Server Facts
 
-- 服务名在 `.mcp.json` / `.claude/settings.json` 中为 `jupyter`。
+- 客户端配置位置：
+  - `.mcp.json` / `.claude/settings.json`：服务名 `jupyter`；
+  - `.agents/plugins/jupyter-mcp/mcp_config.json`（Antigravity 项目插件）：服务名 `jupyter`；
+  - `.vscode/mcp.json`：服务名 `jupyter-mcp-01`。
+  - 若当前会话未暴露任何 `notebook_*` 工具，先提示用户确认客户端已启用对应的 `jupyter` MCP 配置，不要退回整文件重写 JSON。
 - 地址：`http://127.0.0.1:32942/mcp`，transport 为 `streamable-http`。
 - 版本：cursor-notebook-mcp 0.3.1，底层 FastMCP。
 - 启动命令（在仓库根 `awesome-exams-page/` 下）：
@@ -70,7 +74,7 @@ curl -sS -D - -m 5 -X POST http://127.0.0.1:32942/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"probe","version":"0.1"}}}'
 ```
 
-返回 `mcp-session-id` 和 `serverInfo.name = notebook_mcp` 即在线。若连不上，在仓库根下启动：
+返回 `mcp-session-id` 和 `serverInfo.name = notebook_mcp` 即在线。若连不上，在仓库根下以**后台/daemon 方式**（或独立终端）启动，避免阻塞当前命令：
 
 ```bash
 pnpm jupyter:mcp
@@ -113,11 +117,10 @@ pnpm jupyter:mcp
 
 ## Repository Constraints
 
-- 不编辑 `README.md`。
+- 遵守仓库根目录 `AGENTS.md` 中的格式、LaTeX 与环境红线（包括不编辑 `README.md`、不用脚本批量校对、不用 `\boldsymbol`/`\tag`/`\text{中文}`、`$$` 之间不留空行等）。
 - notebook 路径使用仓库根下的真实源文件（如 `MA111-高等代数II/final/MA111-2024春-期末.ipynb`）；不要编辑 `jupyter/` 下由构建脚本生成的镜像。
-- 不借编辑 notebook 之名重写题面或答案的 markdown 内容；内容性问题按 `AGENTS.md` 的 LaTeX/markdown 规范做最小修复。
-- 不通过脚本批量"校对"内容；校对由模型逐题完成，MCP 只负责文件层操作。
-- notebook 内公式仍须遵守：不用 `\boldsymbol`、`\tag{}`、`\text{中文}`，`$$` 之间不留空行（详见 `AGENTS.md`）。
+- 不借编辑 notebook 之名重写题面或答案的 markdown 内容；内容性问题按 `AGENTS.md` 规范做最小修复。
+- 编辑阶段可用 `notebook_clear_all_outputs` 做单元/编辑期清输出；准备提交前的文件级内核元数据（`kernelspec`、`widgets`、`language_info`）与输出统一清理请交由 `ipynb-kernel-clear` skill。
 
 ## Completion Checklist
 
