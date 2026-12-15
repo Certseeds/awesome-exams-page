@@ -30,6 +30,8 @@
 
 ## 环境
 
+> see skills in @.agents/skills
+
 ### 前置工具
 
 + pnpm : JS 依赖
