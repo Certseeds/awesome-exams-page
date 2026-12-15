@@ -9,7 +9,7 @@ const hostURL = `https://certseeds.github.io/${repoName}/`
 export default defineConfig({
     title: "awesome-exams-page",
     description: "awesome sustech exams pages",
-    srcExclude: ['jupyter/**'],
+    srcExclude: ['jupyter/**', 'lean/**'],
     base: `/${repoName}/`,
     themeConfig: {
         // https://vitepress.dev/reference/default-theme-config
@@ -95,5 +95,11 @@ export default defineConfig({
     },
     lastUpdated: true,
     metaChunk: true,
-    vite: {}
+    vite: {
+        server: {
+            watch: {
+                ignored: ['**/.lake/**']
+            }
+        }
+    }
 })

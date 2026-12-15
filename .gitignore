@@ -521,3 +521,6 @@ $RECYCLE.BIN/
 *.doit.db
 .pnpm-store
 *.exec.sh
+
+# Lean / Lake build artifacts
+**/.lake/
