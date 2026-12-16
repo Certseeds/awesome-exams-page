@@ -36,7 +36,16 @@ disable-model-invocation: false
 
 1. 用户指定 notebook：直接使用其相对路径（带课程子目录）。
 2. 用户指定目录：先用 `find` / glob 展开为目标目录下的 `.ipynb` 文件；脚本不接受目录参数。
-3. 用户要求清理整个仓库：枚举仓库根课程源目录下的 `.ipynb` 与 `jupyter/editor.ipynb`，排除 `jupyter/` 下由构建脚本复制的课程镜像（`jupyter/<课程>/...`，见 `jupyter/.gitignore`）与 `.venv/`、`node_modules/` 等目录。
+3. 用户要求清理整个仓库：枚举仓库根课程源目录下的 `.ipynb` 与 `jupyter/editor.ipynb`，排除 `jupyter/` 下由构建脚本复制的课程镜像（`jupyter/<课程>/...`，见 `jupyter/.gitignore`）与 `.venv/`、`node_modules/`、`.vitepress/` 等目录。可直接用：
+
+   ```bash
+   find . -maxdepth 4 -name '*.ipynb' \
+     -not -path './jupyter/*' \
+     -not -path './.vitepress/*' \
+     -not -path './.venv/*' \
+     -not -path './node_modules/*' | sort
+   ```
+   （若需同时包含编辑器模板，再额外传入 `jupyter/editor.ipynb`。）
 4. 路径必须存在；不存在或拼错的路径会被静默忽略。
 
 ### 2. Run the Script
@@ -58,7 +67,7 @@ uv run python .vitepress/clean-ipynb.py "CS109-计算机编程/CS109-2023春-期
 ### 3. Verify
 
 1. 读 stderr 的 `[clean-reviewed-ipynb]` 日志和 stdout 的 `systemMessage`，确认目标数以及 `已清理` / `无需修改`；出现 `处理失败` 或 `失败:` 时先修复文件再重跑。
-2. 抽查结果：读回目标 notebook 确认：
+2. 抽查结果：批量清理时以 stderr/stdout 日志无失败为主要依据，抽查 1 个被改动的目标 notebook 的尾部或 metadata（不必把多个大 `.ipynb` 全部全文读回）确认：
    - code 单元 `execution_count` 为 `null`、`outputs` 为 `[]`；
    - `metadata` 中没有 `kernelspec` 和 `widgets`；
    - `metadata.language_info` 存在时只含 `name`；
@@ -67,10 +76,9 @@ uv run python .vitepress/clean-ipynb.py "CS109-计算机编程/CS109-2023春-期
 
 ## Repository Constraints
 
-- 不编辑 `README.md`。
-- 不通过脚本校对题面/答案内容；本脚本只清理 notebook 元数据与执行痕迹。
+- 遵守仓库根目录 `AGENTS.md` 中的红线（不编辑 `README.md`、不用脚本校对题面/答案内容；本脚本只做文件级 notebook 元数据与执行痕迹清理）。
 - 不手工维护 `jupyter/` 下由构建脚本生成的课程镜像；只清理仓库根课程源目录中的 notebook。
-- 不为此调用 jupyter MCP；清理统一走本 skill 的脚本。
+- 文件级清理统一走本 skill 的脚本，不要用 jupyter MCP 替代（MCP 不会删 `kernelspec`/`widgets`/`language_info`）。
 - 清理后不要把 kernel 元数据手工补回；`metadata.kernelspec` 应保持删除状态。
 
 ## Completion Checklist

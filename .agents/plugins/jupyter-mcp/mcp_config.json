@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "jupyter": {
+      "url": "http://127.0.0.1:32942/mcp"
+    }
+  }
+}

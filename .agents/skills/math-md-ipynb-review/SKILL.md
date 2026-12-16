@@ -24,14 +24,13 @@ disable-model-invocation: false
 
 ## Repository Constraints
 
-- 不编辑 `README.md`。
-- 不重写题目标题；只在三者不一致时做最小修复。
+- 遵守仓库根目录 `AGENTS.md` 中的格式、LaTeX 与环境红线（包括不编辑 `README.md`、不重写标题、不用脚本批量比对校对、验证一律走 `uv run python` 等）。
 - 保持 GitHub Markdown + LaTeX 风格，不借对比之名重写整份题面或答案。
-- 不通过脚本批量比对题面、答案和 notebook；应按题逐段人工对照。
 - 只修改课程源目录中的 notebook 或 markdown，不手工维护 `jupyter/` 下的镜像。
 - 重新检查 notebook 时，不要依赖过期的 cell 顺序或执行状态；先读取最新 notebook 摘要。
-- 如需编辑 notebook，优先用 notebook-aware 的方式修改单元，而不是整文件粗暴覆盖。
+- 如需编辑 notebook，通过 `ipynb-mcp-edit` skill 做单元级修改，不要整文件粗暴覆盖；完成修复并验证后，通过 `ipynb-kernel-clear` skill 做文件级清理。
 - 如果 notebook 中某题已经有图像或 `display, Math`，除非与题意冲突，否则不要因为个人偏好删掉它。
+- 文件级 `> [!WARNING]`（“此文档未经人工review”）提示单元属于人工复核状态标记，AI 自动审查过程中不要擅自删除，除非用户明确指示已人工 review 完成。
 
 ## Procedure
 
@@ -49,15 +48,15 @@ disable-model-invocation: false
 
 ### 2. Build the Fastest Comparison Baseline
 
-1. 先读取 notebook 最新摘要，确认：
+1. 先用 `notebook_get_info` / `notebook_get_outline`（或读取摘要）确认最新结构，避免一开始把整份大 `.ipynb` 原始 JSON 全量塞入上下文：
 
    - 单元顺序
    - 哪些是 markdown，哪些是 code
    - 哪些代码单元已经运行过
    - 是否已有图像输出或公式输出
 
-2. 再读取题面 markdown、答案 markdown，以及 notebook 中相关片段。
-3. 不先做全量大扫荡；先建立一个可证伪的局部判断，例如“第 5 题的 notebook 少了图像单元”或“第 3-2 题答案顺序错位”。
+2. 再读取题面 markdown、答案 markdown，并按大题/小题分批用 `notebook_read_cell` 对照相关单元。
+3. 发现可疑错位、漏题或异常时，先建立一个可证伪的局部判断（例如“第 5 题的 notebook 少了图像单元”或“第 3-2 题答案顺序错位”）再逐题核实。
 
 ### 3. Compare the High-Level Structure
 
@@ -68,18 +67,19 @@ disable-model-invocation: false
    - 代码单元（如需要）
    - 答案 markdown
 
-3. 检查 notebook 首单元是否说明来源和组织方式。
-4. 如果题面页面应暴露 notebook，顺手检查题面 markdown 是否含 `has-jupyter: true`。
+3. 检查顶部说明单元是否写明来源和组织方式（如顶部有文件级 `> [!WARNING]` 未经人工 review 单元，默认保留）。
+4. 如果题面页面应暴露 notebook，检查题面 markdown 是否含 `has-jupyter: true`。
 
 ### 4. Compare Per Problem
 
 对每一道题按下面顺序核对。
 
 1. 题目是否完整迁移，公式、条件、区间、参数范围有没有丢。
-2. notebook 的代码单元是否服务于紧邻的这道题，而不是混入别题逻辑。
-3. 答案 markdown 的最终结论是否与答案源文件一致。
-4. 如果 notebook 里有 `display(Math(...))`、矩阵输出、极限值、积分值或解方程结果，检查它是否支持紧邻答案的最终结论。
-5. 如果题目适合图像表示，检查 notebook 是否已有合理的 `matplotlib` 图像，而不是只停留在生硬的符号输出。
+2. notebook 的代码单元是否服务于紧邻的这道题，且**自包含**（自带所需 `import` 与符号定义，不隐式依赖前序单元）。
+3. 代码是否兼容 JupyterLite / Pyodide（仅使用标准库及 `sympy`/`numpy`/`matplotlib`，且 `matplotlib` 图内标题、标签、图例不含中文字符）。
+4. 答案 markdown 的最终结论是否与答案源文件一致。
+5. 如果 notebook 里有 `display(Math(...))`、矩阵输出、极限值、积分值或解方程结果，检查它是否支持紧邻答案的最终结论。
+6. 如果题目适合图像表示，检查 notebook 是否已有合理的 `matplotlib` 图像，而不是只停留在生硬的符号输出。
 
 ### 5. Use the Right Branch for Mismatches
 
@@ -128,11 +128,11 @@ disable-model-invocation: false
 
 1. 做出第一处实质修改后，立刻运行最窄的验证：
 
-   - 优先运行被改的那个代码单元。
-   - 或检查 notebook 摘要/结构是否仍然正确。
+   - 用仓库根环境的 `uv run python` 验证被改的代码单元（禁止系统 `python3` 或 `uv run --with ...`；含 `matplotlib` 绘图时可设 `MPLBACKEND=Agg`）。
+   - 或用 `notebook_validate` / `notebook_get_info` 检查 notebook 结构是否仍然正确。
 
 2. 如果只是审查模式，给出基于文件位置的具体 findings。
-3. 如果做了修复，至少验证一个代表性单元，必要时再从仓库根目录运行 `pnpm jupyter:build`。
+3. 如果做了修复，至少验证一个代表性修改单元，并用 `ipynb-kernel-clear` skill 做文件级内核与输出清理。仅在需要发布前整站构建验证时再运行 `pnpm jupyter:build`（该命令会复制全量课程目录并构建整个 JupyterLite，日常单卷修复不必运行）。
 
 ## Review Output Shape
 
@@ -151,13 +151,14 @@ disable-model-invocation: false
 
 ## Completion Checklist
 
-- 已确认三份文件路径真正对应同一份试卷。
-- 已读取 notebook 最新摘要，而不是依赖旧的 cell 顺序印象。
+- 已确认三份文件路径真正对应同一份试卷，且题面 markdown 按需包含 `has-jupyter: true`。
+- 已读取 notebook 最新结构摘要，而不是依赖旧的 cell 顺序印象。
 - 已核对题目顺序、答案顺序和 notebook 单元顺序是否一致。
-- 已逐题判断代码单元是否真的服务于紧邻题目。
+- 已逐题判断代码单元是否服务于紧邻题目、是否自包含（独立 `import`/符号）、是否兼容 Pyodide（`matplotlib` 无中文乱码、无不可用依赖）。
 - 已检查关键符号结果、`display(Math(...))` 输出或图像是否支持最终答案。
 - 适合图像表示的题目，没有被错误地简化成只剩纯文本或纯符号输出。
-- 若做了修改，已做至少一个与修改直接相关的最小验证。
+- 未擅自删除文件级 `> [!WARNING]` 未经人工 review 提示单元（除非用户明确指示）。
+- 若做了修改，已用 `uv run python` 做与修改直接相关的最小验证，并通过 `ipynb-kernel-clear` 完成文件级清理。
 - 没有扩散到无关题目或无关文件。
 
 ## Example Requests
