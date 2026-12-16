@@ -23,7 +23,7 @@ disable-model-invocation: false
 ## Expected Inputs
 
 - 题面 Markdown 路径（如 `MA107-高等代数I/MA107-2025秋-期中.md`）。
-- **明确的单单元范围**：
+- **明确的单元范围**：
   - 选择题 / 填空题 / 判断题：具体单道小题号（如 `1-1`）；
   - 证明题 / 计算题 / 解答题：具体大题号（如 `1` 或 `2`，整道大题含其小问一起推进）。
   - 若用户只给了整份试卷未指定题号，先列出题目目录并按上述粒度选定下一个未完成单元，或请用户确认本次推进哪一题；**不要**在一轮里同时推进整份试卷。
@@ -62,6 +62,7 @@ lean/awesome_exams/
 
 - **为何学期目录加 `y` 前缀（如 `y2025_fall`）**：Lean 4 词法不允许未加引号的模块段以数字开头（`import ...midterm.2025_fall...` 会报 `expected decimal number`），统一用 `y<year>_<spring|fall>` 可在所有 `import` 与 `lake build` 命令中直接书写。
 - **每题独立 `defs.lean`**：不再整卷共用单个 `defs.lean`，每个单元自成一目录（`<problem>/`），避免跨题修改已锁定文件，也让单题上下文严格收口。
+- **模块命名空间隔离（强制）**：每个推进单元的 `defs.lean`、`statement.lean`、`solution.lean` 必须统一包在与路径一致的命名空间 `namespace awesome_exams.<course>.<midterm|final|quiz>.<term>.<problem> ... end awesome_exams.<course>.<midterm|final|quiz>.<term>.<problem>` 中，避免 `p1_1`、`p1_1_stmt`、`matA`、`IsSubspace` 等名称暴露在根命名空间导致多套试卷汇聚到 `awesome_exams.lean` 时发生 `already been declared` 冲突。
 - 新增模块后，在对应的聚合模块（如 `<term>.lean` / `<course>.lean` / `lean/awesome_exams.lean`）手动补齐 `public import`，确保 `lake build` 默认目标覆盖到新文件。
 
 ## Repository And Lean 4.36 Constraints
@@ -99,6 +100,8 @@ lean/awesome_exams/
 
    set_option linter.style.header false
 
+   namespace awesome_exams.ma107.midterm.y2025_fall.p1
+
    @[expose] public section
 
    /-- 第 1 题给定的系数矩阵 $A(a, b)$。 -/
@@ -109,6 +112,8 @@ lean/awesome_exams/
    def vecB : Fin 3 → ℝ := ![1, 1, 0]
 
    end
+
+   end awesome_exams.ma107.midterm.y2025_fall.p1
    ```
 
 2. `defs.lean` 归属本题独立目录，只放定义/记号/结构，不放证明，绝不写 `sorry`。
@@ -124,6 +129,8 @@ lean/awesome_exams/
 
    set_option linter.style.header false
 
+   namespace awesome_exams.ma107.midterm.y2025_fall.p1
+
    @[expose] public section
 
    /-- 第 1(i) 题命题：讨论参数 $a, b$ 取何值时方程组 $AX = B$ 有解。 -/
@@ -135,6 +142,8 @@ lean/awesome_exams/
      ∀ a b : ℝ, a + 2 * b ≠ 0 → ...
 
    end
+
+   end awesome_exams.ma107.midterm.y2025_fall.p1
    ```
 
 2. 对于**计算题 / 讨论题 / 选择填空题**：把明确结论写进命题（如精确值、充要条件、完整解集、正确选项断言等），避免退化成平凡的 `∃ ans, ...`。
@@ -177,6 +186,8 @@ lean/awesome_exams/
 
    set_option linter.style.header false
 
+   namespace awesome_exams.ma107.midterm.y2025_fall.p1
+
    public section
 
    theorem p1_1 : p1_1_stmt := by
@@ -186,6 +197,8 @@ lean/awesome_exams/
      ...
 
    end
+
+   end awesome_exams.ma107.midterm.y2025_fall.p1
    ```
 
 3. 证明约束：
@@ -214,7 +227,7 @@ lean/awesome_exams/
 ## Completion Checklist
 
 - 本次仅推进单个合规单元（选择/填空/判断为单道小题，证明/计算/解答为整道大题），未混入无关题目。
-- 路径符合 `awesome_exams/<course>/<midterm|final|quiz>/<term>/<problem>/{defs,statement,solution}.lean`（全小写 `snake_case`，学期带字母前缀如 `y2025_fall`）。
+- 路径符合 `awesome_exams/<course>/<midterm|final|quiz>/<term>/<problem>/{defs,statement,solution}.lean`（全小写 `snake_case`，学期带字母前缀如 `y2025_fall`），且三份文件均包在对应的 `namespace awesome_exams.<course>.<midterm|final|quiz>.<term>.<problem>` 内。
 - 题面抽象出的基本概念已放入本题独立的 `defs.lean`（描述性文件），与命题、解答分离。
 - `statement.lean` 以 `abbrev ..._stmt : Prop` 声明并通过 `lake build` 类型检查。
 - 已启动无原题上下文的隔离线程完成 Lean -> 自然语言反向翻译，并与原始 Markdown 题面逐项比对确认一致。
