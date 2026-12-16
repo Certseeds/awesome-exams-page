@@ -20,10 +20,10 @@ importers:
         version: 2.1.302
       '@mdit/plugin-footnote':
         specifier: ^0.23.2
-        version: 0.23.2(markdown-it@14.2.0)
+        version: 0.23.2(markdown-it@14.3.4)
       '@mdit/plugin-katex':
         specifier: ^0.25.2
-        version: 0.25.2(markdown-it@14.2.0)
+        version: 0.25.2(markdown-it@14.3.4)
       katex:
         specifier: ^0.16.47
         version: 0.16.47
@@ -724,8 +724,8 @@ packages:
     resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
     engines: {node: '>= 12.0.0'}
 
-  linkify-it@5.0.2:
-    resolution: {integrity: sha512-ONTm2jCMAVZjgQa/Fy1kScXsuOoF5NPTsoFBdE1KVIZ2vAh/r9+Bqo+0jINCBYnavTPQZz38QzFTme79ENoN3Q==}
+  linkify-it@5.0.4:
+    resolution: {integrity: sha512-LQa75vMl41qm+x6IfNJ36KR9eQwd+aKPJXe7CD1o2OWJvcWdSgN82g6uIO9JA4Z0z6jn5OLe70tcWUP/5OaLlg==}
 
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
@@ -733,8 +733,8 @@ packages:
   mark.js@8.11.1:
     resolution: {integrity: sha512-1I+1qpDt4idfgLQG+BNWmrqku+7/2bi5nLf4YwF8y8zXvmfiTBY3PV3ZibfrjBueCByROpuBjLLFCajqkgYoLQ==}
 
-  markdown-it@14.2.0:
-    resolution: {integrity: sha512-1TGiQiJVRQ3NPmZH6sx5Cfnmg6GQm9jvC1ch4TK511NjSJvjzKLzn5pPfZRNZkRPZP0HqCioSndqH8v2nRaWVQ==}
+  markdown-it@14.3.4:
+    resolution: {integrity: sha512-vUEFS8bf/dNIJm63whqq0fMbyOBtNkzyaph7AGs3TD5Mv7NHxWNw6FnG7lpHozWUVlG4gHKnZSI9ldUPDaDPHw==}
     hasBin: true
 
   mdast-util-to-hast@13.2.2:
@@ -1014,31 +1014,31 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@mdit/helper@0.23.2(markdown-it@14.2.0)':
+  '@mdit/helper@0.23.2(markdown-it@14.3.4)':
     dependencies:
       '@types/markdown-it': 14.2.0
     optionalDependencies:
-      markdown-it: 14.2.0
+      markdown-it: 14.3.4
 
-  '@mdit/plugin-footnote@0.23.2(markdown-it@14.2.0)':
+  '@mdit/plugin-footnote@0.23.2(markdown-it@14.3.4)':
     dependencies:
       '@types/markdown-it': 14.2.0
-      markdown-it: 14.2.0
+      markdown-it: 14.3.4
 
-  '@mdit/plugin-katex@0.25.2(markdown-it@14.2.0)':
+  '@mdit/plugin-katex@0.25.2(markdown-it@14.3.4)':
     dependencies:
-      '@mdit/helper': 0.23.2(markdown-it@14.2.0)
-      '@mdit/plugin-tex': 0.24.2(markdown-it@14.2.0)
+      '@mdit/helper': 0.23.2(markdown-it@14.3.4)
+      '@mdit/plugin-tex': 0.24.2(markdown-it@14.3.4)
       '@types/markdown-it': 14.2.0
       katex: 0.16.47
     optionalDependencies:
-      markdown-it: 14.2.0
+      markdown-it: 14.3.4
 
-  '@mdit/plugin-tex@0.24.2(markdown-it@14.2.0)':
+  '@mdit/plugin-tex@0.24.2(markdown-it@14.3.4)':
     dependencies:
       '@types/markdown-it': 14.2.0
     optionalDependencies:
-      markdown-it: 14.2.0
+      markdown-it: 14.3.4
 
   '@napi-rs/wasm-runtime@1.3.0(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
     dependencies:
@@ -1448,7 +1448,7 @@ snapshots:
       lightningcss-win32-arm64-msvc: 1.33.0
       lightningcss-win32-x64-msvc: 1.33.0
 
-  linkify-it@5.0.2:
+  linkify-it@5.0.4:
     dependencies:
       uc.micro: 2.1.0
 
@@ -1458,11 +1458,11 @@ snapshots:
 
   mark.js@8.11.1: {}
 
-  markdown-it@14.2.0:
+  markdown-it@14.3.4:
     dependencies:
       argparse: 2.0.1
       entities: 4.5.0
-      linkify-it: 5.0.2
+      linkify-it: 5.0.4
       mdurl: 2.1.0
       punycode.js: 2.3.1
       uc.micro: 2.1.0
