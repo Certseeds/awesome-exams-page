@@ -1,6 +1,7 @@
 module
 
 public import awesome_exams.ma107.midterm.y2025_fall.p5.defs
+public import Mathlib.LinearAlgebra.Matrix.Notation
 
 set_option linter.style.header false
 

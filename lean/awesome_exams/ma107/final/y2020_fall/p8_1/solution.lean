@@ -1,6 +1,10 @@
 module
 
 public import awesome_exams.ma107.final.y2020_fall.p8_1.statement
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Linter.Style
 
 set_option linter.style.header false
 

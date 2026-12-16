@@ -1,6 +1,11 @@
 module
 
 public import awesome_exams.ma107.final.y2020_fall.p2.statement
+import Mathlib.Algebra.Order.Archimedean.Real.Hom
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.RCLike.Lemmas
+import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Tactic.Lemma
 
 set_option linter.style.header false
 

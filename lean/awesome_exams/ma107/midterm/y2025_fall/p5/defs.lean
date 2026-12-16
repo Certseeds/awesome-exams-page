@@ -1,6 +1,8 @@
 module
 
-public import Mathlib
+public import Mathlib.LinearAlgebra.Matrix.Defs
+public import Mathlib.RingTheory.Polynomial.Basic
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 

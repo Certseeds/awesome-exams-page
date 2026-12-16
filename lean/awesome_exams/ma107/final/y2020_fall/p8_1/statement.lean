@@ -1,6 +1,8 @@
 module
 
 public import awesome_exams.ma107.final.y2020_fall.p8_1.defs
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Block
 
 set_option linter.style.header false
 

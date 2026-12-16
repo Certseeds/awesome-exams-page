@@ -1,6 +1,7 @@
 module
 
 public import awesome_exams.ma107.midterm.y2025_fall.p1.defs
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 set_option linter.style.header false
 

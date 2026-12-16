@@ -1,6 +1,7 @@
 module
 
 public import awesome_exams.ma107.final.y2020_fall.p3.statement
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 set_option linter.style.header false
 

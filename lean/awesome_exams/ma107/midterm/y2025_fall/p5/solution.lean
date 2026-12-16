@@ -1,6 +1,8 @@
 module
 
 public import awesome_exams.ma107.midterm.y2025_fall.p5.statement
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 

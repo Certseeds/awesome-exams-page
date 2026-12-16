@@ -1,6 +1,8 @@
 module
 
 public import awesome_exams.ma107.midterm.y2025_fall.p2.statement
+import Mathlib.Analysis.RCLike.Lemmas
+import Mathlib.Tactic.Lemma
 
 set_option linter.style.header false
 

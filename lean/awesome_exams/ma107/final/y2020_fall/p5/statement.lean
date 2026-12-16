@@ -1,6 +1,11 @@
 module
 
 public import awesome_exams.ma107.final.y2020_fall.p5.defs
+public import Mathlib.LinearAlgebra.Charpoly.Basic
+import Mathlib.CategoryTheory.Category.Init
+import Mathlib.Data.Rat.Floor
+import Mathlib.Tactic.Continuity.Init
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 

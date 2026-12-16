@@ -1,6 +1,7 @@
 module
 
-public import Mathlib
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 set_option linter.style.header false
 

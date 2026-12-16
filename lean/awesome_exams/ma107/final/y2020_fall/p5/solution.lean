@@ -1,6 +1,13 @@
 module
 
 public import awesome_exams.ma107.final.y2020_fall.p5.statement
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.Henselian
+import Mathlib.RingTheory.RegularLocalRing.Defs
+import Mathlib.RingTheory.SimpleRing.Principal
+import Mathlib.Tactic.Hessenberg.Charpoly
+import Mathlib.Tactic.Linter.Style
 
 set_option linter.style.header false
 

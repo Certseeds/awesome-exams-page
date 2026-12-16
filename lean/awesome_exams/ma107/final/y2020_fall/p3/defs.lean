@@ -1,6 +1,8 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.Field.Defs
+public import Mathlib.Algebra.Module.Defs
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 

@@ -1,6 +1,8 @@
 module
 
 public import awesome_exams.ma107.final.y2020_fall.p7.defs
+public import Mathlib.LinearAlgebra.Matrix.Symmetric
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 

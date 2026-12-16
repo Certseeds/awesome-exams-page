@@ -1,6 +1,9 @@
 module
 
 public import awesome_exams.ma107.midterm.y2025_fall.p6.statement
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 

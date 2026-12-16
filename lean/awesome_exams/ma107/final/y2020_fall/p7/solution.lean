@@ -1,6 +1,7 @@
 module
 
 public import awesome_exams.ma107.final.y2020_fall.p7.statement
+import Mathlib.RingTheory.SimpleRing.Principal
 
 set_option linter.style.header false
 
