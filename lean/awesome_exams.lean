@@ -1,5 +1,6 @@
 module
 
 public import awesome_exams.basic
+public import awesome_exams.ma101a
 public import awesome_exams.ma107
 public import awesome_exams.ma111
