@@ -165,7 +165,7 @@ theorem p2_c_zero : p2_c_zero_stmt := by
       push_cast
       ring
 
-theorem p2 : p2_stmt := ⟨p2_a, p2_b, p2_c,p2_c_zero⟩
+theorem p2 : p2_stmt := ⟨p2_a, p2_b, p2_c, p2_c_zero⟩
 
 end
 

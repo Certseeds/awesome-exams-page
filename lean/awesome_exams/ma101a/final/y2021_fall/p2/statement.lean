@@ -30,7 +30,8 @@ open scoped intervalIntegral
 - 2-c：严格按题面字面下界 $9$、上界 $2\pi$ 形式化（见 `defs.lean` 中的说明）；
   原函数由递推族 `F` 给出，结论为对一切 $n:\mathbb N$，
   $\int_9^{2\pi}\sin^n x\,dx=F_n(2\pi)-F_n(9)$。
-- `p2_stmt` 为三个小题结论的合取。
+- `p2_c_zero_stmt`：按常见本意 $0$ 到 $2\pi$ 补充的积分公式（奇数为 $0$，偶数为 $2\pi\frac{(2k)!}{4^k(k!)^2}$）。
+- `p2_stmt` 为上述结论的合取。
 -/
 
 /-- 2-a：$\int_0^\pi x\sin x\,dx=\pi$。 -/
