@@ -30,11 +30,15 @@
 
 这是上游项目[Awesome-Exams](https://github.com/Certseeds-Fork/awesome-exams/)的fork,
 
-使用CC BY-NC-SA 4.0协议, 目标是保存markdown格式的awesome-exams内容, 同时以其为基础构建静态站点.
+文档使用CC BY-NC-SA 4.0协议, 目标是保存markdown格式的awesome-exams内容, 同时以其为基础构建静态站点.
 
 > [!NOTE]
 >
-> 还有部分其他来源, 同样采用CC BY-NC-SA 4.0协议
+> 文档还有部分其他来源, 同样采用CC BY-NC-SA 4.0协议
+
+> [!WARNING]
+>
+> jupyter notebook ipynb 以及 lean 代码采用 AGPL-3.0-or-later 协议
 
 + [View Demo](https://certseeds.github.io/awesome-exams-page/)
 + [报告错误](https://github.com/Certseeds/awesome-exams-page/issues/new?template=bug_report.md)
