@@ -485,7 +485,7 @@ private noncomputable def condMap {m : ℕ} (a : ℂ) (r : Fin m → ℂ)
     ext j
     simp only [Pi.smul_apply, Prod.smul_fst, Prod.smul_snd, Submodule.coe_smul,
       Matrix.smul_apply, smul_eq_mul, Finset.mul_sum, mul_add, mul_sub, RingHom.id_apply]
-    ring
+    ring_nf
 
 private lemma blockMat_zero_zero {m : ℕ} (a : ℂ) (r : Fin m → ℂ) (B : Matrix (Fin m) (Fin m) ℂ) :
     blockMat a r B 0 0 = a := by simp [blockMat]

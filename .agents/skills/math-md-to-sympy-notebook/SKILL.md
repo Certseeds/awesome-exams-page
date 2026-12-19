@@ -56,8 +56,8 @@ disable-model-invocation: false
 4. 默认采用下面的顺序组织每一道题：
 
    - 题目 markdown
-   - SymPy 代码单元（仅在需要时）
    - 答案 markdown
+   - SymPy 代码单元（仅在需要时）
 
 5. 如果某道题没有自然的代码验证方式，可以直接保留“题目 + 答案”两段 markdown。
 
