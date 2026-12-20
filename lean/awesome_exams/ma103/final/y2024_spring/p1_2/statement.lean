@@ -1,0 +1,37 @@
+module
+
+public import awesome_exams.ma103.final.y2024_spring.p1_2.defs
+
+set_option linter.style.header false
+
+namespace awesome_exams.ma103.final.y2024_spring.p1_2
+
+open scoped Matrix
+
+@[expose] public section
+
+/-!
+# MA103 2024 春 期末 1-2
+
+题面：设 $A$ 为 $m \times n$ 实矩阵，$U \Sigma V^{\top}$ 为其奇异值分解，问下列断言中哪一个是假的：
+(A) $U$ 的列是 $A A^{\top}$ 的特征向量；
+(B) $V$ 的列是 $A^{\top} A$ 的特征向量；
+(C) $A A^{\top}$ 与 $A^{\top} A$ 的特征值都是实数且为正数；
+(D) $A A^{\top}$ 与 $A^{\top} A$ 有相同的正特征值集合。
+
+正确选项为 (C)：$A A^{\top}$ 与 $A^{\top} A$ 的特征值均非负，但零特征值可能出现
+（例如零矩阵的特征值全为 $0$），故不能断言所有特征值都严格为正。(A)、(B)、(D) 在
+(SVD 约定 $U$、$V$ 为正交或酉矩阵的前提下) 为真。本命题实质断言 (C) 为假：
+存在 $m \times n$ 实矩阵 $A$ 使 $A A^{\top}$ 有并非严格为正的实特征值
+（取 $m = n = 1$、$A = 0$ 即可，特征值为 $0$）。
+-/
+
+/-- 1-2：断言 (C) 为假：存在 $m \times n$ 实矩阵 $A$，使 $A A^{\top}$ 有并非严格为正的实特征值
+（反例：零矩阵的特征值 $0$）。 -/
+abbrev p1_2_stmt : Prop :=
+  ∃ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) (μ : ℝ),
+    IsEigenvalue (A * Aᵀ) μ ∧ ¬ 0 < μ
+
+end
+
+end awesome_exams.ma103.final.y2024_spring.p1_2
