@@ -1,13 +1,9 @@
 module
 
 public import awesome_exams.ma107.midterm.y2025_fall.p3.statement
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.Lemma
-import Mathlib.Tactic.Linarith.Frontend
-import Mathlib.Tactic.NormNum.Abs
-import Mathlib.Tactic.NormNum.DivMod
-import Mathlib.Tactic.NormNum.OfScientific
-import Mathlib.Tactic.Ring.RingNF
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 set_option linter.style.header false
 
@@ -15,11 +11,9 @@ set_option linter.style.header false
 # 2025 秋 高等代数 I 期中 第 3 题：解答
 
 依次证明：
-- `p3_1`：按列约定（第 $j$ 列为 $T(b_j)$ 的 $B$-坐标）定义 $T_B$，逐列计算得
-  题设显式 $4 \times 4$ 矩阵，并验证对任意 $X$，
-  $\operatorname{coordB}(T(X)) = T_B\,\operatorname{coordB}(X)$；
-- `p3_2`：由 $A$ 的行列式非零（具体地，$2 x_{10} = 0$、$2 x_{11} = 0$ 推出所有元素为零）
-  得 $\operatorname{Ker}(T) = \{0\}$。
+- `p3_1`：构造与 `basisB` 对应的坐标线性同构并由此得到 `Module.Basis (Fin 4) ℝ V`，
+  验证 `b i = basisB i` 且 `LinearMap.toMatrix b b T` 等于目标 $4 \times 4$ 矩阵；
+- `p3_2`：证明 $AX = 0 \implies X = 0$，从而 `LinearMap.ker T = ⊥`。
 -/
 
 namespace awesome_exams.ma107.midterm.y2025_fall.p3
@@ -28,26 +22,35 @@ open scoped Matrix
 
 public section
 
-/-! ### 辅助引理 -/
-
-/-- 第 3(i) 题：按列约定计算出的矩阵 $T_B$ 等于题设结果。 -/
-private lemma T_B_eq :
-    T_B = !![2, 1, -6, 3; 0, 1, 0, -3; -1, -1, 4, 0; 0, -1, 0, 5] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [T_B, T, basisB, matA, coordB, Matrix.mul_apply] <;>
-    norm_num
-
-/-- 第 3(i) 题：对任意 $X \in V$，$T(X)$ 的 $B$-坐标向量等于 $T_B$ 乘以 $X$ 的
-$B$-坐标向量（$T_B$ 的列约定所蕴含的坐标作用性质）。 -/
-private lemma coordB_T (X : V) :
-    coordB (T X) =
-      !![2, 1, -6, 3; 0, 1, 0, -3; -1, -1, 4, 0; 0, -1, 0, 5] *ᵥ coordB X := by
-  ext i
-  fin_cases i <;>
-    simp [T, matA, coordB, Matrix.mulVec, Matrix.vecMul, dotProduct,
-      Fin.sum_univ_four, Fin.sum_univ_two] <;>
+/-- 证明用：向量空间 $V$ 到基 $B$ 坐标空间 $\mathbb{R}^4$ 的线性同构。 -/
+private def coordEquivB : V ≃ₗ[ℝ] (Fin 4 → ℝ) where
+  toFun X := ![X 0 0 - X 0 1 - X 1 0, X 0 1, X 1 0, X 1 1]
+  invFun c := !![c 0 + c 1 + c 2, c 1; c 2, c 3]
+  map_add' X Y := by
+    ext i
+    fin_cases i <;> simp
     ring
+  map_smul' r X := by
+    ext i
+    fin_cases i <;> simp
+    ring
+  left_inv X := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+    ring
+  right_inv c := by
+    ext i
+    fin_cases i <;> simp
+    ring
+
+/-- 由坐标同构构造的有序基 $B$。 -/
+private noncomputable def bB : Module.Basis (Fin 4) ℝ V :=
+  Module.Basis.ofEquivFun coordEquivB
+
+private lemma bB_apply (i : Fin 4) : bB i = basisB i := by
+  ext r c
+  fin_cases i <;> fin_cases r <;> fin_cases c <;>
+    simp [bB, coordEquivB, basisB]
 
 /-- 若 $A X = 0$，则 $X = 0$。 -/
 private lemma eq_zero_of_mul_eq_zero {X : V} (hX : matA * X = 0) : X = 0 := by
@@ -59,26 +62,22 @@ private lemma eq_zero_of_mul_eq_zero {X : V} (hX : matA * X = 0) : X = 0 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp <;> linarith
 
-/-! ### 各小问的证明 -/
-
-/-- 第 3(i) 题：$T$ 在有序基 $B$ 下的矩阵表示 $T_B$ 等于题设显式矩阵，
-且坐标作用满足 $\operatorname{coordB}(T(X)) = T_B\,\operatorname{coordB}(X)$。 -/
+/-- 第 3(i) 题：`basisB` 构成有序基且 `T` 在该基下的矩阵表示等于目标 $4 \times 4$ 矩阵。 -/
 theorem p3_1 : p3_1_stmt := by
-  refine ⟨T_B_eq, ?_⟩
-  intro X
-  rw [T_B_eq]
-  exact coordB_T X
+  refine ⟨bB, bB_apply, ?_⟩
+  ext i j
+  rw [LinearMap.toMatrix_apply, bB_apply]
+  change (coordEquivB (matA * basisB j)) i = _
+  fin_cases i <;> fin_cases j <;>
+    simp [coordEquivB, matA, basisB] <;>
+    norm_num
 
-/-- 第 3(ii) 题：$T$ 的核 $\operatorname{Ker}(T) = \{0\}$，即 $AX = 0$ 仅有零解。 -/
+/-- 第 3(ii) 题：`LinearMap.ker T = ⊥`。 -/
 theorem p3_2 : p3_2_stmt := by
-  ext X
-  change T X = 0 ↔ X = 0
-  constructor
-  · intro hX
-    exact eq_zero_of_mul_eq_zero hX
-  · intro hX
-    rw [hX]
-    simp [T, matA]
+  unfold p3_2_stmt
+  rw [Submodule.eq_bot_iff]
+  intro X hX
+  exact eq_zero_of_mul_eq_zero hX
 
 end
 
