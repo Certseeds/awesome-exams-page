@@ -24,7 +24,7 @@ open scoped Topology
   故 $y\to-\infty$；因此 $x=0$ 是铅直渐近线。
   当 $x\to0^-$ 时 $e^{1/x}\to0$，函数趋于 $0$（有限），不影响结论。
 - $x\to1^\pm$：$\arctan$ 的辐角分别趋于 $\pm\infty$，故 $\arctan$ 趋于
-  $\pm\frac\pi2$，而 $e^{1/x}\to e$，左右极限有限（$\mp e\pi/2$），
+  $\pm\frac\pi2$，而 $e^{1/x}\to e$，左右极限有限（$\pm e\pi/2$），
   故 $x=1$ 不是铅直渐近线。
 - $x\to-2^\pm$：辐角分别趋于 $\mp\infty$，$e^{1/x}\to e^{-1/2}$，
   左右极限有限，故 $x=-2$ 不是铅直渐近线。

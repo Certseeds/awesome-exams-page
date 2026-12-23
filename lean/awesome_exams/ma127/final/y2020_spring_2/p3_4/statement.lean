@@ -13,11 +13,11 @@ namespace awesome_exams.ma127.final.y2020_spring_2.p3_4
 
 原题面：闭合路径 $C$ 由三条曲线组成：
 $$C_1:r(t)=(\cos t)\,i+(\sin t)\,j+t\,k,\quad 0\le t\le\frac\pi2,$$
-$$C_2:r(t)=i+\frac\pi2(1-t)\,k,\quad 0\le t\le1,$$
+$$C_2:r(t)=j+\frac\pi2(1-t)\,k,\quad 0\le t\le1,$$
 $$C_3:r(t)=t\,i+(1-t)\,j,\quad 0\le t\le1,$$
 求 $F=2x\,i+2z\,j+2y\,k$ 沿 $C$（按参数增加方向）的环量。
 
-$C_2$ 的笔误与修订口径见 `defs.lean`。沿三段分别计算：
+三段曲线首尾衔接构成闭合路径，沿三段分别计算：
 - $C_1$：$\int_0^{\pi/2}(-2\sin t\cos t+2t\cos t+2\sin t)\,dt=\pi-1$；
 - $C_2$：$\int_0^1 2\cdot(-\frac\pi2)\,dt=-\pi$；
 - $C_3$：$\int_0^1 2t\,dt=1$。

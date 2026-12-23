@@ -1,7 +1,7 @@
 module
 
 public import awesome_exams.ma117.final.y2022_fall.p4.defs
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 set_option linter.style.header false
 
@@ -18,39 +18,31 @@ open MeasureTheory
 - 4-1：求由曲线 $y=x^2-2x$、$y=0$、$x=1$、$x=3$ 围成的区域的面积；
 - 4-2：求 4-1 中区域绕 $y$ 轴旋转所得旋转体的体积。
 
-区域 $D$ 见 `defs.lean` 的 `region4`。
+区域 $D$ 见 `defs.lean` 的 `region4`。本文件直接用测度语言陈述两问：
+- 4-1：二维区域 `region4` 的二维 Lebesgue 体积测度
+  `volume region4 = ENNReal.ofReal 2`（即面积为 $2$）。
+- 4-2：三维几何旋转体 `revolveY region4` 的三维 Lebesgue 体积测度
+  `volume (revolveY region4) = ENNReal.ofReal (9 * Real.pi)`（即体积为 $9\pi$）。
 
 4-1 计算：
-$$\int_1^2(2x-x^2)\,dx+\int_2^3(x^2-2x)\,dx
-  =\left[x^2-\frac{x^3}3\right]_1^2
-   +\left[\frac{x^3}3-x^2\right]_2^3
-  =\frac23+\frac43=2.$$
-故面积写成 $\int_1^3|x^2-2x|\,dx=2$。
+$$\int_1^2(2x-x^2)\,dx+\int_2^3(x^2-2x)\,dx=\frac23+\frac43=2.$$
 
-4-2 计算（绕 $y$ 轴，圆柱壳法）：
-区域上竖条在距 $y$ 轴距离（半径）$x$ 处的高度为 $|x^2-2x|$，故
-$$V=2\pi\int_1^3 x|x^2-2x|\,dx.$$
-其中
-$\int_1^2 x(2x-x^2)\,dx=\frac{11}{12}$，
-$\int_2^3 x(x^2-2x)\,dx=\frac{43}{12}$，
-两者之和为 $\frac{54}{12}=\frac92$，所以 $V=2\pi\cdot\frac92=9\pi$。
-（也可用水平薄片/垫圈法核对：左叶 $y\in[-1,0]$ 与右叶 $y\in[0,3]$ 分别积分，
-总和同为 $9\pi$。）
+4-2 计算（水平垫圈法核对）：
+高度 $y\in[-1,0]$ 时截面为内径 $1$、外径 $1+\sqrt{1+y}$ 的圆环；
+高度 $y\in[0,3]$ 时截面为内径 $1+\sqrt{1+y}$、外径 $3$ 的圆环。
+故
+$$V=\pi\int_{-1}^0(2\sqrt{1+y}+1+y)\,dy
+ +\pi\int_0^3(7-y-2\sqrt{1+y})\,dy
+ =\frac{11\pi}{6}+\frac{43\pi}{6}=9\pi.$$
 -/
 
-/-- 第 4-1 题：区域 `region4` 由 $1\le x\le 3$ 与
-$\min(0,x^2-2x)\le y\le\max(0,x^2-2x)$ 刻画，竖直截面高度为
-$|x^2-2x|$，且面积为 2。 -/
+/-- 第 4-1 题：区域 `region4` 的二维 Lebesgue 体积（面积）为 2。 -/
 abbrev p4_1_stmt : Prop :=
-  (∀ x y : ℝ, (x, y) ∈ region4 ↔
-    1 ≤ x ∧ x ≤ 3 ∧ min 0 (curve4 x) ≤ y ∧ y ≤ max 0 (curve4 x)) ∧
-  (∀ x : ℝ, max 0 (curve4 x) - min 0 (curve4 x) = |curve4 x|) ∧
-  (∫ x in (1 : ℝ)..3, |curve4 x|) = 2
+  MeasureTheory.volume region4 = ENNReal.ofReal 2
 
-/-- 第 4-2 题：区域 $D$ 绕 $y$ 轴旋转所得旋转体体积为 $9\pi$
-（圆柱壳公式 $2\pi\int_1^3 x|x^2-2x|\,dx$）。 -/
+/-- 第 4-2 题：区域 `region4` 绕 $y$ 轴旋转所得三维旋转体的三维 Lebesgue 体积为 $9\pi$。 -/
 abbrev p4_2_stmt : Prop :=
-  2 * Real.pi * (∫ x in (1 : ℝ)..3, x * |curve4 x|) = 9 * Real.pi
+  MeasureTheory.volume (revolveY region4) = ENNReal.ofReal (9 * Real.pi)
 
 /-- 第 4 题总命题：4-1 与 4-2 的合取。 -/
 abbrev p4_stmt : Prop :=
