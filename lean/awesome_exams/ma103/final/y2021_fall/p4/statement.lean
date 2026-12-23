@@ -38,7 +38,7 @@ abbrev p4_b_stmt : Prop :=
         ((b i : cyclicSubspace T v) : V) = (T ^ (i : ℕ)) v
 
 /-- 第 4-c 题：若 `a_0 v + a_1 Tv + ... + a_{k-1} T^{k-1}v + T^k v = 0`，
-则 `T|_v` 的特征多项式为 `(-1)^k (a_0 + a_1 t + ... + a_{k-1} t^{k-1} + t^k)`。
+则 `T|_U` 的特征多项式为 `(-1)^k (a_0 + a_1 t + ... + a_{k-1} t^{k-1} + t^k)`。
 其中不变性见证 `hU` 由第 4-a 题保证。 -/
 abbrev p4_c_stmt : Prop :=
   ∀ {K V : Type} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
