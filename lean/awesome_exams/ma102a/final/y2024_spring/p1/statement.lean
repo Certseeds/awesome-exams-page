@@ -16,8 +16,9 @@ open scoped Topology
 # MA102a 2024 春 期末 第 1 题
 
 题面：设函数 $y=y(x)$ 和 $z=z(x)$ 由方程组
-$$x^3+y^3+z^3=3xyz,\qquad x+y+z=a$$
-确定，其中 $a$ 为常数，求 $\frac{dy}{dx}$ 和 $\frac{dz}{dx}$。
+$$x^3+y^3+z^3-3xyz=b,\qquad x+y+z=a$$
+确定，其中 $a,b$ 为常数且 $b\ne0$（注：原卷第一式写作 $x^3+y^3+z^3=3xyz$，已补充 $b\ne0$），
+求 $\frac{dy}{dx}$ 和 $\frac{dz}{dx}$。
 
 形式化约定：
 

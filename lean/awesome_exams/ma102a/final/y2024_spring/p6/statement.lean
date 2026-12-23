@@ -24,20 +24,24 @@ $$\left(\frac{\partial P}{\partial x}+\frac{\partial Q}{\partial y}
 形式化约定：
 
 - `Region` 抽象由正则封闭曲面围成的区域（开、连通、闭包紧、体积有限且为正）；
-- 由于 Mathlib 中的散度定理只覆盖长方体，`zeroFlux` 用 Gauss 公式的等价形式
-  “散度在 $\Omega$ 上的体积积分为零” 编码题面的外法向曲面积分为零条件；
+- `BoundarySurface` 与 `surfaceFlux S P Q R` 通过参数曲面偏导叉积直接定义外法向
+  第二型曲面积分 $\iint_{\partial\Omega} P\,dy\,dz+Q\,dz\,dx+R\,dx\,dy$；
+- 题面通量为零条件直接写作 `surfaceFlux S P Q R = 0`；
+- 由于 Mathlib 尚无一般三维正则闭曲面的散度定理，`GaussData Ω S P Q R` 显式列出
+  区域与外法向边界之间的 Gauss 散度公式；
 - `meanValue Ω f` 为 $M(f)=\dfrac{1}{V(\Omega)}\iiint_\Omega f$；
 - 结论中的点属 `closure Ω.carrier`。
 -/
 
 /-- 第 6 题：散度定理结合积分平均值定理。 -/
 abbrev p6_stmt : Prop :=
-  ∀ (Ω : Region) (P Q R f : Point3 → ℝ),
+  ∀ (Ω : Region) (S : BoundarySurface) (P Q R f : Point3 → ℝ),
     ContDiff ℝ 1 P →
     ContDiff ℝ 1 Q →
     ContDiff ℝ 1 R →
     Continuous f →
-    zeroFlux Ω P Q R →
+    GaussData Ω S P Q R →
+    surfaceFlux S P Q R = 0 →
     ∃ x0 ∈ closure Ω.carrier,
       divergence P Q R x0 = f x0 - meanValue Ω f
 

@@ -13,9 +13,9 @@ open MeasureTheory
 /-!
 # MA102a 2023 春 期末 第 8 题
 
-原题面见 `defs.lean` 的说明。原题面在不等号方向与所求锐角结论之间存在
-矛盾（按题面不等式只能得到钝角结论；圆盘上 $P=y,Q=0$ 为锐角结论的反例）。
-因此这里分别陈述两个数学上正确的结论，并以 `p8_stmt` 记录其合取：
+原题面见 `defs.lean` 的说明。原卷在不等号方向（$\partial_y P \ge \partial_x Q$）与所求锐角结论之间存在
+矛盾（按原方向只能得到钝角结论；圆盘上 $P=y,Q=0$ 为锐角结论的反例）；题面 Markdown 已修正为
+$\partial_y P \le \partial_x Q$ 并加注说明。Lean 保留两个数学上正确的结论的合取：
 
 - `p8_obtuse_stmt`：题面原不等式（$\partial_yP\ge\partial_xQ$ 且某点严格）
   推出存在边界点使 $F\cdot T<0$，即 $\theta>\frac\pi2$；

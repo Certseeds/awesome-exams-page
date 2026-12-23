@@ -16,7 +16,7 @@ public section
 /-- 第 6 题：由 Gauss 公式（散度体积积分为零）与积分平均值定理，存在
 $x_0\in\overline\Omega$ 使散度等于 $f(x_0)-M(f)$。 -/
 theorem p6 : p6_stmt := by
-  intro Ω P Q R f hP hQ hR hf hflux
+  intro Ω S P Q R f hP hQ hR hf hgauss hflux
   have hn : (1 : WithTop ℕ∞) ≠ 0 := by simp
   have hPcont : Continuous (fun x : Point3 => partialDeriv P 0 x) := by
     have h := hP.continuous_fderiv_apply hn
@@ -53,7 +53,8 @@ theorem p6 : p6_stmt := by
     have hg_eq : (∫ x in Ω.carrier, g x) =
         (∫ x in Ω.carrier, divergence P Q R x) - ∫ x in Ω.carrier, f x := by
       simpa [g] using hsub
-    have hflux' : (∫ x in Ω.carrier, divergence P Q R x) = 0 := hflux
+    have hflux' : (∫ x in Ω.carrier, divergence P Q R x) = 0 := by
+      rw [← hgauss.gauss, hflux]
     rw [hg_eq, hflux']
     ring
   have havg_eq : (⨍ x in Ω.carrier, g x ∂(volume : Measure Point3)) =

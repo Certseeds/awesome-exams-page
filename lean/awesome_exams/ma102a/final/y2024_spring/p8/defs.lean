@@ -12,7 +12,8 @@ namespace awesome_exams.ma102a.final.y2024_spring.p8
 /-!
 # MA102a 2024 春 期末 第 8 题的给定对象
 
-闭区域为 $D=\{(x,y):x^2+y^2\le 1\}$，边界为圆周
+闭区域为 $D=\{(x,y):x^2+y^2\le 1\}$，内部为开圆盘
+$\operatorname{int}D=\{(x,y):x^2+y^2<1\}$，边界为圆周
 $\partial D=\{(x,y):x^2+y^2=1\}$，环形域为
 $D_\varepsilon=\{(x,y):\varepsilon^2\le x^2+y^2\le 1\}$。
 偏导数用 `fderiv` 作用在坐标方向向量上表示。
@@ -21,6 +22,10 @@ $D_\varepsilon=\{(x,y):\varepsilon^2\le x^2+y^2\le 1\}$。
 /-- 题设的闭单位圆盘 $D=\{(x,y):x^2+y^2\le 1\}$。 -/
 def D : Set (ℝ × ℝ) :=
   {p | p.1 ^ 2 + p.2 ^ 2 ≤ 1}
+
+/-- 闭单位圆盘的内部 $\operatorname{int} D=\{(x,y):x^2+y^2<1\}$。 -/
+def openDisk : Set (ℝ × ℝ) :=
+  {p | p.1 ^ 2 + p.2 ^ 2 < 1}
 
 /-- 圆盘 $D$ 的边界圆周 $\partial D=\{(x,y):x^2+y^2=1\}$。 -/
 def boundary : Set (ℝ × ℝ) :=
@@ -42,11 +47,6 @@ noncomputable def partialY (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
 +y\dfrac{\partial f}{\partial y}\right)$。 -/
 noncomputable def integrand (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   (p.1 * partialX f p + p.2 * partialY f p) / (p.1 ^ 2 + p.2 ^ 2)
-
-/-- $f$ 在闭圆盘 $D$ 的某个开邻域上 $C^1$（从而在 $D$ 上连续、在内部有连续偏导数，
-并保证边界附近的偏导数可积）。 -/
-def C1OnNeighborhoodOfDisk (f : ℝ × ℝ → ℝ) : Prop :=
-  ∃ U : Set (ℝ × ℝ), IsOpen U ∧ D ⊆ U ∧ ContDiffOn ℝ 1 f U
 
 end
 
