@@ -2,6 +2,7 @@ module
 
 public import awesome_exams.ma101a.midterm.y2023_fall.p1.statement
 
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
@@ -292,19 +293,42 @@ theorem p1_4 : p1_4_stmt := by
     field_simp
   exact Filter.Tendsto.congr' heq.symm hsum
 
+private lemma f_eq_exp_of_ne_zero {x : ℝ} (hx : x ≠ 0) :
+    f x = Real.exp (|x| / x) := by
+  have hbase : Tendsto (fun n : ℕ => (1 + |x| / (n : ℝ)) ^ n) atTop (𝓝 (Real.exp |x|)) :=
+    Real.tendsto_one_add_div_pow_exp |x|
+  have hrpow_cont : ContinuousAt (fun y : ℝ => Real.rpow y (1 / x)) (Real.exp |x|) :=
+    Real.continuousAt_rpow_const (Real.exp |x|) (1 / x) (Or.inl (Real.exp_pos |x|).ne')
+  have hlim : Tendsto (fun n : ℕ => Real.rpow ((1 + |x| / (n : ℝ)) ^ n) (1 / x))
+      atTop (𝓝 (Real.rpow (Real.exp |x|) (1 / x))) :=
+    hrpow_cont.tendsto.comp hbase
+  have hval : Real.rpow (Real.exp |x|) (1 / x) = Real.exp (|x| / x) := by
+    change (Real.exp |x|) ^ (1 / x) = Real.exp (|x| / x)
+    rw [Real.rpow_def_of_pos (Real.exp_pos |x|), Real.log_exp]
+    congr 1
+    ring
+  rw [hval] at hlim
+  have heq : (fun n : ℕ => Real.rpow ((1 + |x| / (n : ℝ)) ^ n) (1 / x))
+      =ᶠ[atTop] (fun n : ℕ => Real.rpow (1 + |x| / (n : ℝ)) ((n : ℝ) / x)) := by
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    change ((1 + |x| / (n : ℝ)) ^ n) ^ (1 / x) = (1 + |x| / (n : ℝ)) ^ ((n : ℝ) / x)
+    have hpos : 0 ≤ 1 + |x| / (n : ℝ) := by positivity
+    rw [← Real.rpow_natCast (1 + |x| / (n : ℝ)) n, ← Real.rpow_mul hpos]
+    congr 1
+    ring
+  exact (hlim.congr' heq).limUnder_eq
+
 theorem p1_5 : p1_5_stmt := by
   constructor
   · have heq : f =ᶠ[𝓝[>] 0] (fun _ : ℝ => Real.exp 1) := by
       filter_upwards [self_mem_nhdsWithin] with x hx
-      change Real.exp (|x| / x) = Real.exp 1
-      rw [abs_of_pos hx, div_self (ne_of_gt hx)]
+      rw [f_eq_exp_of_ne_zero (ne_of_gt hx), abs_of_pos hx, div_self (ne_of_gt hx)]
     have hconst : Tendsto (fun _ : ℝ => Real.exp 1) (𝓝[>] 0) (𝓝 (Real.exp 1)) :=
       tendsto_const_nhds
     exact Filter.Tendsto.congr' heq.symm hconst
   · have heq : f =ᶠ[𝓝[<] 0] (fun _ : ℝ => Real.exp (-1)) := by
       filter_upwards [self_mem_nhdsWithin] with x hx
-      change Real.exp (|x| / x) = Real.exp (-1)
-      rw [abs_of_neg hx]
+      rw [f_eq_exp_of_ne_zero (ne_of_lt hx), abs_of_neg hx]
       have hxne : x ≠ 0 := ne_of_lt hx
       field_simp
     have hconst : Tendsto (fun _ : ℝ => Real.exp (-1)) (𝓝[<] 0)

@@ -15,8 +15,8 @@ open scoped Topology
 /-!
 # MA101a 2021 秋 期末 第 5 题（导数下极限）
 
-原题面：设函数 $f$ 在 $[a,b]$ 上可导，且 $\lim_{x\to a^+}f(x)=+\infty$。证明
-$\liminf_{x\to a^+}f'(x)=-\infty$。
+原题面：设函数 $f$ 在 $(a,b)$ 上可导，且 $\lim_{x\to a^+}f(x)=+\infty$。证明
+$\liminf_{x\to a^+}f'(x)=-\infty$。（注：早期识别稿曾作 $[a,b]$，已核对并校订为 $(a,b)$。）
 
 形式化说明：
 

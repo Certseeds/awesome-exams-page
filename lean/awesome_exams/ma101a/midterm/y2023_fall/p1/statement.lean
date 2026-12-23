@@ -35,8 +35,8 @@ open scoped Topology
 - 实数平方根为 `Real.sqrt`；$x^{1/3}$、$2^x$、$(x+1)^{x+2}$ 用 `Real.rpow`；
   三角函数为 `Real.sin`、`Real.tan`、`Real.cos`、`Real.arctan`；自然对数为
   `Real.log`；指数为 `Real.exp`。
-- 1-5 中的 $f$ 由 `defs.lean` 给出，取闭式 $e^{|x|/x}$（对 $x\ne0$ 等于题面
-  $n\to\infty$ 极限）；两结论分别为右极限 $e$ 与左极限 $e^{-1}$，
+- 1-5 中的 $f$ 由 `defs.lean` 严格按题面用 `limUnder atTop` 定义为数列极限
+  $\lim_{n\to\infty}(1+\frac{|x|}{n})^{n/x}$；两结论分别为右极限 $e$ 与左极限 $e^{-1}$，
   编码为 `p1_5_stmt` 中两个单侧极限的合取。
 - 1-6 用 `HasDerivAt ... (8 * (Real.log 2 + 3 / 2)) 1` 表示 $f$ 在 $x=1$ 处可导
   且导数为 $8(\ln 2+\frac32)$。
@@ -69,7 +69,7 @@ abbrev p1_4_stmt : Prop :=
       ((Real.rpow 2 x - 1) * Real.tan x + 2 * Real.sin x ^ 2) / x ^ 2)
     (𝓝[≠] 0) (𝓝 (2 + Real.log 2))
 
-/-- 1-5：设 $f(x)=\lim_{n\to\infty}(1+\frac{|x|}{n})^{n/x}=e^{|x|/x}$（$x\ne0$），
+/-- 1-5：设 $f(x)=\lim_{n\to\infty}(1+\frac{|x|}{n})^{n/x}$，
 则 $\lim_{x\to0^+}f(x)=e$ 且 $\lim_{x\to0^-}f(x)=e^{-1}$。 -/
 abbrev p1_5_stmt : Prop :=
   Tendsto f (𝓝[>] 0) (𝓝 (Real.exp 1)) ∧

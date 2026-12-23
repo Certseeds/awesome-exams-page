@@ -47,7 +47,8 @@ theorem p1_1 : p1_1_stmt := by
   exact hprod'.congr' heq
 
 theorem p1_2 : p1_2_stmt := by
-  intro x hx
+  intro x hxpos
+  have hx : x ≠ 0 := hxpos.ne'
   have hden : x + 1 / x ≠ 0 := by
     intro h
     have hmul : (x + 1 / x) * x = x ^ 2 + 1 := by
@@ -89,7 +90,7 @@ theorem p1_3 : p1_3_stmt := by
       (3 * Real.sin x * |Real.sin x| * Real.cos x) x := by
     simpa [Function.comp_def, mul_assoc] using hcube.comp x hsin
   unfold f1_3
-  exact h.deriv
+  exact h
 
 theorem p1_4 : p1_4_stmt := by
   have hpi : Real.pi / 2 ≠ 0 := by

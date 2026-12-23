@@ -36,21 +36,15 @@ open scoped Topology
   对 `atTop` 极限无影响）。数学上
   $(1+\frac1n)^{3n+1}=((1+\frac1n)^n)^3(1+\frac1n)\to e^3$，
   故极限值为 `Real.exp 3`。
-- 1-2：$\ln(x+\frac1x)$ 的实定义域为 $x>0$；命题对一切 $x\ne0$ 陈述。
-  在 $x\ne0$ 处，`x + 1 / x ≠ 0`（因 $x^2+1>0$），且 Mathlib 的 `Real.log`
-  在非零实数上可导（负值处为 $\ln|x|$，导数仍为 $1/x$），所以 `HasDerivAt` 对
-  所有 $x\ne0$ 成立。链式法则给出
-  $$y'=\frac{1-\frac{1}{x^2}}{x+\frac{1}{x}}.$$
-  对 $x\ne0$，
-  $\frac{1-\frac{1}{x^2}}{x+\frac{1}{x}}
+- 1-2：$\ln(x+\frac1x)$ 的实定义域为 $x>0$，命题严格在 $x>0$ 上陈述。
+  当 $x>0$ 时 $x+\frac1x>0$，链式法则给出
+  $$y'=\frac{1-\frac{1}{x^2}}{x+\frac{1}{x}}
    =\frac{(x^2-1)/x^2}{(x^2+1)/x}
-   =\frac{x^2-1}{x(x^2+1)}$，
-  两种形式等价；`p1_2_stmt` 采用有理形式 `(x ^ 2 - 1) / (x * (x ^ 2 + 1))`，
-  避免表达式中出现嵌套除法。
-- 1-3：命题编码沿用 `y2020_fall/p2` 的 2-3 风格，用 `deriv f1_3 x` 给出
-  对一切实数 $x$ 的导数公式 `3 * Real.sin x * |Real.sin x| * Real.cos x`。
-  在 $\sin x\ne0$ 处这由 $|\sin x|^3=\pm\sin^3x$ 直接得到；在 $\sin x=0$ 的点，
-  两侧都为 `0`（$|u|^3$ 在 $u=0$ 处可导且导数为 $0$）。
+   =\frac{x^2-1}{x(x^2+1)},$$
+  `p1_2_stmt` 采用等价的有理形式 `(x ^ 2 - 1) / (x * (x ^ 2 + 1))`。
+- 1-3：使用 `HasDerivAt f1_3 (3 * Real.sin x * |Real.sin x| * Real.cos x) x`
+  对一切实数 $x$ 同时断言可导性与导数值（包括 $\sin x = 0$ 的分界点，$|u|^3$ 在
+  $u = 0$ 处可导且导数为 $0$）。
 - 1-4：`Real.arctan` 在 $x\to+\infty$ 时趋于 $\pi/2$，且 `Real.log` 在
   $\pi/2>0$ 处连续，故极限为 `Real.log (Real.pi / 2)`。
 - 1-5：$f(x)=\frac{e^x\arctan x}{x}$ 的定义域为 $x\ne0$，命题显式给出该条件。
@@ -71,17 +65,16 @@ abbrev p1_1_stmt : Prop :=
     (fun n : ℕ => Real.rpow (1 + 1 / (n : ℝ)) (3 * (n : ℝ) + 1))
     atTop (𝓝 (Real.exp 3))
 
-/-- 1-2：设 $y = \ln(x+\frac{1}{x})$，则对一切 $x\ne0$ 有
-$$y' = \frac{1-\frac{1}{x^2}}{x+\frac{1}{x}} = \frac{x^2-1}{x(x^2+1)}.$$
-（原题实定义域为 $x>0$；这里按任务约定在 $x\ne0$ 上陈述，见模块文档。） -/
+/-- 1-2：设 $y = \ln(x+\frac{1}{x})$，则对一切 $x>0$ 有
+$$y' = \frac{1-\frac{1}{x^2}}{x+\frac{1}{x}} = \frac{x^2-1}{x(x^2+1)}.$$ -/
 abbrev p1_2_stmt : Prop :=
-  ∀ x : ℝ, x ≠ 0 →
+  ∀ x : ℝ, 0 < x →
     HasDerivAt f1_2 ((x ^ 2 - 1) / (x * (x ^ 2 + 1))) x
 
-/-- 1-3：设 $f(x)=|\sin x|^3$，则对一切实数 $x$ 有
+/-- 1-3：设 $f(x)=|\sin x|^3$，则对一切实数 $x$ 可导且有
 $$f'(x) = 3\sin x\,|\sin x|\,\cos x.$$ -/
 abbrev p1_3_stmt : Prop :=
-  ∀ x : ℝ, deriv f1_3 x = 3 * Real.sin x * |Real.sin x| * Real.cos x
+  ∀ x : ℝ, HasDerivAt f1_3 (3 * Real.sin x * |Real.sin x| * Real.cos x) x
 
 /-- 1-4：$\lim_{x\to+\infty}\ln(\arctan x)=\ln\frac{\pi}{2}$。 -/
 abbrev p1_4_stmt : Prop :=

@@ -11,8 +11,8 @@ namespace awesome_exams.ma101a.final.y2025_fall.p2
 /-!
 # MA101a 2025 秋 期末 第 2 题（证明题）
 
-原题面：设 $f(x) \in [a,b]$, 且 $f(a) = f(b) = 0$, 求证：
-$\exists \xi \in (a,b)$ s.t. $f'(\xi) = f(\xi)$。
+原题面：设 $f(x)$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导（注：原卷仅写作“设 $f(x) \in [a,b]$”），
+且 $f(a) = f(b) = 0$，求证：$\exists \xi \in (a,b)$ s.t. $f'(\xi) = f(\xi)$。
 
 题面“$f(x) \in [a,b]$”表述不完整，缺少对 $f$ 的连续与可导假设。
 这里按标准 Rolle 中值定理题补全假设：$a < b$，$f$ 在 $[a,b]$ 上连续，

@@ -6,7 +6,6 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Lemma
 
-
 set_option linter.style.header false
 set_option linter.dupNamespace false
 
@@ -67,6 +66,14 @@ theorem p2_b : p2_b_stmt := by
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
   norm_num
 
+/-- 2-c 证明用辅助原函数族，按分部积分递推定义。 -/
+private noncomputable def F : ℕ → ℝ → ℝ
+  | 0, x => x
+  | 1, x => -Real.cos x
+  | n + 2, x =>
+      -(Real.sin x) ^ (n + 1) * Real.cos x / ((n : ℝ) + 2) +
+        ((n : ℝ) + 1) / ((n : ℝ) + 2) * F n x
+
 private lemma hasDerivAt_F (n : ℕ) (x : ℝ) : HasDerivAt (F n) (Real.sin x ^ n) x := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>
@@ -113,20 +120,13 @@ private lemma hasDerivAt_F (n : ℕ) (x : ℝ) : HasDerivAt (F n) (Real.sin x ^ 
       rw [hcos2]
       ring
 
-theorem p2_c : p2_c_stmt := by
-  intro n
-  apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-  · intro x _
-    exact hasDerivAt_F n x
-  · exact (Real.continuous_sin.pow n).intervalIntegrable _ _
-
 private lemma F_sub_step (n : ℕ) :
     F (n + 2) (2 * Real.pi) - F (n + 2) 0 =
       ((n : ℝ) + 1) / ((n : ℝ) + 2) * (F n (2 * Real.pi) - F n 0) := by
   simp only [F, Real.sin_two_pi, Real.sin_zero, zero_pow (Nat.succ_ne_zero n)]
   ring
 
-theorem p2_c_zero : p2_c_zero_stmt := by
+theorem p2_c : p2_c_stmt := by
   have hint : ∀ n : ℕ,
       ∫ x in (0 : ℝ)..(2 * Real.pi), Real.sin x ^ n = F n (2 * Real.pi) - F n 0 := fun n =>
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hasDerivAt_F n x)
@@ -165,7 +165,7 @@ theorem p2_c_zero : p2_c_zero_stmt := by
       push_cast
       ring
 
-theorem p2 : p2_stmt := ⟨p2_a, p2_b, p2_c, p2_c_zero⟩
+theorem p2 : p2_stmt := ⟨p2_a, p2_b, p2_c⟩
 
 end
 

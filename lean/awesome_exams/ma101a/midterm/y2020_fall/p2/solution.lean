@@ -51,7 +51,7 @@ theorem p2_3 : p2_3_stmt := by
       (3 * Real.sin x * |Real.sin x| * Real.cos x) x := by
     simpa [Function.comp_def, mul_assoc] using hcube.comp x hsin
   unfold f2_3
-  exact h.deriv
+  exact h
 
 theorem p2 : p2_stmt := ⟨p2_1, p2_2, p2_3⟩
 

@@ -14,7 +14,7 @@ open scoped Topology BigOperators
 /-!
 # MA101a 2024 秋 期末 第 6 题（含参三角积分的极限）
 
-原题面：设 $f(x)$ 在区间 $[0,1]$ 上连续，证明：
+原题面：设 $f(x)$ 在区间 $[0,\frac{\pi}{2}]$ 上连续（注：原卷写作 $[0,1]$），证明：
 $$\lim \limits_{n \to \infty}
 \left(\int_0^{\frac{\pi}{2}} n\sin x\cos^{n-1}x\cdot f(x)\, dx\right)=f(0).$$
 

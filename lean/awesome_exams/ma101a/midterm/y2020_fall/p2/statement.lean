@@ -25,7 +25,7 @@ namespace awesome_exams.ma101a.midterm.y2020_fall.p2
 - 2-1 在 $x > 0$、$x \ne 1$ 上陈述；此时 `Real.log x` 有意义且非零。
 - 2-2 严格按题面字面 $y = x^2$ 并保留题面定义域 $x > 0$（$x > 0$ 对求导结论冗余、
   疑为回忆版笔误，见 `p2_2_stmt` 的说明），不擅自把函数改成 $x^x$ 等其他形式。
-- 2-3 对一切实数 $x$ 陈述，包括 $\sin x = 0$ 的点。
+- 2-3 对一切实数 $x$ 使用 `HasDerivAt` 同时陈述可导性与导数值，包括 $\sin x = 0$ 的点。
 -/
 
 /-- 第 2-1 题：函数 $y = \log_x 2 = \frac{\ln 2}{\ln x}$ 的导数为
@@ -49,14 +49,13 @@ $x$ 都成立，因此题面中的 $x > 0$ 条件对求导结论是冗余的；�
 abbrev p2_2_stmt : Prop :=
   ∀ x : ℝ, 0 < x → deriv f2_2 x = 2 * x
 
-/-- 第 2-3 题：函数 $y = |\sin x|^3$ 的导数为
+/-- 第 2-3 题：函数 $y = |\sin x|^3$ 在一切实数 $x$ 处可导且导数为
 $$y' = 3\sin x\,|\sin x|\cos x,$$
-对一切实数 $x$ 成立（包括 $\sin x = 0$ 的点，此时两边均为 $0$）。
+对一切实数 $x$ 成立（包括 $\sin x = 0$ 的点，此时导数为 $0$）。
 
-即对任意 $x : \mathbb{R}$，`deriv f2_3 x` 等于
-`3 * Real.sin x * |Real.sin x| * Real.cos x`。 -/
+即对任意 $x : \mathbb{R}$，`HasDerivAt f2_3 (3 * Real.sin x * |Real.sin x| * Real.cos x) x`。 -/
 abbrev p2_3_stmt : Prop :=
-  ∀ x : ℝ, deriv f2_3 x = 3 * Real.sin x * |Real.sin x| * Real.cos x
+  ∀ x : ℝ, HasDerivAt f2_3 (3 * Real.sin x * |Real.sin x| * Real.cos x) x
 
 /-- 第 2 题合取命题：2-1、2-2、2-3 三小问的导数结论同时成立。 -/
 abbrev p2_stmt : Prop := p2_1_stmt ∧ p2_2_stmt ∧ p2_3_stmt

@@ -524,3 +524,4 @@ $RECYCLE.BIN/
 
 # Lean / Lake build artifacts
 **/.lake/
+*.compare.md
