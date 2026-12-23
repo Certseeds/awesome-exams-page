@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Field.Defs
 public import Mathlib.LinearAlgebra.Matrix.Defs
+public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Algebra.Group.End
@@ -45,7 +46,11 @@ $$\langle e_i, e_j \rangle = j - i \qquad (1 \le i \le j \le n).$$
 - `blockAlt K`：分块对角矩阵
   $\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix} \oplus 0_3$，
   即一个 $2 \times 2$ 交错块（对角 $0$、反对角 $\pm 1$）加 $3$ 个 $1 \times 1$
-  零块（指标 $0, 1$ 构成 $2 \times 2$ 块，指标 $2, 3, 4$ 各为 $0$ 块）。
+  零块（指标 $0, 1$ 构成 $2 \times 2$ 块，指标 $2, 3, 4$ 各为 $0$ 块）；
+- `explicitBasisSym K`：8-1 给出的显式向量组
+  $f_0 = e_0 - e_1, f_1 = e_1 - e_2, f_2 = e_2 - e_3, f_3 = e_3 - e_4, f_4 = e_0 + e_4$；
+- `explicitBasisAlt K`：8-2 给出的显式向量组
+  $g_0 = e_0, g_1 = e_1, w_0 = e_0 - 2e_1 + e_2, w_1 = e_1 - 2e_2 + e_3, w_2 = e_2 - 2e_3 + e_4$。
 
 ## 参考结论（非定义内容，供命题与证明参考）
 
@@ -107,6 +112,26 @@ def blockAlt.{u} (K : Type u) [Field K] : Matrix (Fin 5) (Fin 5) K :=
     if i.val = 0 ∧ j.val = 1 then 1
     else if i.val = 1 ∧ j.val = 0 then -1
     else 0
+
+/-- 8-1 的显式基向量坐标表：第 $i$ 行是 $f_i$ 在标准基 $e_0, \dots, e_4$
+下的坐标，即 $f_0 = e_0 - e_1$，$f_1 = e_1 - e_2$，$f_2 = e_2 - e_3$，
+$f_3 = e_3 - e_4$，$f_4 = e_0 + e_4$。 -/
+def explicitBasisSym.{u} (K : Type u) [Field K] : Fin 5 → (Fin 5 → K) :=
+  ![![(1 : K), -1, 0, 0, 0],
+    ![0, 1, -1, 0, 0],
+    ![0, 0, 1, -1, 0],
+    ![0, 0, 0, 1, -1],
+    ![1, 0, 0, 0, 1]]
+
+/-- 8-2 的显式基向量坐标表：第 $i$ 行是基向量在标准基 $e_0, \dots, e_4$
+下的坐标，即 $g_0 = e_0$，$g_1 = e_1$，$w_0 = e_0 - 2e_1 + e_2$，
+$w_1 = e_1 - 2e_2 + e_3$，$w_2 = e_2 - 2e_3 + e_4$。 -/
+def explicitBasisAlt.{u} (K : Type u) [Field K] : Fin 5 → (Fin 5 → K) :=
+  ![![(1 : K), 0, 0, 0, 0],
+    ![0, 1, 0, 0, 0],
+    ![1, -2, 1, 0, 0],
+    ![0, 1, -2, 1, 0],
+    ![0, 0, 1, -2, 1]]
 
 end
 

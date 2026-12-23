@@ -29,30 +29,12 @@ w_1 = e_1 - 2e_2 + e_3,\quad w_2 = e_2 - 2e_3 + e_4,$$
 $\langle b_i, b_j \rangle$ 恰为 `blockAlt`。
 -/
 
-/-- 8-1 的显式基向量坐标表：第 $i$ 行是 $f_i$ 在标准基 $e_0,\dots,e_4$
-下的坐标。 -/
-private noncomputable def fvec.{u} (K : Type u) [Field K] : Fin 5 → (Fin 5 → K) :=
-  ![![(1 : K), -1, 0, 0, 0],
-    ![0, 1, -1, 0, 0],
-    ![0, 0, 1, -1, 0],
-    ![0, 0, 0, 1, -1],
-    ![1, 0, 0, 0, 1]]
-
-/-- 8-2 的显式基向量坐标表：第 $i$ 行是 $b_i$ 在标准基 $e_0,\dots,e_4$
-下的坐标（$g_0, g_1, w_0, w_1, w_2$）。 -/
-private noncomputable def gvec.{u} (K : Type u) [Field K] : Fin 5 → (Fin 5 → K) :=
-  ![![(1 : K), 0, 0, 0, 0],
-    ![0, 1, 0, 0, 0],
-    ![1, -2, 1, 0, 0],
-    ![0, 1, -2, 1, 0],
-    ![0, 0, 1, -2, 1]]
-
 /-- 8-1 的向量组线性无关：坐标方程给出
 $c_0 + c_4 = 0$、$-c_0 + c_1 = 0$、$-c_1 + c_2 = 0$、$-c_2 + c_3 = 0$、
 $-c_3 + c_4 = 0$，线性组合得 $2 c_0 = 0$，由 $2 \ne 0$ 得 $c_0 = 0$，
 再依次得 $c_1 = c_2 = c_3 = c_4 = 0$。 -/
-private lemma fvec_linearIndependent.{u} (K : Type u) [Field K] (h2 : (2 : K) ≠ 0) :
-    LinearIndependent K (fvec K) := by
+private lemma explicitBasisSym_linearIndependent.{u} (K : Type u) [Field K] (h2 : (2 : K) ≠ 0) :
+    LinearIndependent K (explicitBasisSym K) := by
   rw [Fintype.linearIndependent_iff]
   intro c hc
   have h0 := congrFun hc 0
@@ -60,7 +42,7 @@ private lemma fvec_linearIndependent.{u} (K : Type u) [Field K] (h2 : (2 : K) �
   have h2' := congrFun hc 2
   have h3 := congrFun hc 3
   have h4 := congrFun hc 4
-  simp only [fvec, Fin.isValue, Finset.sum_apply, Pi.smul_apply, Matrix.cons_val',
+  simp only [explicitBasisSym, Fin.isValue, Finset.sum_apply, Pi.smul_apply, Matrix.cons_val',
     Matrix.cons_val_zero, Matrix.cons_val_fin_one, smul_eq_mul, Fin.sum_univ_five,
     mul_one, Matrix.cons_val_one, mul_zero, add_zero, Matrix.cons_val,
     Pi.zero_apply, mul_neg, zero_add] at h0 h1 h2' h3 h4
@@ -79,8 +61,8 @@ private lemma fvec_linearIndependent.{u} (K : Type u) [Field K] (h2 : (2 : K) �
 $c_0 + c_2 = 0$、$c_1 - 2c_2 + c_3 = 0$、$c_2 - 2c_3 + c_4 = 0$、
 $c_3 - 2c_4 = 0$、$c_4 = 0$，自 $c_4$ 起逐次回代得所有系数为 $0$
 （不需要 $2$ 可逆）。 -/
-private lemma gvec_linearIndependent.{u} (K : Type u) [Field K] :
-    LinearIndependent K (gvec K) := by
+private lemma explicitBasisAlt_linearIndependent.{u} (K : Type u) [Field K] :
+    LinearIndependent K (explicitBasisAlt K) := by
   rw [Fintype.linearIndependent_iff]
   intro c hc
   have h0 := congrFun hc 0
@@ -88,7 +70,7 @@ private lemma gvec_linearIndependent.{u} (K : Type u) [Field K] :
   have h2' := congrFun hc 2
   have h3 := congrFun hc 3
   have h4 := congrFun hc 4
-  simp only [gvec, Fin.isValue, Finset.sum_apply, Pi.smul_apply, Matrix.cons_val',
+  simp only [explicitBasisAlt, Fin.isValue, Finset.sum_apply, Pi.smul_apply, Matrix.cons_val',
     Matrix.cons_val_zero, Matrix.cons_val_fin_one, smul_eq_mul, Fin.sum_univ_five,
     mul_one, Matrix.cons_val_one, mul_zero, add_zero, Matrix.cons_val,
     Pi.zero_apply, zero_add, mul_neg] at h0 h1 h2' h3 h4
@@ -100,37 +82,41 @@ private lemma gvec_linearIndependent.{u} (K : Type u) [Field K] :
   intro i
   fin_cases i <;> assumption
 
-/-- 8-1：当 $2 \ne 0$ 时，向量组 `fvec K` 的坐标行列式为 $2$，
+/-- 8-1：当 $2 \ne 0$ 时，显式向量组 `explicitBasisSym K` 的坐标行列式为 $2$，
 由线性无关与维数相等得到一组基；其 Gram 矩阵为对角矩阵，
 即 $\langle f_i, f_j \rangle = 0$ 对 $i \ne j$。 -/
 theorem p8_1.{u} : p8_1_stmt.{u} := by
   intro K _ h2
-  have hli : LinearIndependent K (fvec K) := fvec_linearIndependent K h2
+  have hli : LinearIndependent K (explicitBasisSym K) :=
+    explicitBasisSym_linearIndependent K h2
   have hcard : Fintype.card (Fin 5) = Module.finrank K (Fin 5 → K) := by simp
   let b : Module.Basis (Fin 5) K (Fin 5 → K) :=
     basisOfLinearIndependentOfCardEqFinrank hli hcard
-  have hb : ⇑b = fvec K := by
+  have hb : ∀ i : Fin 5, b i = explicitBasisSym K i := by
+    intro i
     simp [b, coe_basisOfLinearIndependentOfCardEqFinrank]
-  refine ⟨b, ?_⟩
+  refine ⟨⟨b, hb⟩, ?_⟩
   intro i j hij
-  rw [hb]
-  fin_cases i <;> fin_cases j <;> simp [bilSym, gSym, fvec, Fin.sum_univ_five] at hij ⊢ <;> ring
+  fin_cases i <;> fin_cases j <;>
+    simp [bilSym, gSym, explicitBasisSym, Fin.sum_univ_five] at hij ⊢ <;> ring
 
-/-- 8-2：向量组 `gvec K` 的坐标行列式为 $1$，对任意域都是一组基；
+/-- 8-2：显式向量组 `explicitBasisAlt K` 的坐标行列式为 $1$，对任意域都是一组基；
 其 Gram 矩阵逐项等于 `blockAlt K`，即一个 $2 \times 2$ 交错块与
 三个 $1 \times 1$ 零块的分块对角矩阵。 -/
 theorem p8_2.{u} : p8_2_stmt.{u} := by
   intro K _ _
-  have hli : LinearIndependent K (gvec K) := gvec_linearIndependent K
+  have hli : LinearIndependent K (explicitBasisAlt K) :=
+    explicitBasisAlt_linearIndependent K
   have hcard : Fintype.card (Fin 5) = Module.finrank K (Fin 5 → K) := by simp
   let b : Module.Basis (Fin 5) K (Fin 5 → K) :=
     basisOfLinearIndependentOfCardEqFinrank hli hcard
-  have hb : ⇑b = gvec K := by
+  have hb : ∀ i : Fin 5, b i = explicitBasisAlt K i := by
+    intro i
     simp [b, coe_basisOfLinearIndependentOfCardEqFinrank]
-  refine ⟨b, ?_⟩
+  refine ⟨⟨b, hb⟩, ?_⟩
   intro i j
-  rw [hb]
-  fin_cases i <;> fin_cases j <;> simp [bilAlt, gAlt, blockAlt, gvec, Fin.sum_univ_five] <;> ring
+  fin_cases i <;> fin_cases j <;>
+    simp [bilAlt, gAlt, blockAlt, explicitBasisAlt, Fin.sum_univ_five] <;> ring
 
 /-- 第 8 题整题：8-1 与 8-2 的合取。 -/
 theorem p8.{u} : p8_stmt.{u} := ⟨p8_1, p8_2⟩

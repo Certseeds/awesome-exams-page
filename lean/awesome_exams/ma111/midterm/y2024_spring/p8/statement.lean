@@ -18,14 +18,14 @@ namespace awesome_exams.ma111.midterm.y2024_spring.p8
 - **8-1**：$n = 5$ 且 $M$ 对称。求 $M$ 的一组显式基，使 Gram 矩阵为对角矩阵。
   对称性迫使下三角取 $\langle e_i, e_j \rangle = |j - i|$
   （`gSym` / `bilSym`，见 `defs.lean`）。本文件形式化为 `p8_1_stmt`：
-  对任意域 $K$、$(2 : K) \neq 0$（即 $2$ 在 $K$ 中可逆），存在 $K^5$ 的一组基 $b$，
-  使 $\langle b_i, b_j \rangle = 0$ 对所有 $i \neq j$，即 Gram 矩阵
-  $(\langle b_i, b_j \rangle)_{ij}$ 为对角矩阵。
+  对任意域 $K$、$(2 : K) \neq 0$（即 $2$ 在 $K$ 中可逆），显式向量组 `explicitBasisSym K`
+  构成 $K^5$ 的一组基，且对所有 $i \neq j$ 有 $\langle f_i, f_j \rangle = 0$，即 Gram 矩阵
+  为对角矩阵。
 - **8-2**：$n = 5$ 且 $M$ 交错。求 $M$ 的一组显式基，使 Gram 矩阵为分块对角矩阵，
   每块为 $2 \times 2$ 交错块（对角 $0$、反对角 $\pm 1$）或 $1 \times 1$ 零块。
   交错性迫使 $\langle e_i, e_j \rangle = j - i$（`gAlt` / `bilAlt`）。
-  本文件形式化为 `p8_2_stmt`：对任意域 $K$、$(2 : K) \neq 0$，存在 $K^5$ 的
-  一组基 $b$，使 Gram 矩阵 $(\langle b_i, b_j \rangle)_{ij}$ 逐项等于 `blockAlt K`，
+  本文件形式化为 `p8_2_stmt`：对任意域 $K$、$(2 : K) \neq 0$，显式向量组
+  `explicitBasisAlt K` 构成 $K^5$ 的一组基，且其 Gram 矩阵逐项等于 `blockAlt K`，
   即一个 $2 \times 2$ 交错块 $\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$
   与 $3$ 个 $1 \times 1$ 零块的分块对角矩阵。块次序可换（基可重排、变号），
   固定 `blockAlt` 的形状不失一般性。
@@ -44,27 +44,28 @@ namespace awesome_exams.ma111.midterm.y2024_spring.p8
 /-- 第 8-1 题（symmetric，$n = 5$）：对任意域 $K$ 且 $(2 : K) \neq 0$
 （即 $2$ 可逆），在 $K^5$（标准基 $e_i = \mathrm{Pi.single}\, i\, 1$，
 $i = 0, \dots, 4$）上考虑由 $\langle e_i, e_j \rangle = |j - i|$ 定义的
-对称双线性型 `bilSym`；存在 $K^5$ 的一组基 $b$，使 Gram 矩阵
-$(\langle b_i, b_j \rangle)_{ij}$ 为对角矩阵，即
-$\langle b_i, b_j \rangle = 0$ 对所有 $i \neq j$。
+对称双线性型 `bilSym`；显式向量组 `explicitBasisSym K` 构成 $K^5$ 的一组基，
+且其 Gram 矩阵为对角矩阵，即对所有 $i \neq j$ 有
+`bilSym K (explicitBasisSym K i) (explicitBasisSym K j) = 0`。
 
 题面所述 “$M$ symmetric” 即双线性型对称；题面只给出上三角
 $\langle e_i, e_j \rangle = j - i$（$i \le j$），对称性唯一迫使
 $\langle e_i, e_j \rangle = |j - i|$（见 `defs.lean` 的 `gSym`）。 -/
 abbrev p8_1_stmt.{u} : Prop :=
   ∀ (K : Type u) [Field K], (2 : K) ≠ 0 →
-    ∃ b : Module.Basis (Fin 5) K (Fin 5 → K),
-      ∀ i j : Fin 5, i ≠ j → bilSym K (b i) (b j) = 0
+    (∃ b : Module.Basis (Fin 5) K (Fin 5 → K),
+      ∀ i : Fin 5, b i = explicitBasisSym K i) ∧
+    (∀ i j : Fin 5, i ≠ j →
+      bilSym K (explicitBasisSym K i) (explicitBasisSym K j) = 0)
 
 /-- 第 8-2 题（alternating，$n = 5$）：对任意域 $K$ 且 $(2 : K) \neq 0$
 （即 $2$ 可逆），在 $K^5$（标准基 $e_i = \mathrm{Pi.single}\, i\, 1$，
 $i = 0, \dots, 4$）上考虑由 $\langle e_i, e_j \rangle = j - i$ 定义的
-交错双线性型 `bilAlt`；存在 $K^5$ 的一组基 $b$，使 Gram 矩阵
-$(\langle b_i, b_j \rangle)_{ij}$ 逐项等于 `blockAlt K`，即
+交错双线性型 `bilAlt`；显式向量组 `explicitBasisAlt K` 构成 $K^5$ 的一组基，
+且其 Gram 矩阵逐项等于 `blockAlt K`，即
 $\begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix} \oplus 0_3$
 （一个 $2 \times 2$ 交错块，其对角元为 $0$、反对角元为 $\pm 1$；加上三个
-$1 \times 1$ 零块）。固定块在指标 $0, 1$ 处不失一般性：基向量可重排、变号，
-使任意满足题面条件的块对角 Gram 矩阵化为 `blockAlt`。
+$1 \times 1$ 零块）。
 
 题面所述 “$M$ alternating” 即双线性型交错；题面只给出上三角
 $\langle e_i, e_j \rangle = j - i$（$i \le j$），交错性（$\langle x, x \rangle = 0$）
@@ -72,8 +73,10 @@ $\langle e_i, e_j \rangle = j - i$（$i \le j$），交错性（$\langle x, x \r
 $\langle e_i, e_j \rangle = j - i$ 对所有 $i, j$（见 `defs.lean` 的 `gAlt`）。 -/
 abbrev p8_2_stmt.{u} : Prop :=
   ∀ (K : Type u) [Field K], (2 : K) ≠ 0 →
-    ∃ b : Module.Basis (Fin 5) K (Fin 5 → K),
-      ∀ i j : Fin 5, bilAlt K (b i) (b j) = blockAlt K i j
+    (∃ b : Module.Basis (Fin 5) K (Fin 5 → K),
+      ∀ i : Fin 5, b i = explicitBasisAlt K i) ∧
+    (∀ i j : Fin 5,
+      bilAlt K (explicitBasisAlt K i) (explicitBasisAlt K j) = blockAlt K i j)
 
 /-- 第 8 题整题：8-1（对称情形下 Gram 矩阵对角化）与 8-2（交错情形下 Gram 矩阵
 化为标准分块对角形 `blockAlt`）的合取。 -/
