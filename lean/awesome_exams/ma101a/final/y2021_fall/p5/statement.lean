@@ -16,12 +16,12 @@ open scoped Topology
 # MA101a 2021 秋 期末 第 5 题（导数下极限）
 
 原题面：设函数 $f$ 在 $(a,b)$ 上可导，且 $\lim_{x\to a^+}f(x)=+\infty$。证明
-$\liminf_{x\to a^+}f'(x)=-\infty$。（注：早期识别稿曾作 $[a,b]$，已核对并校订为 $(a,b)$。）
+$\liminf_{x\to a^+}f'(x)=-\infty$。
 
 形式化说明：
 
 - 可导性形式化为在开区间 $(a,b)$ 上可导 `DifferentiableOn ℝ f (Set.Ioo a b)`，
-  并显式加入非退化区间前提 `a < b`（与当前已校订题面一致）。
+  并显式加入非退化区间前提 `a < b`。
 - `Tendsto f (𝓝[>] a) atTop` 表示 $\lim_{x\to a^+}f(x)=+\infty$。
 - 由于 `deriv f` 只在 $(a,b)$ 上有定义，结论“$\liminf_{x\to a^+}f'(x)=-\infty$”
   按以下等价条件形式化：

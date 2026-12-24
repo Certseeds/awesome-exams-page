@@ -25,11 +25,8 @@ $$C_A = \{B \in M_n(\mathbb{C}) \mid AB = BA\}.$$
 
 **口径修正（依据答案）**：
 
-- 8-2：题面写 $\dim C_A > m$（已核对原卷确为严格大于号，并在题面加注保留原貌），
-  但严格不等式不恒成立：当 $A$ 是单个
-  Jordan 块 $J_n(\lambda)$ 时 $C_A = \mathbb{C}[A]$（上三角 Toeplitz 矩阵），
-  $\dim C_A = n = m$，故“$>$”应为“$\geq$”。本文件按答案的修正版
-  `Module.finrank ℂ (CA A) ≥ (minpoly ℂ A).natDegree` 形式化。
+- 8-2：题面写作 $\dim C_A > m$，但单 Jordan 块 $A=J_n(\lambda)$ 时取等号 $\dim C_A = n = m$，
+  故按数学正确结论 `Module.finrank ℂ (CA A) ≥ (minpoly ℂ A).natDegree` 形式化。
 - 8-3：现行题面已订正为 $T(C_A) = C_{A'}$（原早期识别稿曾漏写撇号）；本文件要求
   存在可逆线性变换 $T$ 使 $T(C_A) = C_{A'}$（不限定为共轭形式）。
 

@@ -20,8 +20,7 @@ open scoped intervalIntegral Topology
 $$f(x)\le a+b\int_0^x f(t)\,dt,\quad \forall x\ge0,$$
 证明对于所有的 $x\ge0$，$f(x)\le a e^{bx}$。
 
-形式化说明：题面（已核对并将原稿哑变量笔误 $f(x)\,dx$ 修正为题面 $f(t)\,dt$）
-按标准 Gronwall 形式形式化为
+形式化说明：按标准 Gronwall 形式形式化为
 `f x ≤ a + b * ∫ t in (0 : ℝ)..x, f t`。
 另外 $f$ 在 $[0,\infty)$ 上连续写作 `ContinuousOn f (Set.Ici 0)`，$a>0,b>0$ 显式保留。
 -/

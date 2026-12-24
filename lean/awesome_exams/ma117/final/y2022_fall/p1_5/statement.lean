@@ -11,8 +11,7 @@ namespace awesome_exams.ma117.final.y2022_fall.p1_5
 /-!
 # MA117 2022 秋 期末 第 1-5 题（选择题）
 
-原题面（经核对原卷为 $\int_0^x t f(t)\,dt$ 与 $F(0)=0$）：
-设 $a<0<b$，$f$ 在 $(a,b)$ 上连续，定义
+原题面：设 $a<0<b$，$f$ 在 $(a,b)$ 上连续，定义
 $$F(x)=\begin{cases}\dfrac{\int_0^x t f(t)\,dt}{x},&x\ne0,\\ 0,&x=0.\end{cases}$$
 下列哪个说法一定正确？
 (A) $F$ 在 $(a,b)$ 上可导且 $F'$ 在 $x=0$ 不连续；

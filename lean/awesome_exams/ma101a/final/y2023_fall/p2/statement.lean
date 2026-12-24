@@ -12,7 +12,7 @@ namespace awesome_exams.ma101a.final.y2023_fall.p2
 /-!
 # MA101a 2023 秋 期末 第 2 题（本题满分 10 分）
 
-原题面（经核对原卷为 $\sin(\ln|x|)$，无倒数）：设
+原题面：设
 $f(x)=\begin{cases}x^2\sin(\ln|x|) & (x\ne0)\\0 & (x=0)\end{cases}$，
 求 $f'(x)$。
 
