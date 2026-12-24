@@ -43,8 +43,8 @@ $\operatorname{cdf}_{F(9,14)}(q_{\mathrm{high}})=1-\alpha/2=39/40$；
 - `fMeasure d1 d2` 是按显式密度定义的自由度 $(d_1,d_2)$ 的 $F$ 分布测度；
 - `IsTwoNormalSamples` 描述两样本独立且分别服从 $N(\mu_1,\sigma_1^2)$、
   $N(\mu_2,\sigma_2^2)$（样本内及两样本间相互独立）；
-- `HasFStatisticLaw` 是标准抽样分布前提：在 $H_0$ 下
-  $S_1^2/S_2^2\sim F(n_1-1,n_2-1)$，为明确可满足的统计模型前提；
+- `HasFStatisticLaw` 是标准抽样分布前提：在两独立正态样本下
+  $(S_1^2/\sigma_1^2)/(S_2^2/\sigma_2^2)\sim F(n_1-1,n_2-1)$，为明确可满足的统计模型前提；
 - `IsQuantile μ p q := cdf μ q = p` 与
   `cdfQuantile μ p := sInf {x | p ≤ cdf μ x}` 给出精确分位数定义；
   附表四位小数仅作近似注释。
@@ -109,11 +109,17 @@ noncomputable def fMeasure (d1 d2 : ℝ) : Measure ℝ :=
 noncomputable def fStatistic36 (s1sq s2sq : ℝ) : ℝ :=
   s1sq / s2sq
 
-/-- 标准抽样分布前提：在 $H_0:\sigma_1^2=\sigma_2^2$ 与独立正态样本下
-$S_1^2/S_2^2\sim F(n_1-1,n_2-1)$。 -/
-def HasFStatisticLaw (n1 n2 : ℕ) {Ω : Type*} [MeasurableSpace Ω]
+/-- 两独立样本方差比枢轴统计量
+$\frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2}$。 -/
+noncomputable def fPivot36 (σ1 σ2 : ℝ) {n1 n2 : ℕ} {Ω : Type*}
+    (X : Fin n1 → Ω → ℝ) (Y : Fin n2 → Ω → ℝ) (ω : Ω) : ℝ :=
+  (sampleVariance X ω / σ1 ^ 2) / (sampleVariance Y ω / σ2 ^ 2)
+
+/-- 标准抽样分布前提：在两独立正态样本下
+$\frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2}\sim F(n_1-1,n_2-1)$。 -/
+def HasFStatisticLaw (n1 n2 : ℕ) (σ1 σ2 : ℝ) {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (X : Fin n1 → Ω → ℝ) (Y : Fin n2 → Ω → ℝ) : Prop :=
-  HasLaw (fun ω => fStatistic36 (sampleVariance X ω) (sampleVariance Y ω))
+  HasLaw (fPivot36 σ1 σ2 X Y)
     (fMeasure ((n1 : ℝ) - 1) ((n2 : ℝ) - 1)) P
 
 /-- 精确分位数谓词：$q$ 满足 $\operatorname{cdf}_\mu(q)=p$。 -/

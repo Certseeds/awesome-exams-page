@@ -34,12 +34,26 @@ $0.62$，临界值 $t_{0.95}(3)\approx2.353$，结论同样是不拒绝。）
 形式化说明：命题用精确标准正态分位数定义临界值，表格值 $1.65$ 为其近似。
 -/
 
-/-- 3-6 题：B 的样本均值为 $121/5$，$Z$ 统计量为 $1/2$，且单侧 $5\%$
-检验不拒绝“$B$ 均值不超过 $23.8$”的原假设（因而不能说明新疗效）。 -/
+/-- 3-6 题：B 的样本均值为 $121/5$，$Z$ 统计量为 $1/2$，单侧 $5\%$ 检验不拒绝
+原假设 $H_0:\mu\le 119/5$；且在 $4$ 个独立同分布 $N(\mu,(8/5)^2)$ 样本下，
+边界 $\mu=119/5$ 时 $Z$ 严格服从标准正态分布 $N(0,1)$，复合原假设
+$H_0:\mu\le 119/5$ 下拒绝概率处处不超过 $1/20$ 并在边界处精确等于 $1/20$。 -/
 abbrev p3_6_stmt : Prop :=
   sampleMean36 data36 = 121 / 5 ∧
     zObserved36 = 1 / 2 ∧
-    ¬ RejectClaim36 zObserved36
+    ¬ RejectClaim36 zObserved36 ∧
+    (∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+        (μ : ℝ) (X : Fin 4 → Ω → ℝ),
+        (∀ i : Fin 4,
+          HasLaw (X i) (gaussianReal μ (Real.toNNReal ((8 / 5 : ℝ) ^ 2))) P) →
+        iIndepFun X P →
+        (μ = 119 / 5 →
+          HasLaw (fun ω : Ω => zStat36 (fun i : Fin 4 => X i ω))
+            (gaussianReal 0 1) P) ∧
+        (μ ≤ 119 / 5 →
+          P.real {ω : Ω | RejectClaim36 (zStat36 (fun i : Fin 4 => X i ω))} ≤ 1 / 20) ∧
+        (μ = 119 / 5 →
+          P.real {ω : Ω | RejectClaim36 (zStat36 (fun i : Fin 4 => X i ω))} = 1 / 20))
 
 end
 

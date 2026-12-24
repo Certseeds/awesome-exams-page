@@ -58,7 +58,7 @@ $[d,\infty)$ 上的概率均为 $1-\alpha$。
 - 本卷 3-6 注采用下尾定义 $P\{t(n)\le t_\alpha(n)\}=\alpha$，
   因此 (A) 的下侧分位数取 $t_{1-\alpha}(n-1)$；
 - 若按上尾定义 $P\{T>t_\alpha\}=\alpha$，公式等价写成
-  $\bar X+t_\alpha(n-1)S/\sqrt n$；
+  $\bar X-t_\alpha(n-1)S/\sqrt n$；
 - (B) 若 $\chi^2_\alpha$ 按上尾分位数定义，则 $d$ 对应
   $\chi^2_{1-\alpha}(n-1)$，上限形式不变。
 

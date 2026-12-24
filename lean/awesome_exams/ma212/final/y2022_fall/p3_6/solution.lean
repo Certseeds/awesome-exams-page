@@ -2,14 +2,9 @@ module
 
 public import awesome_exams.ma212.final.y2022_fall.p3_6.statement
 import Mathlib.Tactic.NormNum.RealSqrt
-import Aesop.Main
 import Mathlib.Tactic.Lemma
-import Mathlib.Tactic.Linter.HaveILetI
 
 set_option linter.style.header false
-set_option linter.deprecated false
-set_option linter.unusedTactic false
-set_option linter.style.haveILetI false
 set_option linter.dupNamespace false
 
 namespace awesome_exams.ma212.final.y2022_fall.p3_6
@@ -98,10 +93,10 @@ private lemma cdf_normalized {μ : Measure ℝ} [IsFiniteMeasure μ]
   have hCtop : C ≠ ∞ := measure_ne_top μ Set.univ
   have : IsProbabilityMeasure (C⁻¹ • μ) := by
     constructor
-    simp only [Measure.smul_apply, smul_eq_mul]
+    simp only [smul_apply, smul_eq_mul]
     exact ENNReal.inv_mul_cancel hC0 hCtop
   rw [ProbabilityTheory.cdf_eq_real (μ := C⁻¹ • μ) x]
-  rw [Measure.real_def, Measure.smul_apply, smul_eq_mul, ENNReal.toReal_mul]
+  rw [Measure.real_def, smul_apply, smul_eq_mul, ENNReal.toReal_mul]
   have hCpos : 0 < C.toReal := ENNReal.toReal_pos hC0 hCtop
   have hmain := mul_ofReal_cdf_eq_measure_Iic (μ := μ) x
   have hto := congrArg ENNReal.toReal hmain
@@ -120,12 +115,12 @@ private lemma continuous_cdf_of_finite_noAtoms {μ : Measure ℝ} [IsFiniteMeasu
   have hCtop : C ≠ ∞ := measure_ne_top μ Set.univ
   have : IsProbabilityMeasure ν := by
     constructor
-    simp only [ν, Measure.smul_apply, smul_eq_mul]
+    simp only [ν, smul_apply, smul_eq_mul]
     exact ENNReal.inv_mul_cancel hC0 hCtop
   have : NullSingletonClass ν := by
     constructor
     intro x
-    simp only [ν, Measure.smul_apply, smul_eq_mul, measure_singleton, mul_zero]
+    simp only [ν, smul_apply, smul_eq_mul, measure_singleton, mul_zero]
   have hfun : (fun x => (ProbabilityTheory.cdf μ) x) =
       fun x => (ProbabilityTheory.cdf ν) x := by
     funext x
@@ -133,7 +128,6 @@ private lemma continuous_cdf_of_finite_noAtoms {μ : Measure ℝ} [IsFiniteMeasu
   change Continuous (fun x => (ProbabilityTheory.cdf μ) x)
   rw [hfun]
   exact continuous_cdf_of_nullSingleton
-
 
 private noncomputable def C35 : ℝ :=
   Real.Gamma 18 / (Real.sqrt (35 * Real.pi) * Real.Gamma (35 / 2))
@@ -167,7 +161,7 @@ private lemma rpow_student35_bound (x : ℝ) :
     rw [Real.norm_eq_abs, sq_abs]
   have hbase_pos : 0 < (1 + ‖x‖ ^ 2) / 35 := by positivity
   have hge : (1 + ‖x‖ ^ 2) / 35 ≤ 1 + x ^ 2 / 35 := by
-    rw [hnorm]; norm_num; nlinarith [sq_nonneg x]
+    rw [hnorm]; nlinarith [sq_nonneg x]
   have hr : (-18 : ℝ) ≤ 0 := by norm_num
   have h1 := Real.rpow_le_rpow_of_nonpos hbase_pos hge hr
   have h2 : ((1 + ‖x‖ ^ 2) / 35) ^ (-18 : ℝ) =
@@ -205,10 +199,7 @@ private lemma integrable_studentTPDF35 :
   refine Integrable.mono' hg (measurable_studentTPDF35.aestronglyMeasurable) ?_
   filter_upwards with x
   rw [Real.norm_eq_abs, abs_of_nonneg (studentTPDF35_nonneg x), studentTPDF35_eq x]
-  calc C35 * (1 + x ^ 2 / 35) ^ (-18 : ℝ)
-      ≤ C35 * ((35 : ℝ) ^ (18 : ℝ) * (1 + ‖x‖ ^ 2) ^ (-18 : ℝ)) := by
-        exact mul_le_mul_of_nonneg_left (rpow_student35_bound x) C35_pos.le
-    _ = C35 * ((35 : ℝ) ^ (18 : ℝ) * (1 + ‖x‖ ^ 2) ^ (-18 : ℝ)) := rfl
+  exact mul_le_mul_of_nonneg_left (rpow_student35_bound x) C35_pos.le
 
 private lemma finite_studentT35 : IsFiniteMeasure (studentT 35) := by
   unfold studentT
@@ -230,8 +221,8 @@ private lemma studentT35_univ_ne_zero : (studentT 35) Set.univ ≠ 0 := by
   simp
 
 private lemma continuous_cdf_studentT35 : Continuous (ProbabilityTheory.cdf (studentT 35)) := by
-  haveI : IsFiniteMeasure (studentT 35) := finite_studentT35
-  haveI : NullSingletonClass (studentT 35) := by
+  have : IsFiniteMeasure (studentT 35) := finite_studentT35
+  have : NullSingletonClass (studentT 35) := by
     unfold studentT
     infer_instance
   exact continuous_cdf_of_finite_noAtoms studentT35_univ_ne_zero
@@ -283,7 +274,7 @@ private lemma measure_studentT35_Ioi0_eq_Iio0 :
 
 private lemma measure_studentT35_Iic0_eq_Iio0 :
     (studentT 35) (Set.Iic (0 : ℝ)) = (studentT 35) (Set.Iio (0 : ℝ)) := by
-  haveI : NullSingletonClass (studentT 35) := by
+  have : NullSingletonClass (studentT 35) := by
     unfold studentT
     infer_instance
   have hsub : Set.Iio (0 : ℝ) ⊆ Set.Iic (0 : ℝ) := by
@@ -303,24 +294,6 @@ private lemma measure_studentT35_Iic0_eq_Iio0 :
     rw [hset, MeasureTheory.measure_singleton]
   exact (MeasureTheory.measure_eq_measure_of_null_sdiff hsub hzero).symm
 
-private lemma measure_studentT35_Iic0_add_Ioi0 :
-    (studentT 35) (Set.Iic (0 : ℝ)) + (studentT 35) (Set.Ioi (0 : ℝ)) =
-      (studentT 35) Set.univ := by
-  have hdisj : Disjoint (Set.Iic (0 : ℝ)) (Set.Ioi (0 : ℝ)) := by
-    rw [Set.disjoint_left]
-    intro t h1 h2
-    change t ≤ 0 at h1
-    change 0 < t at h2
-    linarith
-  have hunion : Set.Iic (0 : ℝ) ∪ Set.Ioi (0 : ℝ) = Set.univ := by
-    ext t
-    simp only [Set.mem_union, Set.mem_Iic, Set.mem_Ioi, Set.mem_univ, iff_true]
-    rcases lt_trichotomy t 0 with h | rfl | h
-    · exact Or.inl (le_of_lt h)
-    · exact Or.inl le_rfl
-    · exact Or.inr h
-  rw [← hunion, MeasureTheory.measure_union hdisj measurableSet_Ioi]
-
 private lemma studentTPDF35_le_C35 (x : ℝ) :
     studentTPDF 35 x ≤ C35 := by
   rw [studentTPDF35_eq x]
@@ -336,7 +309,6 @@ private lemma studentTPDF35_le_C35 (x : ℝ) :
 private lemma studentTPDF35_ge_on {x : ℝ} (hxlo : 7 / 5 ≤ x) (hxhi : x ≤ 2) :
     C35 * ((35 : ℝ) / 39) ^ 18 ≤ studentTPDF 35 x := by
   rw [studentTPDF35_eq x]
-  have hxpos : 0 ≤ x := by linarith
   have hx2 : x ^ 2 ≤ 4 := by nlinarith [hxlo, hxhi]
   have hdiv : x ^ 2 / 35 ≤ 4 / 35 :=
     div_le_div_of_nonneg_right hx2 (by norm_num : (0 : ℝ) ≤ 35)
@@ -356,7 +328,7 @@ private lemma studentTPDF35_ge_on {x : ℝ} (hxlo : 7 / 5 ≤ x) (hxhi : x ≤ 2
 
 private lemma studentT35_Ioc_le :
     (studentT 35).real (Set.Ioc (0 : ℝ) (7 / 5)) ≤ (7 / 5) * C35 := by
-  haveI : IsFiniteMeasure (studentT 35) := finite_studentT35
+  have : IsFiniteMeasure (studentT 35) := finite_studentT35
   rw [Measure.real_def, studentT, MeasureTheory.withDensity_apply' _ (Set.Ioc (0 : ℝ) (7 / 5))]
   have hle_int : ∫⁻ x in Set.Ioc (0 : ℝ) (7 / 5), ENNReal.ofReal (studentTPDF 35 x) ≤
       ∫⁻ x in Set.Ioc (0 : ℝ) (7 / 5), ENNReal.ofReal C35 := by
@@ -378,7 +350,7 @@ private lemma studentT35_Ioc_le :
 
 private lemma studentT35_measure_Ioi_ge :
     (3 / 5) * (C35 * ((35 : ℝ) / 39) ^ 18) ≤ (studentT 35).real (Set.Ioi (7 / 5)) := by
-  haveI : IsFiniteMeasure (studentT 35) := finite_studentT35
+  have : IsFiniteMeasure (studentT 35) := finite_studentT35
   let K : ℝ := C35 * ((35 : ℝ) / 39) ^ 18
   change (3 / 5) * K ≤ (studentT 35).real (Set.Ioi (7 / 5))
   have hK_nonneg : 0 ≤ K := mul_nonneg C35_pos.le (by positivity)
@@ -396,7 +368,8 @@ private lemma studentT35_measure_Ioi_ge :
       intro x hx
       exact ENNReal.ofReal_le_ofReal
         (studentTPDF35_ge_on (le_of_lt hx.1) hx.2.le)
-    have hfin_rhs : ∫⁻ x in Set.Ioo (7 / 5 : ℝ) 2, ENNReal.ofReal (studentTPDF 35 x) ≠ ∞ := by
+    have hfin_rhs :
+        ∫⁻ x in Set.Ioo (7 / 5 : ℝ) 2, ENNReal.ofReal (studentTPDF 35 x) ≠ ∞ := by
       simpa [studentT, MeasureTheory.withDensity_apply'] using
         (measure_ne_top (studentT 35) (Set.Ioo (7 / 5 : ℝ) 2))
     have hto := ENNReal.toReal_mono hfin_rhs hle_int
@@ -413,7 +386,7 @@ private lemma studentT35_measure_Ioi_ge :
 
 private lemma cdf_studentT35_at_7_5_lt :
     ProbabilityTheory.cdf (studentT 35) (7 / 5) < 39 / 40 := by
-  haveI : IsFiniteMeasure (studentT 35) := finite_studentT35
+  have : IsFiniteMeasure (studentT 35) := finite_studentT35
   let μ := studentT 35
   let A := μ.real (Set.Ioi (0 : ℝ))
   let B := μ.real (Set.Ioc (0 : ℝ) (7 / 5))
@@ -473,7 +446,6 @@ private lemma cdf_studentT35_at_7_5_lt :
     dsimp only [T, μ]
     exact studentT35_measure_Ioi_ge
   let K : ℝ := C35 * ((35 : ℝ) / 39) ^ 18
-  have hK_eq : K = C35 * ((35 : ℝ) / 39) ^ 18 := rfl
   have hrat : (7 : ℝ) < 57 * ((35 : ℝ) / 39) ^ 18 := by norm_num
   have hstrict : (7 / 5) * C35 < 19 * ((3 / 5) * K) := by
     have hm := mul_lt_mul_of_pos_right hrat C35_pos
@@ -533,6 +505,92 @@ private lemma cdf_studentT35_at_7_5_lt :
   rw [hcdf_eq]
   linarith [hfrac]
 
+private lemma studentT35_map_neg :
+    (studentT 35).map (fun x : ℝ => -x) = studentT 35 := by
+  have : (volume : Measure ℝ).IsNegInvariant := by infer_instance
+  have hvol : Measure.map (fun x : ℝ => -x) (volume : Measure ℝ) = volume :=
+    Measure.map_neg_eq_self volume
+  have hmeas : Measurable (fun x : ℝ => ENNReal.ofReal (studentTPDF 35 x)) :=
+    ENNReal.measurable_ofReal.comp measurable_studentTPDF35
+  refine Measure.ext fun A hA => ?_
+  rw [Measure.map_apply measurable_neg hA, studentT,
+    withDensity_apply _ (hA.preimage measurable_neg), withDensity_apply _ hA,
+    ← lintegral_indicator hA, ← lintegral_indicator (hA.preimage measurable_neg)]
+  have h := lintegral_map (μ := volume)
+    (f := A.indicator (fun x : ℝ => ENNReal.ofReal (studentTPDF 35 x)))
+    (g := fun x : ℝ => -x) (hmeas.indicator hA) measurable_neg
+  have hRHS :
+      (fun x : ℝ => (A.indicator (fun y : ℝ => ENNReal.ofReal (studentTPDF 35 y))) (-x)) =
+        ((fun x : ℝ => -x) ⁻¹' A).indicator
+          (fun x : ℝ => ENNReal.ofReal (studentTPDF 35 x)) := by
+    funext x
+    by_cases hx : -x ∈ A
+    · have hx' : x ∈ (fun x : ℝ => -x) ⁻¹' A := hx
+      rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx', studentTPDF35_even]
+    · have hx' : x ∉ (fun x : ℝ => -x) ⁻¹' A := hx
+      rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx']
+  rw [hvol, hRHS] at h
+  exact h.symm
+
+private lemma measurable_studentPivot36 (μ0 : ℝ) :
+    Measurable (studentPivot36 μ0) := by
+  unfold studentPivot36 sampleVariance36 sampleMean36
+  fun_prop
+
+private lemma typeI_error_eq_alpha {q μ σ2 : ℝ}
+    (hq : IsQuantile (studentT 35) q (39 / 40)) (hqpos : 0 < q)
+    (hH0 : H0_36 μ) (hLaw : HasStudentTPivotLaw36 μ σ2) :
+    (normalSample36 μ σ2).real (rejectRegion36 q) = alpha36 := by
+  let P : Measure (Fin sampleSize36 → ℝ) := normalSample36 μ σ2
+  have hP : IsProbabilityMeasure P := by
+    dsimp [P, normalSample36]
+    infer_instance
+  have hLaw' : P.map (studentPivot36 μ) = studentT 35 := hLaw
+  have hTprob : IsProbabilityMeasure (studentT 35) := ⟨by
+    rw [← hLaw', Measure.map_apply (measurable_studentPivot36 μ) MeasurableSet.univ,
+      Set.preimage_univ, measure_univ]⟩
+  have hμeq : μ = nullMean36 := hH0
+  have hpre : rejectRegion36 q =
+      (studentPivot36 μ) ⁻¹' (Set.Iio (-q) ∪ Set.Ioi q) := by
+    ext x
+    simp only [rejectRegion36, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_union,
+      Set.mem_Iio, Set.mem_Ioi, hμeq, lt_abs]
+    constructor
+    · rintro (h | h)
+      · exact Or.inr h
+      · exact Or.inl (by linarith)
+    · rintro (h | h)
+      · exact Or.inr (by linarith)
+      · exact Or.inl h
+  change P.real (rejectRegion36 q) = alpha36
+  rw [hpre, ← map_measureReal_apply (measurable_studentPivot36 μ)
+    (measurableSet_Iio.union measurableSet_Ioi), hLaw']
+  have hdisj : Disjoint (Set.Iio (-q)) (Set.Ioi q) := by
+    rw [Set.disjoint_left]
+    intro x h1 h2
+    simp only [Set.mem_Iio] at h1
+    simp only [Set.mem_Ioi] at h2
+    linarith
+  rw [measureReal_union hdisj measurableSet_Ioi]
+  have hsymm : (studentT 35).real (Set.Iio (-q)) = (studentT 35).real (Set.Ioi q) := by
+    have hneg : (fun x : ℝ => -x) ⁻¹' Set.Ioi q = Set.Iio (-q) := by
+      ext x
+      simp only [Set.mem_preimage, Set.mem_Ioi, Set.mem_Iio]
+      constructor <;> intro h <;> linarith
+    rw [← hneg, ← map_measureReal_apply measurable_neg measurableSet_Ioi, studentT35_map_neg]
+  have htail : (studentT 35).real (Set.Ioi q) = 1 / 40 := by
+    have hcomp : Set.Ioi q = (Set.Iic q)ᶜ := by
+      ext x
+      simp
+    rw [hcomp, measureReal_compl measurableSet_Iic, probReal_univ,
+      ← ProbabilityTheory.cdf_eq_real]
+    have hq' : ProbabilityTheory.cdf (studentT 35) q = 39 / 40 := hq
+    rw [hq']
+    norm_num
+  rw [hsymm, htail]
+  unfold alpha36
+  norm_num
+
 theorem p3_6 : p3_6_stmt := by
   unfold p3_6_stmt
   have ht : testStatistic36 36 70 66.5 15 = -7 / 5 := by
@@ -541,20 +599,25 @@ theorem p3_6 : p3_6_stmt := by
   have htab : |testStatistic36 36 70 66.5 15| = 7 / 5 := by
     rw [ht]
     norm_num
-  have hlt203 : |testStatistic36 36 70 66.5 15| < 203 / 100 := by
-    rw [ht]
-    norm_num
-  have hqex : ∃ q : ℝ, IsQuantile (studentT 35) q (39 / 40) ∧ (7 / 5 : ℝ) < q := by
-    obtain ⟨q, hq⟩ := exists_cdf_eq_of_continuous continuous_cdf_studentT35
+  have hqex : ∃ q : ℝ, IsQuantile (studentT 35) q (39 / 40) :=
+    exists_cdf_eq_of_continuous continuous_cdf_studentT35
       (by norm_num : (0 : ℝ) < 39 / 40) (by norm_num : (39 : ℝ) / 40 < 1)
-    refine ⟨q, hq, ?_⟩
+  refine ⟨ht, htab, hqex, ?_⟩
+  intro q hq
+  have hqgt : (7 / 5 : ℝ) < q := by
     by_contra h
     have hle : q ≤ 7 / 5 := le_of_not_gt h
     have hmono := ProbabilityTheory.monotone_cdf (studentT 35) hle
     rw [hq] at hmono
     have hbound := cdf_studentT35_at_7_5_lt
     linarith
-  exact ⟨ht, htab, hqex, hlt203⟩
+  have hnotrej : ¬ rejectObserved36 q := by
+    unfold rejectObserved36 sampleSize36 nullMean36
+    rw [htab]
+    linarith
+  refine ⟨hqgt, hnotrej, ?_⟩
+  intro μ σ2 _ hH0 hLaw
+  exact typeI_error_eq_alpha hq (by linarith) hH0 hLaw
 
 end
 

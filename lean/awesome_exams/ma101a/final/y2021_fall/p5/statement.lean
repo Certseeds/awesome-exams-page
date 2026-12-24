@@ -20,11 +20,8 @@ $\liminf_{x\to a^+}f'(x)=-\infty$。（注：早期识别稿曾作 $[a,b]$，已
 
 形式化说明：
 
-- 原题“$f$ 在闭区间 $[a,b]$ 上可导”与 $\lim_{x\to a^+}f(x)=+\infty$ 在端点 $a$ 处存在
-  字面冲突：通常“在 $[a,b]$ 上可导”蕴含 $f$ 在 $a$ 右连续且右导数有限，从而 $f(x)$
-  在 $x\to a^+$ 时不会趋于 $+\infty$（例如 $f(x)=1/(x-a)$ 在 $(a,b]$ 可导，但不在 $[a,b]$
-  可导）。因此这里将可导性形式化为在开区间 $(a,b)$ 上可导
-  `DifferentiableOn ℝ f (Set.Ioo a b)`，并显式加入 `a < b`。
+- 可导性形式化为在开区间 $(a,b)$ 上可导 `DifferentiableOn ℝ f (Set.Ioo a b)`，
+  并显式加入非退化区间前提 `a < b`（与当前已校订题面一致）。
 - `Tendsto f (𝓝[>] a) atTop` 表示 $\lim_{x\to a^+}f(x)=+\infty$。
 - 由于 `deriv f` 只在 $(a,b)$ 上有定义，结论“$\liminf_{x\to a^+}f'(x)=-\infty$”
   按以下等价条件形式化：

@@ -31,7 +31,8 @@ abbrev p7_stmt : Prop :=
     HasSum (fun n : ℕ => powerSeriesTerm7 x n)
       (1 / (1 + x) ^ 3)) ∧
   (∀ x : ℝ, 1 ≤ |x| →
-    ¬ Summable (fun n : ℕ => maclaurinCoeff7 n * x ^ n))
+    ¬ ∃ L : ℝ, Filter.Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N, powerSeriesTerm7 x n)
+      Filter.atTop (nhds L))
 
 end
 

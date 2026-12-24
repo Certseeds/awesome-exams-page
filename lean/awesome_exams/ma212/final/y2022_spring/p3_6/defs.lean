@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 
@@ -21,8 +22,7 @@ open scoped NNReal ProbabilityTheory
 求飞机飞行速度的置信区间（$1-\alpha=95\%$）。
 (2) 从甲地发送一个信号到乙地，由于存在线路噪声干扰，使得甲地发送一个幅值为
 $\mu$ 的信号，而乙地收到的信号是一个服从 $N(\mu,4)$ 分布的随机变量。
-在测试中，甲地将同一信号发送 34 次，乙地收到的信号样本均值为
-下表所示的数据：
+在测试中，甲地将同一信号发送 4 次，乙地收到的信号样本值为
 |6|7|9|10|
 接收方有某种理由猜测甲地发送的信号值为 10，问这种猜测是否正确？
 ($\alpha=0.05$)
@@ -31,31 +31,33 @@ $\mu$ 的信号，而乙地收到的信号是一个服从 $N(\mu,4)$ 分布的�
 - 精确分位数用 CDF 定义：`IsQuantile μ level x` 表示 `cdf μ x = level`；
   `IsSymmetricQuantile μ level x` 还同时要求下侧分位点 `-x` 满足
   `cdf μ (-x) = 1 - level`。`quantile μ level` 则以 `sSup` 给出分位数。
-  题给表中的 $t_{0.975}(8)=2.306$ 与 $U_{0.975}=1.96$ 仅作近似注释 /
-  显式近似条件使用，不作为精确分位数的定义值。
+  试卷附注中的 $t_{0.975}(8)=2.306$ 与 $U_{0.975}=1.96$ 仅作数值参考，
+  不作为精确分位数的定义值或前提假设；分位数存在性、对称性及数值界均在
+  `solution.lean` 中无条件证明。
 - Student $t$ 分布 Mathlib 无内建定义，这里按显式密度严格定义 `tMeasure df`：
   $$
   f_{t(df)}(x)=\frac{\Gamma((df+1)/2)}
   {\sqrt{df\pi}\,\Gamma(df/2)}
   \left(1+\frac{x^2}{df}\right)^{-(df+1)/2}.
   $$
+  `IsProbabilityMeasure (tMeasure 8)` 不作为前提，而在 `solution.lean` 中
+  通过闭式原函数严格证明归一化。
 - 样本均值按 $\bar X=\frac1n\sum_{i=1}^nX_i$，样本方差按无偏口径
   $S^2=\frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X)^2$ 定义（`sampleMeanN`、
   `sampleVarN`）。
-- (1) 以命题空间 `Fin 9 → ℝ` 上的乘积测度 `normalSampleMeasure9 μ v`
-  （$\sigma^2=v$）表示 9 个独立同分布 $N(\mu,v)$ 样本；
-  `pivot9 μ` 为枢轴 $(\bar X-\mu)/(S/\sqrt9)$。
-  `NormalSampleModel9 μ v` 是可满足的标准抽样分布谓词：$v>0$、
-  枢轴服从精确 $t(8)$ 分布 `tMeasure 8`、样本方差几乎处处为正。
-- (2) 原题面文字“发送 34 次”与数据表 `|6|7|9|10|`（仅 4 个观测）不一致：
-  按最合理的标准解释，将“34 次”视为“4 次”的笔误，即观测为
-  数据向量 `data36 = (6,7,9,10)`，样本容量 $n=4$（由 `Fin 4` 表示），
-  样本均值应由 `sampleMeanN 4 data36` 计算得到而非定义恒等。
-  已知总体标准差 $\sigma=2$（方差 $4$）；检验假设为
-  $H_0:\mu=10$ 对 $H_1:\mu\neq10$，显著性水平 $\alpha=0.05$。
-  双侧拒绝规则用精确标准正态 $0.975$ 分位点 $q$（`IsQuantile (gaussianReal 0 1) (1-α/2) q`）
-  判定：$|z|>q$ 时拒绝 $H_0$。附注表值 $U_{0.975}=1.96$ 仅以显式近似条件
-  $q\le 49/25$ 进入命题；见下。
+- (1) 以乘积测度 `normalSampleMeasure9 μ v`（$\sigma^2=v$）表示 9 个独立同分布
+  $N(\mu,v)$ 样本；`pivot9 μ` 为枢轴 $(\bar X-\mu)/(S/\sqrt9)$。
+  `NormalSampleModel9 μ v` 为标准抽样分布前提：$v>0$、枢轴服从精确 $t(8)$
+  分布 `tMeasure 8`、样本方差几乎处处为正。
+- (2) 以 `IsNormalSample4 μ P X` 表示一般概率空间上 4 个独立同分布 $N(\mu,4)$
+  随机变量（方差 $4$，即已知标准差 $\sigma=2$）；观测数据为
+  `data36 = (6,7,9,10)`，样本均值 `sampleMean36 = sampleMeanN 4 data36`，
+  检验假设为 $H_0:\mu=10$ 对 $H_1:\mu\neq10$，显著性水平 $\alpha=0.05$。
+  在 $H_0:\mu=10$ 下，由独立正态线性组合定理直接证明随机检验统计量
+  `zStatSample36 10 X` 精确服从 `gaussianReal 0 1`，精确临界分位数 $q$ 满足
+  `gaussianReal 0 1 (Set.Iic q) = ENNReal.ofReal (39 / 40)`，双侧拒绝域
+  $\{|Z|>q\}$ 的第一类错误概率精确等于 `alpha36`，且由高斯尾概率上界无条件证出
+  $q<2=|-2|$，从而严格拒绝 $H_0$。
 -/
 
 /-- 分位数定义：`IsQuantile μ level x` 表示分布 `μ` 的 CDF 在 `x` 处取 `level`，
@@ -116,12 +118,22 @@ def NormalSampleModel9 (μ : ℝ) (v : ℝ≥0) : Prop :=
     HasLaw (pivot9 μ) (tMeasure 8) (normalSampleMeasure9 μ v) ∧
     (∀ᵐ x ∂(normalSampleMeasure9 μ v), 0 < sampleVarN 9 x)
 
-/-- 第 3-6(1)/(2) 题所用的精确分位数谓词：
-`tMeasure 8` 是概率测度，且 `q` 是精确的 $t(8)$ 的 $0.975$ 上侧分位数
-（同时 `-q` 是 $0.025$ 下侧分位数）。表值 $2.306$ 只是近似。 -/
+/-- 第 3-6(1) 题所用的精确分位数谓词：`q` 是精确的 $t(8)$ 的 $0.975$ 上侧分位数
+（`cdf (tMeasure 8) q = 39 / 40`）。`tMeasure 8` 的概率测度归一化与对称性均在
+`solution.lean` 中严格证明，不作为前提假设。 -/
 def T8QuantileModel (q : ℝ) : Prop :=
-  IsProbabilityMeasure (tMeasure 8) ∧
-    IsSymmetricQuantile (tMeasure 8) (39 / 40) q
+  IsQuantile (tMeasure 8) (39 / 40) q
+
+/-- 第 3-6(2) 题的随机样本模型：$X_1, X_2, X_3, X_4$ 相互独立且均服从
+$N(\mu, 4)$。 -/
+def IsNormalSample4 (μ : ℝ) {Ω : Type*} [MeasurableSpace Ω]
+    (P : Measure Ω) (X : Fin 4 → Ω → ℝ) : Prop :=
+  iIndepFun X P ∧ ∀ i : Fin 4, HasLaw (X i) (gaussianReal μ 4) P
+
+/-- 第 3-6(2) 题容量 $4$ 随机样本的样本均值
+$\bar X(\omega)=\frac14\sum_{i=1}^4 X_i(\omega)$。 -/
+noncomputable def sampleMean4 {Ω : Type*} (X : Fin 4 → Ω → ℝ) (ω : Ω) : ℝ :=
+  sampleMeanN 4 (fun i => X i ω)
 
 /-- 第 3-6(2) 题的四个观测值 $(6,7,9,10)$。 -/
 def data36 : Fin 4 → ℝ := ![6, 7, 9, 10]
@@ -132,10 +144,16 @@ noncomputable def sampleMean36 : ℝ := sampleMeanN 4 data36
 /-- 第 3-6(2) 题已知的总体标准差 $\sigma=2$（因为 $N(\mu,4)$）。 -/
 def sigma36 : ℝ := 2
 
-/-- 第 3-6(2) 题检验 $H_0:\mu=\mu_0$ 的双侧 $z$ 统计量
-$z=\dfrac{\bar x-\mu_0}{\sigma/\sqrt n}$，其中 $n=4$（`Fin 4`）。 -/
+/-- 第 3-6(2) 题检验 $H_0:\mu=\mu_0$ 的观测双侧 $z$ 统计量
+$z=\dfrac{\bar x-\mu_0}{\sigma/\sqrt 4}$。 -/
 noncomputable def zStat36 (μ0 : ℝ) : ℝ :=
   (sampleMean36 - μ0) / (sigma36 / Real.sqrt 4)
+
+/-- 第 3-6(2) 题检验 $H_0:\mu=\mu_0$ 的随机双侧 $Z$ 统计量
+$Z(X)=\dfrac{\bar X-\mu_0}{\sigma/\sqrt 4}$。 -/
+noncomputable def zStatSample36 (μ0 : ℝ) {Ω : Type*}
+    (X : Fin 4 → Ω → ℝ) (ω : Ω) : ℝ :=
+  (sampleMean4 X ω - μ0) / (sigma36 / Real.sqrt 4)
 
 /-- 第 3-6(2) 题的原假设 $H_0:\mu=10$（参数集合）。 -/
 def H0_36 : Set ℝ := {μ : ℝ | μ = 10}
@@ -146,16 +164,13 @@ def H1_36 : Set ℝ := {μ : ℝ | μ ≠ 10}
 /-- 第 3-6(2) 题的显著性水平 $\alpha=0.05$。 -/
 noncomputable def alpha36 : ℝ := 1 / 20
 
-/-- 第 3-6(2) 题的双侧 $z$ 检验模型（原假设 $H_0:\mu=10$，备择假设
-$H_1:\mu\neq10$，显著性水平 `alpha36=0.05`）：在 $H_0$ 下检验统计量
-服从标准正态分布 `gaussianReal 0 1`，精确临界分位点 `q` 是
-$1-\alpha/2=0.975$ 的对称分位数（`cdf q = 39/40` 且 `cdf (-q)=1/40`），
-拒绝域为 $|z|>q$。 -/
+/-- 第 3-6(2) 题的双侧 $z$ 检验临界分位数定义：在显著性水平 `alpha36 = 0.05` 下，
+精确临界分位点 `q` 为标准正态分布 `gaussianReal 0 1` 的 $1-\alpha/2=0.975$ 分位数。 -/
 def TwoSidedZTest36 (q : ℝ) : Prop :=
-  IsSymmetricQuantile (gaussianReal 0 1) (1 - alpha36 / 2) q
+  IsQuantile (gaussianReal 0 1) (1 - alpha36 / 2) q
 
-/-- 在显著性水平下，双侧检验根据统计量 $z$ 与精确临界分位点 $q$
-的拒绝规则：$|z|>q$ 时拒绝 $H_0$。 -/
+/-- 双侧检验根据观测统计量 $z$ 与精确临界分位点 $q$ 的拒绝规则：
+$|z|>q$ 时拒绝 $H_0$。 -/
 def rejectH0_36 (q : ℝ) : Prop :=
   q < |zStat36 10|
 

@@ -1,6 +1,8 @@
 module
 
 public import awesome_exams.ma212.final.y2022_fall.p1_4.statement
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.Lemma
 
@@ -246,10 +248,8 @@ private lemma map_square_gaussian :
   intro S hS
   exact gaussian_map_square_apply S hS
 
-theorem p1_4 : p1_4_stmt := by
+private lemma optionD_holds : optionD := by
   intro Ω _ μ _ X Y hXmeas hYmeas hXlaw hYlaw
-  have hX2meas : Measurable (fun ω : Ω => (X ω) ^ 2) := hXmeas.pow_const 2
-  have hY2meas : Measurable (fun ω : Ω => (Y ω) ^ 2) := hYmeas.pow_const 2
   constructor
   · calc μ.map (fun ω : Ω => (X ω) ^ 2)
         = (μ.map X).map (fun x : ℝ => x ^ 2) := by
@@ -269,6 +269,151 @@ theorem p1_4 : p1_4_stmt := by
       _ = chiSquare 1 := by
           unfold chiSquare
           norm_num
+
+private lemma not_optionA : ¬ optionA := by
+  intro hA
+  have h := hA ℝ (gaussianReal 0 1) id id measurable_id measurable_id
+    Measure.map_id Measure.map_id
+  have htwo : (fun x : ℝ => id x + id x) = fun x : ℝ => (2 : ℝ) * x := by
+    funext x
+    simp [two_mul]
+  rw [htwo, gaussianReal_map_const_mul] at h
+  have hvar := congrArg (fun ν : Measure ℝ => Var[id; ν]) h
+  simp only [variance_id_gaussianReal] at hvar
+  norm_num at hvar
+
+private lemma integral_exp_neg_two_sq_gaussian :
+    ∫ x : ℝ, Real.exp (-(x ^ 2 + x ^ 2)) ∂(gaussianReal 0 1) = (Real.sqrt 5)⁻¹ := by
+  rw [gaussianReal_of_var_ne_zero 0 (by norm_num : (1 : ℝ≥0) ≠ 0)]
+  rw [integral_withDensity_eq_integral_toReal_smul (measurable_gaussianPDF 0 1)]
+  · have hfn : (fun x : ℝ => (gaussianPDF 0 1 x).toReal • Real.exp (-(x ^ 2 + x ^ 2))) =
+        fun x : ℝ => (Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(5 / 2 : ℝ) * x ^ 2) := by
+      funext x
+      rw [gaussianPDF, ENNReal.toReal_ofReal (gaussianPDFReal_nonneg 0 1 x), smul_eq_mul,
+        gaussianPDFReal_def]
+      simp only [NNReal.coe_one, mul_one, sub_zero]
+      rw [mul_assoc, ← Real.exp_add]
+      congr 2
+      ring
+    rw [hfn, integral_const_mul, integral_gaussian (5 / 2 : ℝ)]
+    have hpi : 0 < Real.pi := Real.pi_pos
+    have hsqrt2pi : Real.sqrt (2 * Real.pi) = Real.sqrt 2 * Real.sqrt Real.pi :=
+      Real.sqrt_mul (by norm_num) _
+    have hsqrt_div : Real.sqrt (Real.pi / (5 / 2 : ℝ)) =
+        Real.sqrt 2 * Real.sqrt Real.pi / Real.sqrt 5 := by
+      rw [show Real.pi / (5 / 2 : ℝ) = (2 * Real.pi) / 5 by ring,
+        Real.sqrt_div (by positivity), hsqrt2pi]
+    rw [hsqrt2pi, hsqrt_div]
+    have h2 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+    have hpi' : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr hpi).ne'
+    have h5 : Real.sqrt 5 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+    field_simp [h2, hpi', h5]
+  · exact Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top
+
+private lemma integral_exp_neg_chiSquare2 :
+    ∫ y : ℝ, Real.exp (-y) ∂(chiSquare 2) = 1 / 3 := by
+  have hchi : chiSquare 2 = gammaMeasure 1 (1 / 2) := by
+    unfold chiSquare
+    norm_num
+  rw [hchi, gammaMeasure, integral_withDensity_eq_integral_toReal_smul
+    (by unfold gammaPDF; fun_prop)]
+  · have hfn : (fun y : ℝ => (gammaPDF 1 (1 / 2) y).toReal • Real.exp (-y)) =
+        (Set.Ici (0 : ℝ)).indicator
+          (fun y : ℝ => (1 / 2 : ℝ) * Real.exp (-(3 / 2 : ℝ) * y)) := by
+      funext y
+      by_cases hy : 0 ≤ y
+      · rw [Set.indicator_of_mem hy, gammaPDF, ENNReal.toReal_ofReal
+          (gammaPDFReal_nonneg (by norm_num) (by norm_num) y), smul_eq_mul]
+        unfold gammaPDFReal
+        rw [ite_eq_left hy]
+        simp only [Real.Gamma_one, div_one, Real.rpow_one, sub_self, Real.rpow_zero, mul_one]
+        rw [mul_assoc, ← Real.exp_add]
+        congr 2
+        ring
+      · rw [Set.indicator_of_notMem hy, gammaPDF_of_neg (not_le.mp hy)]
+        simp
+    rw [hfn, integral_indicator measurableSet_Ici, integral_Ici_eq_integral_Ioi,
+      integral_const_mul]
+    have hexp : ∫ y in Set.Ioi (0 : ℝ), Real.exp (-(3 / 2 : ℝ) * y) = (3 / 2 : ℝ)⁻¹ := by
+      have hderiv : ∀ x ∈ Set.Ici (0 : ℝ),
+          HasDerivAt (fun t : ℝ => -(2 / 3 : ℝ) * Real.exp (-(3 / 2 : ℝ) * t))
+            (Real.exp (-(3 / 2 : ℝ) * x)) x := by
+        intro x _
+        have h1 : HasDerivAt (fun t : ℝ => -(3 / 2 : ℝ) * t) (-(3 / 2 : ℝ)) x := by
+          simpa using (hasDerivAt_id x).const_mul (-(3 / 2 : ℝ))
+        have h2 : HasDerivAt (fun t : ℝ => Real.exp (-(3 / 2 : ℝ) * t))
+            (Real.exp (-(3 / 2 : ℝ) * x) * -(3 / 2 : ℝ)) x :=
+          (Real.hasDerivAt_exp (-(3 / 2 : ℝ) * x)).comp x h1
+        have h3 := h2.const_mul (-(2 / 3 : ℝ))
+        have hval : -(2 / 3 : ℝ) * (Real.exp (-(3 / 2 : ℝ) * x) * -(3 / 2 : ℝ)) =
+            Real.exp (-(3 / 2 : ℝ) * x) := by ring
+        rwa [hval] at h3
+      have htend : Filter.Tendsto (fun t : ℝ => -(2 / 3 : ℝ) * Real.exp (-(3 / 2 : ℝ) * t))
+          Filter.atTop (nhds 0) := by
+        have hlin : Filter.Tendsto (fun t : ℝ => -(3 / 2 : ℝ) * t)
+            Filter.atTop Filter.atBot :=
+          Filter.Tendsto.const_mul_atTop_of_neg (by norm_num) Filter.tendsto_id
+        have hexp0 : Filter.Tendsto (fun t : ℝ => Real.exp (-(3 / 2 : ℝ) * t))
+            Filter.atTop (nhds 0) := Real.tendsto_exp_atBot.comp hlin
+        simpa using hexp0.const_mul (-(2 / 3 : ℝ))
+      have hint : IntegrableOn (fun y : ℝ => Real.exp (-(3 / 2 : ℝ) * y))
+          (Set.Ioi (0 : ℝ)) volume :=
+        integrableOn_exp_mul_Ioi (by norm_num : -(3 / 2 : ℝ) < 0) 0
+      rw [integral_Ioi_of_hasDerivAt_of_tendsto' hderiv hint htend]
+      norm_num
+    rw [hexp]
+    norm_num
+  · exact Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top
+
+private lemma not_optionB : ¬ optionB := by
+  intro hB
+  have h := hB ℝ (gaussianReal 0 1) id id measurable_id measurable_id
+    Measure.map_id Measure.map_id
+  have hint := congrArg (fun ν : Measure ℝ => ∫ y : ℝ, Real.exp (-y) ∂ν) h
+  rw [MeasureTheory.integral_map (by fun_prop) (by fun_prop)] at hint
+  simp only [id_eq] at hint
+  rw [integral_exp_neg_two_sq_gaussian, integral_exp_neg_chiSquare2] at hint
+  have hsq : ((Real.sqrt 5)⁻¹) ^ 2 = (1 / 3 : ℝ) ^ 2 := congrArg (fun x : ℝ => x ^ 2) hint
+  rw [inv_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)] at hsq
+  norm_num at hsq
+
+private lemma not_optionC : ¬ optionC := by
+  intro hC
+  have h := hC ℝ (gaussianReal 0 1) id id measurable_id measurable_id
+    Measure.map_id Measure.map_id
+  have h1 := congrArg (fun ν : Measure ℝ => ν ({1} : Set ℝ)) h
+  have hmeas : Measurable (fun x : ℝ => (id x) ^ 2 / (id x) ^ 2) := by fun_prop
+  rw [Measure.map_apply hmeas (measurableSet_singleton 1)] at h1
+  have hrhs : fisherF 1 1 ({1} : Set ℝ) = 0 := by
+    rw [fisherF, withDensity_apply _ (measurableSet_singleton 1)]
+    have hzero : (volume : Measure ℝ).restrict ({1} : Set ℝ) = 0 := by
+      rw [Measure.restrict_eq_zero]
+      exact Real.volume_singleton
+    change (∫⁻ x, ENNReal.ofReal (fisherFPDF 1 1 x)
+      ∂((volume : Measure ℝ).restrict ({1} : Set ℝ))) = 0
+    rw [hzero, lintegral_zero_measure]
+  rw [hrhs] at h1
+  have hsub :
+      ({0} : Set ℝ)ᶜ ⊆ (fun x : ℝ => (id x) ^ 2 / (id x) ^ 2) ⁻¹' ({1} : Set ℝ) := by
+    intro x hx
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hx
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, id_eq]
+    have hx2 : x ^ 2 ≠ 0 := pow_ne_zero 2 hx
+    exact div_self hx2
+  have : NullSingletonClass (gaussianReal 0 1) :=
+    nullSingletonClass_gaussianReal (by norm_num : (1 : ℝ≥0) ≠ 0)
+  have hcompl : (gaussianReal 0 1) ({0} : Set ℝ)ᶜ = 1 := by
+    rw [measure_compl (measurableSet_singleton 0) (measure_ne_top _ _),
+      measure_univ, measure_singleton, tsub_zero]
+  have hle : (1 : ℝ≥0∞) ≤ 0 := by
+    calc (1 : ℝ≥0∞) = (gaussianReal 0 1) ({0} : Set ℝ)ᶜ := hcompl.symm
+      _ ≤ (gaussianReal 0 1) ((fun x : ℝ => (id x) ^ 2 / (id x) ^ 2) ⁻¹' ({1} : Set ℝ)) :=
+        measure_mono hsub
+      _ = 0 := h1
+  exact absurd hle (by simp)
+
+theorem p1_4 : p1_4_stmt :=
+  ⟨optionD_holds, not_optionA, not_optionB, not_optionC⟩
 
 end
 

@@ -40,7 +40,8 @@ $q_{\mathrm{low}}<3/2<q_{\mathrm{high}}$），故不拒绝 $H_0$，
 
 /-- 3-6 题：在独立正态样本模型与 $H_0:\sigma_1^2=\sigma_2^2$、
 $F(9,14)$ 抽样分布前提、$\alpha=0.05$ 下，
-观测方差比 $F=3/2$ 严格位于精确 $F(9,14)$ 分位数
+双侧拒绝域 $\{F<q_{\mathrm{low}}\lor q_{\mathrm{high}}<F\}$ 的概率精确等于显著性水平
+$1/20$；观测方差比 $F=3/2$ 严格位于精确 $F(9,14)$ 分位数
 $q_{\mathrm{low}}$ 与 $q_{\mathrm{high}}$ 之间，故不拒绝 $H_0$，
 不能认为两总体方差有显著差异。 -/
 abbrev p3_6_stmt.{u} : Prop :=
@@ -49,19 +50,20 @@ abbrev p3_6_stmt.{u} : Prop :=
     (μ1 μ2 σ1 σ2 : ℝ) (ω0 : Ω),
     0 < σ1 → 0 < σ2 →
     IsTwoNormalSamples 10 15 μ1 μ2 σ1 σ2 P X Y →
-    HasFStatisticLaw 10 15 P X Y →
+    HasFStatisticLaw 10 15 σ1 σ2 P X Y →
     H0VarianceEquality36 σ1 σ2 →
     sampleMean X ω0 = (60 : ℝ) →
     sampleVariance X ω0 = (3 : ℝ) →
     sampleMean Y ω0 = (70 : ℝ) →
     sampleVariance Y ω0 = (2 : ℝ) →
+    let fStat : Ω → ℝ := fun ω => fStatistic36 (sampleVariance X ω) (sampleVariance Y ω)
     let qLow := cdfQuantile (fMeasure 9 14) (alpha36 / 2)
     let qHigh := cdfQuantile (fMeasure 9 14) (1 - alpha36 / 2)
     IsQuantile (fMeasure 9 14) (alpha36 / 2) qLow ∧
     IsQuantile (fMeasure 9 14) (1 - alpha36 / 2) qHigh ∧
-    fStatistic36 (sampleVariance X ω0) (sampleVariance Y ω0) = (3 : ℝ) / 2 ∧
-    fTestNotRejectTwoSided
-      (fStatistic36 (sampleVariance X ω0) (sampleVariance Y ω0)) qLow qHigh
+    P.real {ω : Ω | fStat ω < qLow ∨ qHigh < fStat ω} = (1 : ℝ) / 20 ∧
+    fStat ω0 = (3 : ℝ) / 2 ∧
+    fTestNotRejectTwoSided (fStat ω0) qLow qHigh
 
 end
 

@@ -11,7 +11,6 @@ import Mathlib.Tactic.Linter.HaveILetI
 set_option linter.style.header false
 set_option linter.deprecated false
 set_option linter.dupNamespace false
-set_option linter.style.longLine false
 set_option linter.style.haveILetI false
 
 namespace awesome_exams.ma212.final.y2021_fall.p3_6
@@ -170,7 +169,9 @@ private lemma P21_hasDerivAt (w : ℝ) : HasDerivAt P21 (2*w^8*(1-w^2)^6) w := b
   have h17 := ((hpow 17).const_mul 15).div_const 17
   have h19 := ((hpow 19).const_mul 6).div_const 19
   have h21 := (hpow 21).div_const 21
-  have hd : HasDerivAt (fun x : ℝ => x^9/9 - 6*x^11/11 + 15*x^13/13 - 20*x^15/15 + 15*x^17/17 - 6*x^19/19 + x^21/21)
+  have hd : HasDerivAt
+      (fun x : ℝ =>
+        x^9/9 - 6*x^11/11 + 15*x^13/13 - 20*x^15/15 + 15*x^17/17 - 6*x^19/19 + x^21/21)
       (w^8 - 6*w^10 + 15*w^12 - 20*w^14 + 15*w^16 - 6*w^18 + w^20) w := by
     have hsub1 := h9.sub h11
     have hadd1 := hsub1.add h13
@@ -558,15 +559,29 @@ private lemma isQuantile_cdfQuantile (μ : Measure ℝ) [IsProbabilityMeasure μ
     linarith
   exact le_antisymm h2 h1
 
+private lemma measureReal_Icc_eq_cdf_sub (μ : Measure ℝ) [IsProbabilityMeasure μ]
+    (hcont : Continuous (cdf μ)) {a b : ℝ} (hab : a ≤ b) :
+    μ.real (Set.Icc a b) = cdf μ b - cdf μ a := by
+  have hleft : Function.leftLim (cdf μ) a = cdf μ a :=
+    hcont.continuousAt.continuousWithinAt.leftLim_eq
+  have hmeas : μ (Set.Icc a b) = ENNReal.ofReal (cdf μ b - cdf μ a) := by
+    have h := StieltjesFunction.measure_Icc (cdf μ) a b
+    rw [hleft] at h
+    rw [measure_cdf μ] at h
+    exact h
+  rw [Measure.real_def, hmeas]
+  exact ENNReal.toReal_ofReal (sub_nonneg.mpr (monotone_cdf μ hab))
+
 theorem p3_6 : p3_6_stmt := by
   intro Ω _ P hP X Y μ1 μ2 σ1 σ2 ω0 hσ1 hσ2 hsample hpivot hH0 hmeanX hvarX hmeanY hvarY
+  let fStat : Ω → ℝ := fun ω => fStatistic36 (sampleVariance X ω) (sampleVariance Y ω)
   let qLow := cdfQuantile (fMeasure 9 14) (alpha36 / 2)
   let qHigh := cdfQuantile (fMeasure 9 14) (1 - alpha36 / 2)
   change IsQuantile (fMeasure 9 14) (alpha36 / 2) qLow ∧
     IsQuantile (fMeasure 9 14) (1 - alpha36 / 2) qHigh ∧
-    fStatistic36 (sampleVariance X ω0) (sampleVariance Y ω0) = (3 : ℝ)/2 ∧
-    fTestNotRejectTwoSided
-      (fStatistic36 (sampleVariance X ω0) (sampleVariance Y ω0)) qLow qHigh
+    P.real {ω : Ω | fStat ω < qLow ∨ qHigh < fStat ω} = (1 : ℝ) / 20 ∧
+    fStat ω0 = (3 : ℝ) / 2 ∧
+    fTestNotRejectTwoSided (fStat ω0) qLow qHigh
   haveI : IsProbabilityMeasure (fMeasure 9 14) := fMeasure_9_14_prob
   have hp0 : (0:ℝ) < alpha36 / 2 := by norm_num [alpha36]
   have hp1 : alpha36 / 2 < (1:ℝ) := by norm_num [alpha36]
@@ -588,8 +603,8 @@ theorem p3_6 : p3_6_stmt := by
     change cdf (fMeasure 9 14) qHigh = 1 - alpha36 / 2 at h
     rw [h]
     norm_num [alpha36]
-  have hstat : fStatistic36 (sampleVariance X ω0) (sampleVariance Y ω0) = (3:ℝ)/2 := by
-    unfold fStatistic36
+  have hstat : fStat ω0 = (3:ℝ)/2 := by
+    dsimp [fStat, fStatistic36]
     rw [hvarX, hvarY]
   have hqLow_lt : qLow < (3:ℝ)/2 := by
     by_contra hle
@@ -605,12 +620,38 @@ theorem p3_6 : p3_6_stmt := by
       monotone_cdf (fMeasure 9 14) hle'
     rw [hqHigh_cdf] at hmono
     linarith [cdf_fMeasure_three_halves_lt]
-  have hnot : fTestNotRejectTwoSided
-      (fStatistic36 (sampleVariance X ω0) (sampleVariance Y ω0)) qLow qHigh := by
+  have hq_le : qLow ≤ qHigh := (lt_trans hqLow_lt hqHigh_gt).le
+  have hlaw_fStat : HasLaw fStat (fMeasure 9 14) P := by
+    have hpiv : HasLaw (fPivot36 σ1 σ2 X Y) (fMeasure 9 14) P := by
+      unfold HasFStatisticLaw at hpivot
+      norm_num at hpivot
+      exact hpivot
+    have heq : fPivot36 σ1 σ2 X Y = fStat := by
+      funext ω
+      dsimp [fPivot36, fStat, fStatistic36]
+      have hσ1sq : σ1 ^ 2 ≠ 0 := (sq_pos_of_pos hσ1).ne'
+      have hσ_eq : σ1 ^ 2 = σ2 ^ 2 := hH0
+      rw [← hσ_eq, div_div_div_cancel_right₀ hσ1sq]
+    simpa [heq] using hpiv
+  have hrej_prob : P.real {ω : Ω | fStat ω < qLow ∨ qHigh < fStat ω} = (1 : ℝ) / 20 := by
+    have hset_eq : {y : ℝ | y < qLow ∨ qHigh < y} = (Set.Icc qLow qHigh)ᶜ := by
+      ext y
+      simp only [Set.mem_setOf_eq, Set.mem_compl_iff, Set.mem_Icc, not_and_or, not_le]
+    have hmeas_set : MeasurableSet {y : ℝ | y < qLow ∨ qHigh < y} := by
+      rw [hset_eq]
+      exact measurableSet_Icc.compl
+    have hlaw_eq : P.real {ω : Ω | fStat ω < qLow ∨ qHigh < fStat ω} =
+        (fMeasure 9 14).real {y : ℝ | y < qLow ∨ qHigh < y} := by
+      simpa using hlaw_fStat.measureReal_eq (p := fun y : ℝ => y < qLow ∨ qHigh < y) hmeas_set
+    rw [hlaw_eq, hset_eq, probReal_compl_eq_one_sub measurableSet_Icc]
+    rw [measureReal_Icc_eq_cdf_sub (fMeasure 9 14) fMeasure_cdf_continuous hq_le]
+    rw [hqLow_cdf, hqHigh_cdf]
+    norm_num
+  have hnot : fTestNotRejectTwoSided (fStat ω0) qLow qHigh := by
     unfold fTestNotRejectTwoSided
     rw [hstat]
     exact ⟨hqLow_lt, hqHigh_gt⟩
-  exact ⟨hqLowQ, hqHighQ, hstat, hnot⟩
+  exact ⟨hqLowQ, hqHighQ, hrej_prob, hstat, hnot⟩
 
 
 end

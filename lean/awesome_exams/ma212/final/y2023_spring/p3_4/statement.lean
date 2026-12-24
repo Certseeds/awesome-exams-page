@@ -15,16 +15,12 @@ open MeasureTheory ProbabilityTheory
 # MA212 2023 春 期末 解答题 3-4
 
 原题面：总体 $X$ 的概率密度为
-$$f(x)=\begin{cases}\frac{2x}{\alpha^2},&0\le x\le\alpha,\\2,&\text{otherwise},\end{cases}$$
-$\alpha>2$ 未知，$X_1,X_2,\cdots,X_n$ 是来自总体 $X$ 的随机样本。求：
+$$f(x)=\begin{cases}\frac{2x}{\alpha^2},&0\le x\le\alpha,\\0,&\text{otherwise},\end{cases}$$
+$\alpha>0$ 未知，$X_1,X_2,\cdots,X_n$ 是来自总体 $X$ 的随机样本。求：
 (1) $\alpha$ 的矩估计 $\hat\alpha_M$ 与极大似然估计 $\hat\alpha_{\mathrm{MLE}}$；
 (2) 已知 $k\hat\alpha_{\mathrm{MLE}}$ 是 $\alpha$ 的无偏估计，求 $k$。
 
-题面异常处理说明见 `defs.lean`：将 “otherwise: 2” 修正为 $0$，并把参数空间按
-标准教材解释取为 $\alpha>0$（严格按开区间 $\alpha>2$ 会使最大值 $<2$ 的样本
-无 MLE）。
-
-独立计算（按修正后的密度）：
+独立计算（采用标准密度 $0$（otherwise）与参数空间 $\alpha>0$）：
 $$E_\alpha[X]=\int_0^\alpha x\frac{2x}{\alpha^2}\,dx
 =\frac{2}{\alpha^2}\cdot\frac{\alpha^3}{3}=\frac{2\alpha}{3}.$$
 (1) 矩估计由 $\frac{2\hat\alpha_M}{3}=\bar X$ 得

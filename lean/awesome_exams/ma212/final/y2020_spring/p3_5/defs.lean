@@ -81,13 +81,15 @@ def StudentTPivotHasLaw35 (n : ℕ) (μ σ2 : ℝ) : Prop :=
   (normalSample35 n μ σ2).map (studentPivot35 n μ) = studentTMeasure35 (n - 1)
 
 /-- 标准抽样分布前提（对 $\chi^2$ 枢轴量）：在独立同分布 $N(\mu,\sigma^2)$
-样本下，$(n-1)S^2/\sigma^2$ 的分布等于自由度为 $n-1$ 的 $\chi^2$ 分布
-（分布与 $\mu$ 无关，故取均值 $0$ 的样本测度）。同样对任意 $\sigma^2>0$ 成立。 -/
-def ChiSquarePivotHasLaw35 (n : ℕ) (σ2 : ℝ) : Prop :=
-  (normalSample35 n 0 σ2).map (chiSquarePivot35 n σ2) = chiSquareMeasure35 (n - 1)
+样本下，$(n-1)S^2/\sigma^2$ 的分布等于自由度为 $n-1$ 的 $\chi^2$ 分布。
+该命题对任意 $\mu\in\mathbb R,\ \sigma^2>0$ 成立，是真实且可满足的标准抽样定理，
+而非对本题结论的假设。 -/
+def ChiSquarePivotHasLaw35 (n : ℕ) (μ σ2 : ℝ) : Prop :=
+  (normalSample35 n μ σ2).map (chiSquarePivot35 n σ2) = chiSquareMeasure35 (n - 1)
 
-/-- 双侧置信区间集合：
-$\{\mu : |\mu-\bar x|\le q\,s/\sqrt n\}$，其中 $q$ 为枢轴分布的临界分位数。 -/
+/-- 双侧闭置信区间集合：
+$[\bar x-q\,s/\sqrt n,\ \bar x+q\,s/\sqrt n]=\{\mu : |\mu-\bar x|\le q\,s/\sqrt n\}$，
+其中 $q$ 为枢轴分布的临界分位数。 -/
 noncomputable def confidenceInterval35 (n : ℕ) (xbar s q : ℝ) : Set ℝ :=
   {μ : ℝ | |μ - xbar| ≤ q * s / Real.sqrt (n : ℝ)}
 
@@ -97,7 +99,7 @@ abbrev sampleSize35 : ℕ := 16
 /-- 第 3-5 题给定的样本均值 $\bar x=10$。 -/
 noncomputable def xbar35 : ℝ := 10
 
-/-- 第 3-5 题给定的样本方差 $\delta^2=0.16$。 -/
+/-- 第 3-5 题给定的样本方差 $s^2=0.16$。 -/
 noncomputable def sampleVar35 : ℝ := 16 / 100
 
 /-- 原假设 $H_0:\sigma^2\le 0.1$。 -/
@@ -109,7 +111,7 @@ $\chi^2=\frac{(n-1)S^2}{\sigma_0^2}$，其中 $\sigma_0^2=0.1$。 -/
 noncomputable def chiSquareStat35 (x : Fin 16 → ℝ) : ℝ :=
   ((16 : ℝ) - 1) * sampleVariance35 16 x / (1 / 10)
 
-/-- 由给定样本方差 $\delta^2=0.16$ 算出的检验统计量数值。 -/
+/-- 由给定样本方差 $s^2=0.16$ 算出的检验统计量数值。 -/
 noncomputable def observedChiSquare35 : ℝ :=
   ((sampleSize35 : ℝ) - 1) * sampleVar35 / (1 / 10)
 

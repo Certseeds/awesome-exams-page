@@ -26,10 +26,10 @@ open scoped Matrix
 （取 $m = n = 1$、$A = 0$ 即可，特征值为 $0$）。
 -/
 
-/-- 1-2：断言 (C) 为假：存在 $m \times n$ 实矩阵 $A$，使 $A A^{\top}$ 有并非严格为正的实特征值
-（反例：零矩阵的特征值 $0$）。 -/
+/-- 1-2：断言 (C) 为假：存在非退化的 $m \times n$（$m, n > 0$）实矩阵 $A$，
+使 $A A^{\top}$ 有并非严格为正的实特征值（反例：零矩阵的特征值 $0$）。 -/
 abbrev p1_2_stmt : Prop :=
-  ∃ (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) (μ : ℝ),
+  ∃ (m n : ℕ) (_hm : 0 < m) (_hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ) (μ : ℝ),
     IsEigenvalue (A * Aᵀ) μ ∧ ¬ 0 < μ
 
 end

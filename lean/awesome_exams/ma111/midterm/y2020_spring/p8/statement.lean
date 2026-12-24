@@ -19,7 +19,7 @@ $$C_A = \{B \in M_n(\mathbb{C}) \mid AB = BA\}.$$
 - 8-1：证明 $C_A$ 是 $M_n(\mathbb{C})$ 的线性子空间。
 - 8-2：假设 $A$ 的最小多项式次数为 $m$，证明 $\dim C_A > m$。
 - 8-3：假设矩阵 $A' \in M_n(\mathbb{C})$ 和 $A$ 相似，证明存在一个可逆的线性变换
-  $T : M_n(\mathbb{C}) \to M_n(\mathbb{C})$ 满足 $T(C_A) = C_A$。
+  $T : M_n(\mathbb{C}) \to M_n(\mathbb{C})$ 满足 $T(C_A) = C_{A'}$。
 - 8-4：假设 $A$ 是 Jordan 块，求出 $\dim C_A$。
 - 8-5：对一般情况，证明 $\dim C_A \geq n$。
 
@@ -29,11 +29,8 @@ $$C_A = \{B \in M_n(\mathbb{C}) \mid AB = BA\}.$$
   Jordan 块 $J_n(\lambda)$ 时 $C_A = \mathbb{C}[A]$（上三角 Toeplitz 矩阵），
   $\dim C_A = n = m$，故“$>$”应为“$\geq$”。本文件按答案的修正版
   `Module.finrank ℂ (CA A) ≥ (minpoly ℂ A).natDegree` 形式化。
-- 8-3：题面字面写 $T(C_A) = C_A$，取 $T = \mathrm{id}$ 即平凡成立，并非本题意图。
-  结合“$A'$ 与 $A$ 相似”，答案指出实质结论是 $T(C_A) = C_{A'}$，其中
-  $A' = P^{-1} A P$、$T(X) = P^{-1} X P$。本文件按答案的实质结论形式化，只要求
-  $T$ 是某个可逆线性变换（存在量词），对应答案中构造的共轭变换；不把题面字面的
-  $T = \mathrm{id}$ 当作结论。
+- 8-3：现行题面已订正为 $T(C_A) = C_{A'}$（原早期识别稿曾漏写撇号）；本文件要求
+  存在可逆线性变换 $T$ 使 $T(C_A) = C_{A'}$（不限定为共轭形式）。
 
 本题命题 `p8_1_stmt` 至 `p8_5_stmt` 依次对应 8-1 至 8-5；整题命题 `p8_stmt` 为五者的
 合取。各小问独立陈述，不显式写出小问之间的依赖关系；证明时后问可引用前问已证结论。
@@ -51,7 +48,7 @@ $$C_A = \{B \in M_n(\mathbb{C}) \mid AB = BA\}.$$
 - 8-3：设 $A' = P^{-1} A P$（$P$ 可逆），取 $T(X) = P^{-1} X P$，它是以
   $Y \mapsto P Y P^{-1}$ 为逆的线性变换，且
   $XA = AX \iff (P^{-1}XP)(P^{-1}AP) = (P^{-1}AP)(P^{-1}XP) \iff T(X)A' = A'T(X)$，
-  故 $T(C_A) = C_{A'}$。（题面字面的 $T(C_A) = C_A$ 取 $T = \mathrm{id}$ 即可。）
+  故 $T(C_A) = C_{A'}$。
 - 8-4：$A = J_n(\lambda)$，$N = A - \lambda I$ 为严格上三角移位矩阵
   （$N_{i,i+1} = 1$）。$X \in C_A \iff XN = NX$ 逐项比较得
   $(XN)_{ij} = x_{i,j-1}$（$j \geq 2$，第一列为 $0$）与
@@ -90,14 +87,10 @@ abbrev p8_2_stmt : Prop :=
   ∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℂ),
     Module.finrank ℂ (CA A) ≥ (minpoly ℂ A).natDegree
 
-/-- 第 8-3 题（按答案实质结论）：设 $A, A' \in M_n(\mathbb{C})$ 相似，即
+/-- 第 8-3 题：设 $A, A' \in M_n(\mathbb{C})$ 相似，即
 `AreSimilar A A'`（存在 $P$ 使 $A' = P^{-1} A P$，`IsUnit P.det`），则存在可逆的
 `ℂ`-线性变换 $T : M_n(\mathbb{C}) \to M_n(\mathbb{C})$（`T : Matrix ... ≃ₗ[ℂ] Matrix ...`）
-使 $T(C_A) = C_{A'}$，即集合像 `T '' (CA A : Set _) = (CA A' : Set _)`。
-
-题面字面为 $T(C_A) = C_A$，取 $T = \mathrm{id}$ 即平凡成立；答案指出结合 $A'$ 与 $A$
-相似，实质结论应为 $T(C_A) = C_{A'}$（答案取 $T(X) = P^{-1} X P$）。本命题采用
-$T(C_A) = C_{A'}$，且 $T$ 只要求为可逆线性变换（存在量词），不限定为共轭形式。 -/
+使 $T(C_A) = C_{A'}$，即集合像 `T '' (CA A : Set _) = (CA A' : Set _)`。 -/
 abbrev p8_3_stmt : Prop :=
   ∀ (n : ℕ) (A A' : Matrix (Fin n) (Fin n) ℂ),
     AreSimilar A A' →

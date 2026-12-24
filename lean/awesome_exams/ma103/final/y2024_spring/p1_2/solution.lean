@@ -15,7 +15,7 @@ public section
 
 theorem p1_2 : p1_2_stmt := by
   let A : Matrix (Fin 1) (Fin 1) ℝ := 0
-  refine ⟨1, 1, A, 0, ?_, ?_⟩
+  refine ⟨1, 1, Nat.one_pos, Nat.one_pos, A, 0, ?_, ?_⟩
   · refine ⟨fun _ => 1, ?_, ?_⟩
     · intro h
       have h0 := congrFun h 0

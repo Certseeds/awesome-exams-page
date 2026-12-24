@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Measure.OpenPos
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 set_option linter.style.header false
@@ -19,47 +19,62 @@ open MeasureTheory
 双侧置信区间的下限为 $7.6$，则其双侧置信上限为
 $\underline{\quad\quad\quad}$。
 
-建模约定（标准双侧均值置信区间模型，由枢轴量与半宽构造）：
+建模约定（对称枢轴分布与双侧等尾分位数模型）：
 - `pivot : Measure ℝ` 是标准化枢轴量
   $$Z=\frac{\bar x-\mu}{\mathrm{se}}$$
   的概率分布；
-- `se > 0` 是标准误（如方差已知时 $\mathrm{se}=\sigma/\sqrt n$；
-  方差未知时 $\mathrm{se}=S/\sqrt n$，此时
-  `pivot = tMeasure (n-1)`）；
-- `IsTwoSidedCriticalValue pivot α q` 表示 `q>0` 是显著性水平 `α`
-  下的双侧等尾临界值：
-  $$P_{\mathrm{pivot}}\{|Z|\le q\}=1-\alpha,$$
-  即置信区间对应的枢轴接受域覆盖概率为 $1-\alpha$；
-- `IsTwoSidedMeanConfidenceInterval pivot α xbar se q L U` 表示
-  $\mu$ 的双侧置信区间 $[L,U]$ 是由接受域
-  $$\{ \mu : |(\bar x-\mu)/\mathrm{se}|\le q\}$$
-  构造出的两端点，即对所有 $\mu$ 有
-  $$|(\bar x-\mu)/\mathrm{se}|\le q \iff L\le\mu\le U.$$
-  由 $q>0,\ \mathrm{se}>0$ 该接受域是闭区间
-  $[\bar x-q\,\mathrm{se},\ \bar x+q\,\mathrm{se}]$，端点为
-  $\bar x\pm w$（半宽 $w=q\,\mathrm{se}$）。
-- 置信度 $0.9$ 对应显著性水平 $\alpha=1-0.9=0.1$，其含义是
-  $P\{|Z|\le q\}=1-\alpha=0.9$；该概率条件决定半宽
-  $w=q\,\mathrm{se}$，但不改变区间的对称构造。
-- 此定义不预设 $L+U=2\bar x$ 或答案 $10.4$：对称性与端点是接受域
-  不等式与概率覆盖条件推出的结果。
+- `IsSymmetricPivot pivot` 刻画 `pivot` 为关于原点对称且开集正测度的
+  概率分布（例如标准正态分布 $N(0,1)$ 或任意正自由度 $t$ 分布）：
+  `IsProbabilityMeasure pivot`、`Measure.IsOpenPosMeasure pivot`
+  以及 `pivot.map (fun z : ℝ => -z) = pivot`；
+- `IsEqualTailQuantiles pivot α qLow qHigh` 刻画显著性水平 `α` 下的
+  等尾双侧分位数：
+  $$P_{\mathrm{pivot}}(Z\le q_{\mathrm{low}})=\frac\alpha2,\qquad
+    P_{\mathrm{pivot}}(Z\ge q_{\mathrm{high}})=\frac\alpha2.$$
+  此处不预设 $q_{\mathrm{low}}=-q_{\mathrm{high}}$ 或
+  $q_{\mathrm{high}}>0$，而是由枢轴分布的对称性、开集正测度与
+  $\alpha\in(0,1)$ 严格推出；
+- `IsTwoSidedMeanConfidenceInterval pivot α xbar se qLow qHigh L U`
+  定义由等尾接受域
+  $$\{\mu : q_{\mathrm{low}}\le(\bar x-\mu)/\mathrm{se}\le q_{\mathrm{high}}\}$$
+  给出的均值双侧置信区间 $[L,U]$：对所有 $\mu$ 有
+  $$q_{\mathrm{low}}\le(\bar x-\mu)/\mathrm{se}\le q_{\mathrm{high}}
+    \iff L\le\mu\le U.$$
+- 置信度 $0.9$ 对应显著性水平 $\alpha=1-0.9=1/10$；
+  由对称性与等尾条件推出 $q_{\mathrm{low}}=-q_{\mathrm{high}}<0<q_{\mathrm{high}}$，
+  进而推出 $L=\bar x-q_{\mathrm{high}}\,\mathrm{se}$、
+  $U=\bar x+q_{\mathrm{high}}\,\mathrm{se}$ 及 $L+U=2\bar x$。
 -/
 
-/-- `q>0` 是枢轴分布 `pivot` 在显著性水平 `α` 下的双侧临界值：
-`pivot.real {z | |z| ≤ q} = 1 - α`。 -/
-def IsTwoSidedCriticalValue (pivot : Measure ℝ) (α q : ℝ) : Prop :=
-  0 < q ∧ pivot.real {z : ℝ | |z| ≤ q} = 1 - α
-
-/-- 标准双侧均值置信区间：枢轴分布 `pivot` 满足概率测度与双侧覆盖概率
-$P(|Z|\le q)=1-\alpha$，标准误 `se>0`，区间 `[L,U]` 是接受域
-$\{\mu: |(\bar x-\mu)/\mathrm{se}|\le q\}$ 的两端点。 -/
-def IsTwoSidedMeanConfidenceInterval
-    (pivot : Measure ℝ) (α xbar se q L U : ℝ) : Prop :=
+/-- 关于原点对称且开集正测度的概率枢轴分布
+（例如 $N(0,1)$ 或 $t(\nu)$）。 -/
+def IsSymmetricPivot (pivot : Measure ℝ) : Prop :=
   IsProbabilityMeasure pivot ∧
+  Measure.IsOpenPosMeasure pivot ∧
+  pivot.map (fun z : ℝ => -z) = pivot
+
+/-- `(qLow, qHigh)` 是枢轴分布 `pivot` 在显著性水平 `α` 下的等尾双侧分位数：
+下尾概率 $P(Z\le q_{\mathrm{low}})=\alpha/2$，
+上尾概率 $P(Z\ge q_{\mathrm{high}})=\alpha/2$。
+不预设 $q_{\mathrm{low}}=-q_{\mathrm{high}}$ 或 $q_{\mathrm{high}}>0$。 -/
+def IsEqualTailQuantiles (pivot : Measure ℝ) (α qLow qHigh : ℝ) : Prop :=
+  pivot.real (Set.Iic qLow) = α / 2 ∧
+  pivot.real (Set.Ici qHigh) = α / 2
+
+/-- 双侧等尾均值置信区间：对称且开集正测度的概率枢轴分布 `pivot`、
+显著性水平 `α ∈ (0, 1)` 下的等尾双侧分位数 `(qLow, qHigh)`、
+标准误 `se > 0`，区间 `[L, U]` 由接受域
+$\{\mu : q_{\mathrm{low}}\le(\bar x-\mu)/\mathrm{se}\le q_{\mathrm{high}}\}$
+确定。 -/
+def IsTwoSidedMeanConfidenceInterval
+    (pivot : Measure ℝ) (α xbar se qLow qHigh L U : ℝ) : Prop :=
+  IsSymmetricPivot pivot ∧
   0 < α ∧ α < 1 ∧
-  IsTwoSidedCriticalValue pivot α q ∧
+  IsEqualTailQuantiles pivot α qLow qHigh ∧
   0 < se ∧
-  ∀ μ : ℝ, |(xbar - μ) / se| ≤ q ↔ L ≤ μ ∧ μ ≤ U
+  ∀ μ : ℝ,
+    (qLow ≤ (xbar - μ) / se ∧ (xbar - μ) / se ≤ qHigh) ↔
+      (L ≤ μ ∧ μ ≤ U)
 
 end
 

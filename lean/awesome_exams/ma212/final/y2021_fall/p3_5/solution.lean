@@ -12,7 +12,6 @@ set_option linter.style.header false
 set_option linter.deprecated false
 set_option linter.unusedTactic false
 set_option linter.dupNamespace false
-set_option linter.style.longLine false
 set_option linter.style.haveILetI false
 
 namespace awesome_exams.ma212.final.y2021_fall.p3_5
@@ -172,7 +171,8 @@ private lemma t8PDF_continuous : Continuous (studentTPDFReal 8) := by
 
 private lemma t8PDF_integrable : Integrable (studentTPDFReal 8) (volume : Measure ℝ) := by
   have hbase : Integrable (fun x : ℝ => (1 + x^2)^(-(9:ℝ)/2)) (volume : Measure ℝ) := by
-    have h := integrable_rpow_neg_one_add_norm_sq (E := ℝ) (μ := (volume : Measure ℝ)) (r := 9) (by norm_num)
+    have h := integrable_rpow_neg_one_add_norm_sq (E := ℝ) (μ := (volume : Measure ℝ))
+      (r := 9) (by norm_num)
     convert h using 1
     norm_num
   have hC := hbase.const_mul ((35/(64*Real.sqrt 2)) * (8:ℝ)^((9:ℝ)/2))
@@ -495,15 +495,267 @@ private lemma varianceCovered_iff (S σ2 qL qH : ℝ) (hσ2 : 0 < σ2)
       have h1' : qL * σ2 ≤ (8 : ℝ) * S := (le_div_iff₀ hσ2).mp h1
       nlinarith
 
+private noncomputable def G8 (x : ℝ) : ℝ :=
+  1 - Real.exp (-(x / 2)) * (1 + x / 2 + (x / 2) ^ 2 / 2 + (x / 2) ^ 3 / 6)
+
+private lemma G8_zero : G8 0 = 0 := by
+  unfold G8
+  norm_num
+
+private lemma G8_hasDerivAt (x : ℝ) :
+    HasDerivAt G8 (x ^ 3 / 96 * Real.exp (-(x / 2))) x := by
+  unfold G8
+  have hx2 : HasDerivAt (fun y : ℝ => y / 2) (1 / 2 : ℝ) x := by
+    simpa using (hasDerivAt_id x).div_const (2 : ℝ)
+  have hexp : HasDerivAt (fun y : ℝ => Real.exp (-(y / 2)))
+      (Real.exp (-(x / 2)) * (-(1 / 2 : ℝ))) x := by
+    have h := Real.hasDerivAt_exp (-(x / 2))
+    exact h.comp x hx2.neg
+  have hpoly : HasDerivAt
+      (fun y : ℝ => 1 + y / 2 + (y / 2) ^ 2 / 2 + (y / 2) ^ 3 / 6)
+      (1 / 2 + (x / 2) / 2 + (x / 2) ^ 2 / 4) x := by
+    have h1 : HasDerivAt (fun y : ℝ => (1 : ℝ) + y / 2) (1 / 2 : ℝ) x :=
+      hx2.const_add 1
+    have h2 : HasDerivAt (fun y : ℝ => (y / 2) ^ 2 / 2)
+        ((2 * (x / 2) ^ (2 - 1) * (1 / 2)) / 2) x := by
+      exact ((hx2.pow 2).div_const 2)
+    have h3 : HasDerivAt (fun y : ℝ => (y / 2) ^ 3 / 6)
+        ((3 * (x / 2) ^ (3 - 1) * (1 / 2)) / 6) x := by
+      exact ((hx2.pow 3).div_const 6)
+    have hsum := (h1.add h2).add h3
+    convert hsum using 1
+    ring
+  have hmul := hexp.mul hpoly
+  have hsub := hmul.const_sub (1 : ℝ)
+  convert hsub using 1
+  ring
+
+private lemma gammaPDFReal_chi8_eq (y : ℝ) (hy : 0 ≤ y) :
+    gammaPDFReal (((8 : ℕ) : ℝ) / 2) (1 / 2) y =
+      y ^ 3 / 96 * Real.exp (-(y / 2)) := by
+  unfold gammaPDFReal
+  rw [if_pos hy]
+  have h4 : (((8 : ℕ) : ℝ) / 2) = (4 : ℝ) := by norm_num
+  have hgamma4 : Real.Gamma 4 = 6 := by
+    rw [show (4 : ℝ) = ((3 : ℕ) : ℝ) + 1 by norm_num]
+    rw [Real.Gamma_nat_eq_factorial 3]
+    norm_num
+  have hpow1 : ((1 : ℝ) / 2) ^ (4 : ℝ) = (1 : ℝ) / 16 := by
+    rw [show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    norm_num
+  have hpow2 : y ^ ((4 : ℝ) - 1) = y ^ 3 := by
+    rw [show (4 : ℝ) - 1 = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+  rw [h4, hgamma4, hpow1, hpow2]
+  have hexp : -((1 / 2 : ℝ) * y) = -(y / 2) := by ring
+  rw [hexp]
+  ring
+
+private lemma cdf_chiSquare8_eq_G8 (x : ℝ) (hx : 0 ≤ x) :
+    cdf (chiSquareMeasure 8) x = G8 x := by
+  haveI : IsProbabilityMeasure (chiSquareMeasure 8) := chiSquare8_prob
+  unfold chiSquareMeasure
+  rw [cdf_gammaMeasure_eq_integral (a := ((8 : ℕ) : ℝ) / 2) (r := (1 : ℝ) / 2)
+    (by norm_num) (by norm_num) x]
+  have hint_Iic : IntegrableOn (gammaPDFReal (((8 : ℕ) : ℝ) / 2) (1 / 2))
+      (Set.Iic (0 : ℝ)) (volume : Measure ℝ) := by
+    have hzero : IntegrableOn (fun _ : ℝ => (0 : ℝ)) (Set.Iic (0 : ℝ))
+        (volume : Measure ℝ) :=
+      (integrable_zero ℝ ℝ (volume : Measure ℝ)).integrableOn
+    refine hzero.congr_fun ?_ measurableSet_Iic
+    intro y hy
+    have hy0 : y ≤ 0 := Set.mem_Iic.mp hy
+    unfold gammaPDFReal
+    by_cases h : 0 ≤ y
+    · have hyeq : y = 0 := le_antisymm hy0 h
+      subst y
+      rw [if_pos h, show (((8 : ℕ) : ℝ) / 2 - 1) = ((3 : ℕ) : ℝ) by norm_num,
+        Real.rpow_natCast]
+      norm_num
+    · simp [h]
+  have hint_Ioc : IntegrableOn (gammaPDFReal (((8 : ℕ) : ℝ) / 2) (1 / 2))
+      (Set.Ioc (0 : ℝ) x) (volume : Measure ℝ) := by
+    have hc : IntegrableOn (fun y : ℝ => y ^ 3 / 96 * Real.exp (-(y / 2)))
+        (Set.Ioc (0 : ℝ) x) (volume : Measure ℝ) := by
+      have hcont : Continuous (fun y : ℝ => y ^ 3 / 96 * Real.exp (-(y / 2))) := by
+        fun_prop
+      exact hcont.integrableOn_Ioc
+    refine hc.congr_fun ?_ measurableSet_Ioc
+    intro y hy
+    exact (gammaPDFReal_chi8_eq y (Set.mem_Ioc.mp hy).1.le).symm
+  have hsplit : (∫ y in Set.Iic x, gammaPDFReal (((8 : ℕ) : ℝ) / 2) (1 / 2) y) =
+      ∫ y in Set.Ioc (0 : ℝ) x, gammaPDFReal (((8 : ℕ) : ℝ) / 2) (1 / 2) y := by
+    have hzero : (∫ y in Set.Iic (0 : ℝ), gammaPDFReal (((8 : ℕ) : ℝ) / 2) (1 / 2) y) = 0 := by
+      have h := cdf_chiSquare8_zero
+      unfold chiSquareMeasure at h
+      rw [cdf_gammaMeasure_eq_integral (a := ((8 : ℕ) : ℝ) / 2) (r := (1 : ℝ) / 2)
+        (by norm_num) (by norm_num) 0] at h
+      exact h
+    have hdisj : Disjoint (Set.Iic (0 : ℝ)) (Set.Ioc (0 : ℝ) x) := by
+      rw [Set.disjoint_left]
+      intro y hy1 hy2
+      linarith [Set.mem_Iic.mp hy1, (Set.mem_Ioc.mp hy2).1]
+    have hunion : Set.Iic (0 : ℝ) ∪ Set.Ioc (0 : ℝ) x = Set.Iic x :=
+      Set.Iic_union_Ioc_eq_Iic hx
+    rw [← hunion, setIntegral_union hdisj measurableSet_Ioc hint_Iic hint_Ioc,
+      hzero, zero_add]
+  rw [hsplit]
+  have hcongr : (∫ y in Set.Ioc (0 : ℝ) x, gammaPDFReal (((8 : ℕ) : ℝ) / 2) (1 / 2) y) =
+      ∫ y in Set.Ioc (0 : ℝ) x, y ^ 3 / 96 * Real.exp (-(y / 2)) := by
+    apply setIntegral_congr_fun measurableSet_Ioc
+    intro y hy
+    exact gammaPDFReal_chi8_eq y (Set.mem_Ioc.mp hy).1.le
+  rw [hcongr, ← intervalIntegral.integral_of_le hx]
+  have hcont : ContinuousOn G8 (Set.Icc (0 : ℝ) x) := by
+    intro y _
+    exact (G8_hasDerivAt y).continuousAt.continuousWithinAt
+  have hderiv : ∀ y ∈ Set.Ioo (0 : ℝ) x,
+      HasDerivAt G8 (y ^ 3 / 96 * Real.exp (-(y / 2))) y :=
+    fun y _ => G8_hasDerivAt y
+  have hint_iv : IntervalIntegrable
+      (fun y : ℝ => y ^ 3 / 96 * Real.exp (-(y / 2))) volume 0 x := by
+    apply Continuous.intervalIntegrable
+    fun_prop
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hx hcont hderiv hint_iv
+  rw [G8_zero, sub_zero] at hftc
+  exact hftc
+
+private lemma exp_le_of_taylor7 {v r : ℝ} (hv0 : 0 ≤ v) (hv1 : v ≤ 1)
+    (hr : (∑ i ∈ Finset.range 7, v ^ i / (i.factorial : ℝ)) +
+      v ^ 7 * (((7 : ℕ) + 1 : ℝ) / ((Nat.factorial 7 : ℝ) * 7)) ≤ r) :
+    Real.exp v ≤ r := by
+  have habs : |v| ≤ 1 := by rwa [abs_of_nonneg hv0]
+  have hb := Real.exp_bound habs (n := 7) (by norm_num)
+  rw [abs_of_nonneg hv0] at hb
+  have hle := (abs_sub_le_iff.mp hb).1
+  linarith
+
+private lemma le_exp_of_taylor {v r : ℝ} (hv0 : 0 ≤ v) (n : ℕ)
+    (hr : r ≤ ∑ i ∈ Finset.range n, v ^ i / (i.factorial : ℝ)) :
+    r ≤ Real.exp v :=
+  le_trans hr (Real.sum_le_exp_of_nonneg hv0 n)
+
+private lemma cdf_chiSquare8_lt_of_exp_lt {x p : ℝ} (hx : 0 ≤ x) (hp : p < 1)
+    (hexp : Real.exp (x / 2) <
+      (1 + x / 2 + (x / 2) ^ 2 / 2 + (x / 2) ^ 3 / 6) / (1 - p)) :
+    cdf (chiSquareMeasure 8) x < p := by
+  rw [cdf_chiSquare8_eq_G8 x hx]
+  unfold G8
+  have h1p : 0 < 1 - p := sub_pos.mpr hp
+  have hexp_pos : 0 < Real.exp (x / 2) := Real.exp_pos _
+  have hmul : (1 - p) * Real.exp (x / 2) <
+      1 + x / 2 + (x / 2) ^ 2 / 2 + (x / 2) ^ 3 / 6 := by
+    have h := (lt_div_iff₀ h1p).mp hexp
+    linarith
+  have hneg : Real.exp (-(x / 2)) = (Real.exp (x / 2))⁻¹ := Real.exp_neg (x / 2)
+  rw [hneg]
+  have hdiv : 1 - p < (Real.exp (x / 2))⁻¹ *
+      (1 + x / 2 + (x / 2) ^ 2 / 2 + (x / 2) ^ 3 / 6) := by
+    rw [inv_mul_eq_div, lt_div_iff₀ hexp_pos]
+    exact hmul
+  linarith
+
+private lemma cdf_chiSquare8_gt_of_exp_gt {x p : ℝ} (hx : 0 ≤ x) (hp : p < 1)
+    (hexp : (1 + x / 2 + (x / 2) ^ 2 / 2 + (x / 2) ^ 3 / 6) / (1 - p) <
+      Real.exp (x / 2)) :
+    p < cdf (chiSquareMeasure 8) x := by
+  rw [cdf_chiSquare8_eq_G8 x hx]
+  unfold G8
+  have h1p : 0 < 1 - p := sub_pos.mpr hp
+  have hexp_pos : 0 < Real.exp (x / 2) := Real.exp_pos _
+  have hmul : 1 + x / 2 + (x / 2) ^ 2 / 2 + (x / 2) ^ 3 / 6 <
+      (1 - p) * Real.exp (x / 2) := by
+    have h := (div_lt_iff₀ h1p).mp hexp
+    linarith
+  have hneg : Real.exp (-(x / 2)) = (Real.exp (x / 2))⁻¹ := Real.exp_neg (x / 2)
+  rw [hneg]
+  have hdiv : (Real.exp (x / 2))⁻¹ *
+      (1 + x / 2 + (x / 2) ^ 2 / 2 + (x / 2) ^ 3 / 6) < 1 - p := by
+    rw [inv_mul_eq_div, div_lt_iff₀ hexp_pos]
+    exact hmul
+  linarith
+
+private lemma cdf_chiSquare8_2179_lt :
+    cdf (chiSquareMeasure 8) ((2179 : ℝ) / 1000) < (1 : ℝ) / 40 := by
+  apply cdf_chiSquare8_lt_of_exp_lt (by norm_num) (by norm_num)
+  have hv : Real.exp ((2179 : ℝ) / 4000) ≤ (86209 : ℝ) / 50000 := by
+    apply exp_le_of_taylor7 (by norm_num) (by norm_num)
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  have hpow : Real.exp (((2179 : ℝ) / 1000) / 2) ≤ ((86209 : ℝ) / 50000) ^ 2 := by
+    rw [show ((2179 : ℝ) / 1000) / 2 = ((2 : ℕ) : ℝ) * ((2179 : ℝ) / 4000) by norm_num,
+      Real.exp_nat_mul]
+    exact pow_le_pow_left₀ (Real.exp_pos _).le hv 2
+  have hnum : ((86209 : ℝ) / 50000) ^ 2 <
+      (1 + (2179 : ℝ) / 1000 / 2 + ((2179 : ℝ) / 1000 / 2) ^ 2 / 2 +
+        ((2179 : ℝ) / 1000 / 2) ^ 3 / 6) / (1 - (1 : ℝ) / 40) := by
+    norm_num
+  exact lt_of_le_of_lt hpow hnum
+
+private lemma cdf_chiSquare8_2180_gt :
+    (1 : ℝ) / 40 < cdf (chiSquareMeasure 8) ((2180 : ℝ) / 1000) := by
+  apply cdf_chiSquare8_gt_of_exp_gt (by norm_num) (by norm_num)
+  have hv : (344921 : ℝ) / 200000 ≤ Real.exp ((2180 : ℝ) / 4000) := by
+    apply le_exp_of_taylor (by norm_num) 7
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  have hpow : ((344921 : ℝ) / 200000) ^ 2 ≤ Real.exp (((2180 : ℝ) / 1000) / 2) := by
+    rw [show ((2180 : ℝ) / 1000) / 2 = ((2 : ℕ) : ℝ) * ((2180 : ℝ) / 4000) by norm_num,
+      Real.exp_nat_mul]
+    exact pow_le_pow_left₀ (by norm_num) hv 2
+  have hnum : (1 + (2180 : ℝ) / 1000 / 2 + ((2180 : ℝ) / 1000 / 2) ^ 2 / 2 +
+      ((2180 : ℝ) / 1000 / 2) ^ 3 / 6) / (1 - (1 : ℝ) / 40) <
+      ((344921 : ℝ) / 200000) ^ 2 := by
+    norm_num
+  exact lt_of_lt_of_le hnum hpow
+
+private lemma cdf_chiSquare8_17534_lt :
+    cdf (chiSquareMeasure 8) ((17534 : ℝ) / 1000) < (39 : ℝ) / 40 := by
+  apply cdf_chiSquare8_lt_of_exp_lt (by norm_num) (by norm_num)
+  have hv : Real.exp ((17534 : ℝ) / 32000) ≤ (172969 : ℝ) / 100000 := by
+    apply exp_le_of_taylor7 (by norm_num) (by norm_num)
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  have hpow : Real.exp (((17534 : ℝ) / 1000) / 2) ≤ ((172969 : ℝ) / 100000) ^ 16 := by
+    rw [show ((17534 : ℝ) / 1000) / 2 = ((16 : ℕ) : ℝ) * ((17534 : ℝ) / 32000) by norm_num,
+      Real.exp_nat_mul]
+    exact pow_le_pow_left₀ (Real.exp_pos _).le hv 16
+  have hnum : ((172969 : ℝ) / 100000) ^ 16 <
+      (1 + (17534 : ℝ) / 1000 / 2 + ((17534 : ℝ) / 1000 / 2) ^ 2 / 2 +
+        ((17534 : ℝ) / 1000 / 2) ^ 3 / 6) / (1 - (39 : ℝ) / 40) := by
+    norm_num
+  exact lt_of_le_of_lt hpow hnum
+
+private lemma cdf_chiSquare8_17535_gt :
+    (39 : ℝ) / 40 < cdf (chiSquareMeasure 8) ((17535 : ℝ) / 1000) := by
+  apply cdf_chiSquare8_gt_of_exp_gt (by norm_num) (by norm_num)
+  have hv : (172973 : ℝ) / 100000 ≤ Real.exp ((17535 : ℝ) / 32000) := by
+    apply le_exp_of_taylor (by norm_num) 8
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  have hpow : ((172973 : ℝ) / 100000) ^ 16 ≤ Real.exp (((17535 : ℝ) / 1000) / 2) := by
+    rw [show ((17535 : ℝ) / 1000) / 2 = ((16 : ℕ) : ℝ) * ((17535 : ℝ) / 32000) by norm_num,
+      Real.exp_nat_mul]
+    exact pow_le_pow_left₀ (by norm_num) hv 16
+  have hnum : (1 + (17535 : ℝ) / 1000 / 2 + ((17535 : ℝ) / 1000 / 2) ^ 2 / 2 +
+      ((17535 : ℝ) / 1000 / 2) ^ 3 / 6) / (1 - (39 : ℝ) / 40) <
+      ((172973 : ℝ) / 100000) ^ 16 := by
+    norm_num
+  exact lt_of_lt_of_le hnum hpow
+
+private lemma Ft8_neg (x : ℝ) : Ft8 (-x) = 1 - Ft8 x := by
+  unfold Ft8 P3 u8
+  simp only [neg_sq, neg_div]
+  ring
+
 theorem p3_5_1 : p3_5_1_stmt := by
   intro Ω _ P hP X μ σ ω0 hσ hsample hpivot hmean hvar
   let qLow := cdfQuantile (chiSquareMeasure 8) (1 / 40)
   let qHigh := cdfQuantile (chiSquareMeasure 8) (39 / 40)
+  let ci := varianceConfidenceInterval 9 (sampleVariance X ω0) qLow qHigh
   change IsQuantile (chiSquareMeasure 8) (1 / 40) qLow ∧
     IsQuantile (chiSquareMeasure 8) (39 / 40) qHigh ∧
+    ((2179 : ℝ) / 1000 < qLow ∧ qLow < (2180 : ℝ) / 1000) ∧
+    ((17534 : ℝ) / 1000 < qHigh ∧ qHigh < (17535 : ℝ) / 1000) ∧
     P.real {ω : Ω | VarianceCovered 9 σ X ω qLow qHigh} = (19 : ℝ) / 20 ∧
-    varianceConfidenceInterval 9 (sampleVariance X ω0) qLow qHigh =
-      (((72 : ℝ) / 25) / qHigh, ((72 : ℝ) / 25) / qLow)
+    ci = (((72 : ℝ) / 25) / qHigh, ((72 : ℝ) / 25) / qLow) ∧
+    ((1642 : ℝ) / 10000 < ci.1 ∧ ci.1 < (1643 : ℝ) / 10000) ∧
+    ((1321 : ℝ) / 1000 < ci.2 ∧ ci.2 < (1322 : ℝ) / 1000)
   haveI : IsProbabilityMeasure (chiSquareMeasure 8) := chiSquare8_prob
   have hqLowQ : IsQuantile (chiSquareMeasure 8) (1 / 40) qLow := by
     simpa [IsQuantile, cdfQuantile, qLow] using
@@ -515,27 +767,29 @@ theorem p3_5_1 : p3_5_1_stmt := by
         (by norm_num) (by norm_num)
   have hqLow_cdf : cdf (chiSquareMeasure 8) qLow = (1 : ℝ) / 40 := hqLowQ
   have hqHigh_cdf : cdf (chiSquareMeasure 8) qHigh = (39 : ℝ) / 40 := hqHighQ
-  have hqLow_pos : 0 < qLow := by
+  have hqLow_gt : (2179 : ℝ) / 1000 < qLow := by
     by_contra hle
-    have hqle0 : qLow ≤ 0 := le_of_not_gt hle
-    have hmono : cdf (chiSquareMeasure 8) qLow ≤ cdf (chiSquareMeasure 8) 0 :=
-      monotone_cdf (chiSquareMeasure 8) hqle0
-    rw [hqLow_cdf, cdf_chiSquare8_zero] at hmono
-    norm_num at hmono
-  have hqHigh_pos : 0 < qHigh := by
+    have hmono := monotone_cdf (chiSquareMeasure 8) (le_of_not_gt hle)
+    rw [hqLow_cdf] at hmono
+    linarith [cdf_chiSquare8_2179_lt]
+  have hqLow_lt : qLow < (2180 : ℝ) / 1000 := by
     by_contra hle
-    have hqle0 : qHigh ≤ 0 := le_of_not_gt hle
-    have hmono : cdf (chiSquareMeasure 8) qHigh ≤ cdf (chiSquareMeasure 8) 0 :=
-      monotone_cdf (chiSquareMeasure 8) hqle0
-    rw [hqHigh_cdf, cdf_chiSquare8_zero] at hmono
-    norm_num at hmono
-  have hq_le : qLow ≤ qHigh := by
+    have hmono := monotone_cdf (chiSquareMeasure 8) (le_of_not_gt hle)
+    rw [hqLow_cdf] at hmono
+    linarith [cdf_chiSquare8_2180_gt]
+  have hqHigh_gt : (17534 : ℝ) / 1000 < qHigh := by
     by_contra hle
-    have hgt : qHigh < qLow := lt_of_not_ge hle
-    have hmono : cdf (chiSquareMeasure 8) qHigh ≤ cdf (chiSquareMeasure 8) qLow :=
-      monotone_cdf (chiSquareMeasure 8) hgt.le
-    rw [hqLow_cdf, hqHigh_cdf] at hmono
-    norm_num at hmono
+    have hmono := monotone_cdf (chiSquareMeasure 8) (le_of_not_gt hle)
+    rw [hqHigh_cdf] at hmono
+    linarith [cdf_chiSquare8_17534_lt]
+  have hqHigh_lt : qHigh < (17535 : ℝ) / 1000 := by
+    by_contra hle
+    have hmono := monotone_cdf (chiSquareMeasure 8) (le_of_not_gt hle)
+    rw [hqHigh_cdf] at hmono
+    linarith [cdf_chiSquare8_17535_gt]
+  have hqLow_pos : 0 < qLow := by linarith
+  have hqHigh_pos : 0 < qHigh := by linarith
+  have hq_le : qLow ≤ qHigh := by linarith
   have hpivot8 : HasLaw (chiSquarePivot 9 σ X) (chiSquareMeasure 8) P := by
     simpa [HasChiSquarePivot] using hpivot
   have hset : {ω : Ω | VarianceCovered 9 σ X ω qLow qHigh} =
@@ -560,19 +814,44 @@ theorem p3_5_1 : p3_5_1_stmt := by
       chiSquare8_cdf_continuous hq_le
     rw [hIcc, hqLow_cdf, hqHigh_cdf]
     norm_num
-  have hendpoint : varianceConfidenceInterval 9 (sampleVariance X ω0) qLow qHigh =
-      (((72 : ℝ) / 25) / qHigh, ((72 : ℝ) / 25) / qLow) := by
+  have hendpoint : ci = (((72 : ℝ) / 25) / qHigh, ((72 : ℝ) / 25) / qLow) := by
+    dsimp [ci]
     unfold varianceConfidenceInterval
     rw [hvar]
     norm_num
-  exact ⟨hqLowQ, hqHighQ, hcoverage, hendpoint⟩
+  have hci1 : (1642 : ℝ) / 10000 < ci.1 ∧ ci.1 < (1643 : ℝ) / 10000 := by
+    rw [hendpoint]
+    constructor
+    · have h1 : ((72 : ℝ) / 25) / ((17535 : ℝ) / 1000) < ((72 : ℝ) / 25) / qHigh :=
+        div_lt_div_of_pos_left (by norm_num) hqHigh_pos hqHigh_lt
+      have h2 : (1642 : ℝ) / 10000 < ((72 : ℝ) / 25) / ((17535 : ℝ) / 1000) := by norm_num
+      exact lt_trans h2 h1
+    · have h1 : ((72 : ℝ) / 25) / qHigh < ((72 : ℝ) / 25) / ((17534 : ℝ) / 1000) :=
+        div_lt_div_of_pos_left (by norm_num) (by norm_num) hqHigh_gt
+      have h2 : ((72 : ℝ) / 25) / ((17534 : ℝ) / 1000) < (1643 : ℝ) / 10000 := by norm_num
+      exact lt_trans h1 h2
+  have hci2 : (1321 : ℝ) / 1000 < ci.2 ∧ ci.2 < (1322 : ℝ) / 1000 := by
+    rw [hendpoint]
+    constructor
+    · have h1 : ((72 : ℝ) / 25) / ((2180 : ℝ) / 1000) < ((72 : ℝ) / 25) / qLow :=
+        div_lt_div_of_pos_left (by norm_num) hqLow_pos hqLow_lt
+      have h2 : (1321 : ℝ) / 1000 < ((72 : ℝ) / 25) / ((2180 : ℝ) / 1000) := by norm_num
+      exact lt_trans h2 h1
+    · have h1 : ((72 : ℝ) / 25) / qLow < ((72 : ℝ) / 25) / ((2179 : ℝ) / 1000) :=
+        div_lt_div_of_pos_left (by norm_num) (by norm_num) hqLow_gt
+      have h2 : ((72 : ℝ) / 25) / ((2179 : ℝ) / 1000) < (1322 : ℝ) / 1000 := by norm_num
+      exact lt_trans h1 h2
+  exact ⟨hqLowQ, hqHighQ, ⟨hqLow_gt, hqLow_lt⟩, ⟨hqHigh_gt, hqHigh_lt⟩,
+    hcoverage, hendpoint, hci1, hci2⟩
 
 theorem p3_5_2 : p3_5_2_stmt := by
   intro Ω _ P hP X μ σ ω0 hσ hsample hpivot hH0 hmean hvar
+  let tStat : Ω → ℝ := sampleTStatistic 9 15 X
   let q := cdfQuantile (studentTMeasure 8) (1 - alpha35 / 2)
   change IsQuantile (studentTMeasure 8) (1 - alpha35 / 2) q ∧
-    sampleTStatistic 9 μ X ω0 = (3 : ℝ) / 2 ∧
-    tTestNotRejectTwoSided (sampleTStatistic 9 μ X ω0) q
+    P.real {ω : Ω | q < |tStat ω|} = (1 : ℝ) / 20 ∧
+    tStat ω0 = (3 : ℝ) / 2 ∧
+    tTestNotRejectTwoSided (tStat ω0) q
   have hprob : IsProbabilityMeasure (studentTMeasure 8) := t8_isProbabilityMeasure
   have hp0 : (0 : ℝ) < 1 - alpha35 / 2 := by norm_num [alpha35]
   have hp1 : 1 - alpha35 / 2 < (1 : ℝ) := by norm_num [alpha35]
@@ -588,9 +867,10 @@ theorem p3_5_2 : p3_5_2_stmt := by
   have hsqrt : Real.sqrt (((9 : ℝ) / 25) / ((9 : ℕ) : ℝ)) = (1 : ℝ) / 5 := by
     rw [show (((9 : ℝ) / 25) / ((9 : ℕ) : ℝ)) = (1 / 5 : ℝ)^2 by norm_num,
       Real.sqrt_sq (by norm_num)]
-  have ht : sampleTStatistic 9 μ X ω0 = (3 : ℝ) / 2 := by
+  have ht : tStat ω0 = (3 : ℝ) / 2 := by
+    dsimp [tStat]
     unfold sampleTStatistic
-    rw [hmean, hvar, hμ, hsqrt]
+    rw [hmean, hvar, hsqrt]
     norm_num
   have hq_gt : (3 : ℝ) / 2 < q := by
     by_contra hle
@@ -599,11 +879,34 @@ theorem p3_5_2 : p3_5_2_stmt := by
       monotone_cdf (studentTMeasure 8) hqle
     rw [hq_cdf] at hmono
     linarith [cdf_t8_three_halves_lt]
-  have hnot : tTestNotRejectTwoSided (sampleTStatistic 9 μ X ω0) q := by
+  have hlaw_t : HasLaw tStat (studentTMeasure 8) P := by
+    have hpiv : HasLaw (sampleTStatistic 9 μ X) (studentTMeasure 8) P := by
+      unfold HasStudentTPivot at hpivot
+      norm_num at hpivot
+      exact hpivot
+    simpa [tStat, hμ] using hpiv
+  have hrej_prob : P.real {ω : Ω | q < |tStat ω|} = (1 : ℝ) / 20 := by
+    have hset_eq : {y : ℝ | q < |y|} = (Set.Icc (-q) q)ᶜ := by
+      ext y
+      simp only [Set.mem_setOf_eq, Set.mem_compl_iff, Set.mem_Icc, ← abs_le, not_le]
+    have hmeas_set : MeasurableSet {y : ℝ | q < |y|} := by
+      rw [hset_eq]
+      exact measurableSet_Icc.compl
+    have hlaw_eq : P.real {ω : Ω | q < |tStat ω|} =
+        (studentTMeasure 8).real {y : ℝ | q < |y|} := by
+      simpa using hlaw_t.measureReal_eq (p := fun y : ℝ => q < |y|) hmeas_set
+    have hneg_cdf : cdf (studentTMeasure 8) (-q) = (1 : ℝ) / 40 := by
+      rw [cdf_t8_eq (-q), Ft8_neg, ← cdf_t8_eq q, hq_cdf]
+      norm_num
+    rw [hlaw_eq, hset_eq, probReal_compl_eq_one_sub measurableSet_Icc]
+    rw [measureReal_Icc_eq_cdf_sub (studentTMeasure 8) t8_cdf_continuous (by linarith)]
+    rw [hq_cdf, hneg_cdf]
+    norm_num
+  have hnot : tTestNotRejectTwoSided (tStat ω0) q := by
     unfold tTestNotRejectTwoSided
     rw [ht, abs_of_pos (by norm_num)]
     exact hq_gt
-  exact ⟨hqQ, ht, hnot⟩
+  exact ⟨hqQ, hrej_prob, ht, hnot⟩
 
 theorem p3_5 : p3_5_stmt := ⟨p3_5_1, p3_5_2⟩
 

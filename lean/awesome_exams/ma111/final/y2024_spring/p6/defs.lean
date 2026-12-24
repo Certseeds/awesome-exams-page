@@ -38,8 +38,8 @@ $$e^A := \sum_{i=0}^{\infty} \frac{A^i}{i!},$$
 - `IsLog A B`：`B` 是 `A` 的对数，即 `mexp B = A`。
 - `IsUnitary A`：`A` 是酉矩阵，即 `Aᴴ * A = 1`（`Aᴴ` 为共轭转置 `Matrix.conjTranspose`，
   `1` 为矩阵单位元）。
-- `IsSkewHermitian B`：`B` 是斜 Hermite 矩阵，即 `Bᴴ = -B`（题面 6-3 中写作
-  $B^t = -B$，按 “skew-Hermitian” 应为共轭转置 $B^* = -B$，即 `Bᴴ = -B`）。
+- `IsSkewHermitian B`：`B` 是斜 Hermite 矩阵，即 `Bᴴ = -B`（与题面 6-3 的
+  $B^{\dagger} = -B$ 一致）。
 - `diagLog k1 k2`：对角矩阵 $\operatorname{diag}(2\pi i k_1,\, 2\pi i k_2)$，
   用于 6-1 中满足 $e^B = I$ 的矩阵 $B$ 的分类（$k_1, k_2 \in \mathbb{Z}$）。
 - `Aθ θ`：6-2 的实旋转矩阵
@@ -80,8 +80,7 @@ def IsLog {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) : Prop :=
 def IsUnitary {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) : Prop :=
   Aᴴ * A = 1
 
-/-- `IsSkewHermitian B`：`B` 是斜 Hermite 矩阵，即 `Bᴴ = -B`
-（共轭转置等于负矩阵；题面 6-3 的 `B^t = -B` 按 “skew-Hermitian” 理解为共轭转置）。 -/
+/-- `IsSkewHermitian B`：`B` 是斜 Hermite 矩阵，即 `Bᴴ = -B`（共轭转置等于负矩阵）。 -/
 def IsSkewHermitian {n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ) : Prop :=
   Bᴴ = -B
 

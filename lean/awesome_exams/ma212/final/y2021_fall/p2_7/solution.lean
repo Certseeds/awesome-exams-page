@@ -649,8 +649,8 @@ theorem p2_7 : p2_7_stmt := by
   have hX10_law : ∀ i : Fin 10, HasLaw (X10 i) (gaussianReal 0 1) P :=
     fun i => hW_law (Fin.succ i)
   have hT_law : HasLaw T (gammaMeasure 5 (1/2)) P := by
-    have h := awesome_exams.ma212.final.y2021_fall.p1_5.p1_5 10 (by norm_num)
-      (P := P) X10 hX10_indep hX10_law
+    have h := awesome_exams.ma212.final.y2021_fall.p1_5.chiSquare_of_stdNormal 10 (by norm_num)
+      P X10 hX10_indep hX10_law
     have hchi : awesome_exams.ma212.final.y2021_fall.p1_5.chiSquareMeasure 10 =
         gammaMeasure 5 (1/2) := by
       unfold awesome_exams.ma212.final.y2021_fall.p1_5.chiSquareMeasure

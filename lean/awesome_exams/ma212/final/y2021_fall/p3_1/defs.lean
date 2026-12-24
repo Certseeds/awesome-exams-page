@@ -1,12 +1,12 @@
 module
 
-public import Mathlib.Probability.ConditionalProbability -- shake: keep
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Pi
 
 set_option linter.style.header false
 
 namespace awesome_exams.ma212.final.y2021_fall.p3_1
-
-open MeasureTheory ProbabilityTheory
 
 @[expose] public section
 
@@ -16,37 +16,34 @@ open MeasureTheory ProbabilityTheory
 原题面：将 3 个一样的球随机地放入 4 个杯子中去，求杯中球的最大个数分别为
 $1,2,3$ 的概率。
 
-独立核算：因球相同，把每个杯子中球的个数记作 $(n_1,n_2,n_3,n_4)$，
-其中 $n_i\in\mathbb N$ 且 $\sum n_i=3$，共有
-$\binom{3+4-1}{3}=\binom63=20$ 种等可能的占用分布。
-- 最大个数为 $1$：三个球分占三个杯子，即 $(1,1,1,0)$ 的排列数
-  $\binom43=4$，概率 $\frac4{20}=\frac15$；
-- 最大个数为 $2$：占用型为 $(2,1,0,0)$，选装 2 个球的杯子 $4$ 种、
-  装 1 个球的杯子 $3$ 种，共 $4\cdot 3=12$ 种，概率
-  $\frac{12}{20}=\frac35$；
-- 最大个数为 $3$：三个球都在同一杯子，共 $4$ 种，概率
-  $\frac4{20}=\frac15$。
+独立核算：古典概型标准放球模型（麦克斯韦-玻尔兹曼模型）：每个球独立等概率
+地落入 4 个杯子中的某一个，样本空间为所有映射 `Fin 3 → Fin 4`，共有
+$4^3 = 64$ 个等可能基本事件。
+- 最大个数为 $1$：3 个球分别落入 3 个不同杯子，共有 $4 \times 3 \times 2 = 24$ 种，
+  概率为 $\frac{24}{64} = \frac{3}{8}$；
+- 最大个数为 $2$：恰有 1 个杯子放 2 个球、另 1 个杯子放 1 个球，共有
+  $4 \times 3 \times \binom{3}{2} = 36$ 种，概率为 $\frac{36}{64} = \frac{9}{16}$；
+- 最大个数为 $3$：3 个球全部落入同一个杯子，共有 $4$ 种，
+  概率为 $\frac{4}{64} = \frac{1}{16}$。
 
-答案分别为 $\frac15,\frac35,\frac15$。
-（注：若把“随机放入”解释为 3 个可区分的球各自独立等概率落入 4 个杯子，
-则样本点有 $4^3=64$ 个，答案会变为 $\frac38,\frac9{16},\frac1{16}$。
-本题题面明确说“一样的球”，按占用分布等可能的经典解释取
-$\frac15,\frac35,\frac15$。）
+答案分别为 $\frac{3}{8},\ \frac{9}{16},\ \frac{1}{16}$。
 -/
 
-/-- 4 个杯子中球数的所有可能占用向量（每杯至多 3 个球，总和为 3），
-即满足 $\sum_{i=0}^3 n_i=3$ 的 $n:\operatorname{Fin}4\to\operatorname{Fin}4$。 -/
-abbrev Occupancy31 :=
-  {n : Fin 4 → Fin 4 // ∑ i : Fin 4, (n i : ℕ) = 3}
+/-- 3 个球依次独立随机落入 4 个杯子的样本空间（共 $4^3 = 64$ 个等可能基本事件）。 -/
+abbrev Placement31 := Fin 3 → Fin 4
 
-/-- 占用向量 $n$ 中单个杯子的最大球数。 -/
-noncomputable def maxLoad31 (n : Occupancy31) : ℕ :=
-  Finset.univ.sup (fun i : Fin 4 => (n.1 i : ℕ))
+/-- 放法 `f` 中第 `c` 个杯子里的球数。 -/
+def cupLoad31 (f : Placement31) (c : Fin 4) : ℕ :=
+  (Finset.univ.filter (fun b : Fin 3 => f b = c)).card
 
-/-- 在 20 个等可能占用向量中，最大球数恰为 $k$ 的概率。 -/
+/-- 放法 `f` 中单个杯子的最大球数。 -/
+def maxLoad31 (f : Placement31) : ℕ :=
+  Finset.univ.sup (fun c : Fin 4 => cupLoad31 f c)
+
+/-- 在 64 个等可能基本事件中，杯中球的最大个数恰为 `k` 的概率。 -/
 noncomputable def prob31 (k : ℕ) : ℝ :=
-  ((Finset.univ.filter (fun n : Occupancy31 => maxLoad31 n = k)).card : ℝ) /
-    (Fintype.card Occupancy31 : ℝ)
+  ((Finset.univ.filter (fun f : Placement31 => maxLoad31 f = k)).card : ℝ) /
+    (Fintype.card Placement31 : ℝ)
 
 end
 

@@ -21,8 +21,7 @@ open MeasureTheory ProbabilityTheory
 这里把旧药历史数据给出的标准差 $1.6$ 作为已知总体标准差，对 B 的均值作单侧
 $Z$ 检验（若把 B 的方差视为未知而用样本方差做 $t$ 检验，自由度 $3$，
 在 $\alpha=0.05$ 下结论同样是“不拒绝”，见注释）。
-`data36` 为 B 的 $4$ 个观测；`sampleMean36`、`sampleVar36` 定义样本均值与样本
-方差；`zStat36` 为检验统计量
+`data36` 为 B 的 $4$ 个观测；`sampleMean36` 定义样本均值；`zStat36` 为检验统计量
 $(\bar x-(20.8+3))/(1.6/\sqrt4)$；`normalQuantile36` 为标准正态 $p$ 分位数；
 `RejectClaim36` 为单侧 $5\%$ 拒绝规则。
 -/
@@ -34,10 +33,6 @@ noncomputable def data36 : Fin 4 → ℝ :=
 /-- 样本均值。 -/
 noncomputable def sampleMean36 {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   (n : ℝ)⁻¹ * ∑ i : Fin n, x i
-
-/-- 样本方差 $\frac1{n-1}\sum_i(x_i-\bar x)^2$。 -/
-noncomputable def sampleVar36 {n : ℕ} (x : Fin n → ℝ) : ℝ :=
-  ((n : ℝ) - 1)⁻¹ * ∑ i : Fin n, (x i - sampleMean36 x) ^ 2
 
 /-- 单侧 $Z$ 检验统计量
 $(\bar x-(20.8+3))/(1.6/\sqrt4)$。 -/

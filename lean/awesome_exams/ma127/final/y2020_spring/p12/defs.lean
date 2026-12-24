@@ -1,7 +1,9 @@
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 
 set_option linter.style.header false
 
@@ -21,9 +23,10 @@ $x^2+y^2\le4$ 被平面 $z=0$ 与 $z=1$ 截出的区域。
 
 形式化口径：
 - $\mathbf F=(x^2,y^2,z^2)$，散度由偏导数定义；
-- `divergenceIntegral12` 是散度在 $D$ 上的三重积分（柱坐标迭代积分，
-  柱坐标体积元 $r\,dz\,dr\,d\theta$，区域
-  $0\le\theta\le2\pi,\ 0\le r\le2,\ 0\le z\le1$）；
+- `region12` 直接按直角坐标定义为实心圆柱区域
+  $D=\{(x,y,z)\in\mathbb R^3\mid x^2+y^2\le4,\ 0\le z\le1\}$；
+- `divergenceIntegral12` 是散度在 $D$ 上的真实直角坐标三维 Bochner 积分
+  $\iiint_D \nabla\cdot\mathbf F\,dV$；
 - `boundaryFlux12` 是 $\mathbf F$ 穿过边界三部分（侧面、上底面、下底面）
   的向外通量之和，各曲面的有向面积向量元由参数偏导叉积定义：
   - 侧面 `sideParam12(θ,z)=(2cosθ,2sinθ,z)`，
@@ -63,19 +66,13 @@ noncomputable def divergence12 (p : P3) : ℝ :=
     partialCoord12 (fun q => vectorField12 q 1) 1 p +
     partialCoord12 (fun q => vectorField12 q 2) 2 p
 
-/-- 柱坐标点 $(r\cos\theta,\ r\sin\theta,\ z)$。 -/
-noncomputable def cylindricalPoint12 (r θ z : ℝ) : P3 :=
-  ![r * Real.cos θ, r * Real.sin θ, z]
+/-- 第 12 题区域 $D:\ x^2+y^2\le4,\ 0\le z\le1$（直角坐标）。 -/
+def region12 : Set P3 :=
+  {p : P3 | p 0 ^ 2 + p 1 ^ 2 ≤ 4 ∧ 0 ≤ p 2 ∧ p 2 ≤ 1}
 
-/-- 柱坐标下散度积分的被积函数（含体积元因子 $r$）。 -/
-noncomputable def divergenceIntegrand12 (r θ z : ℝ) : ℝ :=
-  divergence12 (cylindricalPoint12 r θ z) * r
-
-/-- 散度在区域 $D$ 上的三重积分（柱坐标迭代积分形式）。 -/
+/-- 散度在区域 $D$ 上的三重积分（直角坐标三维 Bochner 积分）。 -/
 noncomputable def divergenceIntegral12 : ℝ :=
-  ∫ θ in (0 : ℝ)..(2 * Real.pi),
-    ∫ r in (0 : ℝ)..2,
-      ∫ z in (0 : ℝ)..1, divergenceIntegrand12 r θ z
+  ∫ p in region12, divergence12 p
 
 /-- 参数曲面 $\gamma(a,b)$ 对第一个参数的偏导向量。 -/
 noncomputable def partialFirst12 (γ : ℝ → ℝ → P3) (a b : ℝ) : P3 :=

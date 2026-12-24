@@ -731,8 +731,14 @@ private lemma chiSquareQuantile35_pos {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
     exact le_csSup hbdd hmem
   linarith
 
-theorem p3_5_1 : p3_5_1_stmt := by
-  refine ⟨rfl, rfl, ?_⟩
+private lemma p3_5_1_coverage :
+    ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+      (μ σ : ℝ) (_hσ : 0 < σ) (X : Fin 16 → Ω → ℝ),
+      (∀ i : Fin 16, HasLaw (X i) (gaussianReal μ (Real.toNNReal (σ ^ 2))) P) →
+      iIndepFun X P →
+      P.real {ω : Ω |
+          ciLowerStat35 (fun i : Fin 16 => X i ω) ≤ σ ^ 2 ∧
+            σ ^ 2 ≤ ciUpperStat35 (fun i : Fin 16 => X i ω)} = 19 / 20 := by
   intro Ω _ P _ μ σ hσ X hLawX hIndepX
   let q_lo : ℝ := chiSquareQuantile35 15 (1 / 40)
   let q_hi : ℝ := chiSquareQuantile35 15 (39 / 40)
@@ -1627,13 +1633,863 @@ private lemma tObserved35_eq_neg_two : tObserved35 = -2 := by
   unfold tObserved35 tStat35
   norm_num
 
-theorem p3_5_2 : p3_5_2_stmt := by
-  refine ⟨tObserved35_eq_neg_two, ?_⟩
-  unfold RejectMean13_35
-  rw [tObserved35_eq_neg_two]
-  have hq := studentTQuantile35_ge_two
-  norm_num
+/-! ### Unconditional numerical bounds for `chiSquareQuantile35 15` -/
+
+private lemma exp_lower_pow {u r : ℝ} (hu : 0 ≤ u) (k n : ℕ) (hk : 0 < k) (hr : 0 ≤ r)
+    (hsum : r ≤ ∑ m ∈ Finset.range n, (u / (k : ℝ)) ^ m / (m.factorial : ℝ)) :
+    r ^ k ≤ Real.exp u := by
+  have hkpos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hy : 0 ≤ u / (k : ℝ) := div_nonneg hu hkpos.le
+  have h1 : r ≤ Real.exp (u / (k : ℝ)) :=
+    le_trans hsum (Real.sum_le_exp_of_nonneg hy n)
+  have h2 : r ^ k ≤ (Real.exp (u / (k : ℝ))) ^ k := pow_le_pow_left₀ hr h1 k
+  have h3 : (Real.exp (u / (k : ℝ))) ^ k = Real.exp u := by
+    rw [← Real.exp_nat_mul]
+    congr 1
+    field_simp [hkpos.ne']
+  rwa [h3] at h2
+
+private lemma exp_upper_pow {u r : ℝ} (hu : 0 ≤ u) (k n : ℕ) (hk : 0 < k) (hn : 0 < n)
+    (hy1 : u / (k : ℝ) ≤ 1)
+    (hsum : (∑ m ∈ Finset.range n, (u / (k : ℝ)) ^ m / (m.factorial : ℝ)) +
+        (u / (k : ℝ)) ^ n * ((n : ℝ) + 1) / ((n.factorial : ℝ) * (n : ℝ)) ≤ r) :
+    Real.exp u ≤ r ^ k := by
+  have hkpos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hy0 : 0 ≤ u / (k : ℝ) := div_nonneg hu hkpos.le
+  have h1 : Real.exp (u / (k : ℝ)) ≤ r :=
+    le_trans (Real.exp_bound' hy0 hy1 hn) hsum
+  have h2 : (Real.exp (u / (k : ℝ))) ^ k ≤ r ^ k :=
+    pow_le_pow_left₀ (Real.exp_pos _).le h1 k
+  have h3 : (Real.exp (u / (k : ℝ))) ^ k = Real.exp u := by
+    rw [← Real.exp_nat_mul]
+    congr 1
+    field_simp [hkpos.ne']
+  rwa [h3] at h2
+
+private lemma sqrt_two_pi_gt : (250662 / 100000 : ℝ) < Real.sqrt (2 * Real.pi) := by
+  rw [Real.lt_sqrt (by norm_num)]
+  nlinarith [Real.pi_gt_d6]
+
+private lemma sqrt_two_pi_lt : Real.sqrt (2 * Real.pi) < 250663 / 100000 := by
+  rw [Real.sqrt_lt' (by norm_num)]
+  nlinarith [Real.pi_lt_d6]
+
+private noncomputable def chi2I (m : ℕ) (x : ℝ) : ℝ :=
+  ∫ v in (0 : ℝ)..x, v ^ ((m : ℝ) - 1 / 2) * Real.exp (-(v / 2))
+
+private lemma chi2I_nonneg (m : ℕ) {x : ℝ} (hx : 0 ≤ x) : 0 ≤ chi2I m x := by
+  unfold chi2I
+  refine intervalIntegral.integral_nonneg hx fun v hv => ?_
+  exact mul_nonneg (Real.rpow_nonneg hv.1 _) (Real.exp_pos _).le
+
+private lemma continuous_rpow_mul_exp_half (m : ℕ) (hm : 1 ≤ m) :
+    Continuous (fun v : ℝ => v ^ ((m : ℝ) - 1 / 2) * Real.exp (-(v / 2))) := by
+  have hp : (0 : ℝ) ≤ (m : ℝ) - 1 / 2 := by
+    have : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+    linarith
+  have h1 : Continuous (fun v : ℝ => v ^ ((m : ℝ) - 1 / 2)) :=
+    Real.continuous_rpow_const hp
+  have h2 : Continuous (fun v : ℝ => Real.exp (-(v / 2))) := by fun_prop
+  exact h1.mul h2
+
+private lemma chi2I_step (m : ℕ) (hm : 1 ≤ m) {x : ℝ} (_hx : 0 < x) :
+    chi2I m x =
+      (2 / (2 * (m : ℝ) + 1)) * (x ^ ((m : ℝ) + 1 / 2) * Real.exp (-(x / 2))) +
+        (1 / (2 * (m : ℝ) + 1)) * chi2I (m + 1) x := by
+  have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+  have hp1 : (1 : ℝ) ≤ (m : ℝ) + 1 / 2 := by linarith
+  have hderiv : ∀ v ∈ Set.uIcc (0 : ℝ) x,
+      HasDerivAt (fun t : ℝ => t ^ ((m : ℝ) + 1 / 2) * Real.exp (-(t / 2)))
+        (((m : ℝ) + 1 / 2) * (v ^ ((m : ℝ) - 1 / 2) * Real.exp (-(v / 2))) -
+          (1 / 2 : ℝ) * (v ^ (((m + 1 : ℕ) : ℝ) - 1 / 2) * Real.exp (-(v / 2)))) v := by
+    intro v _
+    have hpow : HasDerivAt (fun t : ℝ => t ^ ((m : ℝ) + 1 / 2))
+        (((m : ℝ) + 1 / 2) * v ^ ((m : ℝ) + 1 / 2 - 1)) v :=
+      Real.hasDerivAt_rpow_const (Or.inr hp1)
+    have hlin : HasDerivAt (fun t : ℝ => -(t / 2)) (-(1 / 2 : ℝ)) v := by
+      have h := ((hasDerivAt_id v).div_const (2 : ℝ)).neg
+      convert h using 1
+      ext t; rfl
+    have hexp : HasDerivAt (fun t : ℝ => Real.exp (-(t / 2)))
+        (Real.exp (-(v / 2)) * -(1 / 2 : ℝ)) v := hlin.exp
+    have hmul := hpow.mul hexp
+    refine hmul.congr_deriv ?_
+    have he1 : (m : ℝ) + 1 / 2 - 1 = (m : ℝ) - 1 / 2 := by ring
+    have he2 : ((m + 1 : ℕ) : ℝ) - 1 / 2 = (m : ℝ) + 1 / 2 := by push_cast; ring
+    rw [he1, he2]
+    ring
+  have hint1 : IntervalIntegrable
+      (fun v : ℝ => v ^ ((m : ℝ) - 1 / 2) * Real.exp (-(v / 2))) volume 0 x :=
+    (continuous_rpow_mul_exp_half m hm).intervalIntegrable 0 x
+  have hint2 : IntervalIntegrable
+      (fun v : ℝ => v ^ (((m + 1 : ℕ) : ℝ) - 1 / 2) * Real.exp (-(v / 2))) volume 0 x :=
+    (continuous_rpow_mul_exp_half (m + 1) (Nat.le_add_left 1 m)).intervalIntegrable 0 x
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
+    ((hint1.const_mul _).sub (hint2.const_mul _))
+  have hzero : (0 : ℝ) ^ ((m : ℝ) + 1 / 2) = 0 :=
+    Real.zero_rpow (by linarith)
+  rw [hzero, zero_mul, sub_zero] at hftc
+  rw [intervalIntegral.integral_sub (hint1.const_mul _) (hint2.const_mul _),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hftc
+  change ((m : ℝ) + 1 / 2) * chi2I m x - (1 / 2 : ℝ) * chi2I (m + 1) x =
+      x ^ ((m : ℝ) + 1 / 2) * Real.exp (-(x / 2)) at hftc
+  have hden : (2 * (m : ℝ) + 1) ≠ 0 := by linarith
+  have hmul : (2 * (m : ℝ) + 1) * chi2I m x =
+      2 * (x ^ ((m : ℝ) + 1 / 2) * Real.exp (-(x / 2))) + chi2I (m + 1) x := by
+    linarith
+  have hdiv := congrArg (fun z : ℝ => z / (2 * (m : ℝ) + 1)) hmul
+  rw [mul_div_cancel_left₀ _ hden] at hdiv
+  rw [hdiv]
+  ring
+
+private lemma chi2I_lower (m : ℕ) (hm : 1 ≤ m) {x : ℝ} (hx : 0 < x) :
+    (2 / (2 * (m : ℝ) + 1)) * (x ^ ((m : ℝ) + 1 / 2) * Real.exp (-(x / 2))) ≤ chi2I m x := by
+  rw [chi2I_step m hm hx]
+  have hnonneg : 0 ≤ (1 / (2 * (m : ℝ) + 1)) * chi2I (m + 1) x :=
+    mul_nonneg (by positivity) (chi2I_nonneg (m + 1) hx.le)
   linarith
+
+private lemma chi2I_upper (m : ℕ) (hm : 1 ≤ m) {x : ℝ} (hx : 0 < x)
+    (hxlt : x < 2 * (m : ℝ) + 1) :
+    chi2I m x ≤ (2 / (2 * (m : ℝ) + 1 - x)) * (x ^ ((m : ℝ) + 1 / 2) * Real.exp (-(x / 2))) := by
+  have hstep := chi2I_step m hm hx
+  have hcmp : chi2I (m + 1) x ≤ x * chi2I m x := by
+    unfold chi2I
+    rw [← intervalIntegral.integral_const_mul]
+    have hint1 : IntervalIntegrable
+        (fun v : ℝ => v ^ (((m + 1 : ℕ) : ℝ) - 1 / 2) * Real.exp (-(v / 2))) volume 0 x :=
+      (continuous_rpow_mul_exp_half (m + 1) (Nat.le_add_left 1 m)).intervalIntegrable 0 x
+    have hint2 : IntervalIntegrable
+        (fun v : ℝ => x * (v ^ ((m : ℝ) - 1 / 2) * Real.exp (-(v / 2)))) volume 0 x :=
+      ((continuous_rpow_mul_exp_half m hm).intervalIntegrable 0 x).const_mul x
+    refine intervalIntegral.integral_mono_on hx.le hint1 hint2 fun v hv => ?_
+    have hv0 : 0 ≤ v := hv.1
+    have hvx : v ≤ x := hv.2
+    have hpow : v ^ (((m + 1 : ℕ) : ℝ) - 1 / 2) = v * v ^ ((m : ℝ) - 1 / 2) := by
+      by_cases hvz : v = 0
+      · subst hvz
+        have h1 : ((m + 1 : ℕ) : ℝ) - 1 / 2 ≠ 0 := by
+          have : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
+          push_cast; linarith
+        rw [Real.zero_rpow h1, zero_mul]
+      · have hvpos : 0 < v := lt_of_le_of_ne hv0 (Ne.symm hvz)
+        rw [show (((m + 1 : ℕ) : ℝ) - 1 / 2) = 1 + ((m : ℝ) - 1 / 2) by push_cast; ring,
+          Real.rpow_add hvpos, Real.rpow_one]
+    rw [hpow, mul_assoc]
+    exact mul_le_mul_of_nonneg_right hvx
+      (mul_nonneg (Real.rpow_nonneg hv0 _) (Real.exp_pos _).le)
+  have hden : 0 < 2 * (m : ℝ) + 1 := by positivity
+  have hden2 : 0 < 2 * (m : ℝ) + 1 - x := by linarith
+  have hmul : (2 * (m : ℝ) + 1) * chi2I m x =
+      2 * (x ^ ((m : ℝ) + 1 / 2) * Real.exp (-(x / 2))) + chi2I (m + 1) x := by
+    rw [hstep]
+    field_simp [hden.ne']
+  rw [div_mul_eq_mul_div, le_div_iff₀' hden2]
+  have hkey : (2 * (m : ℝ) + 1 - x) * chi2I m x ≤
+      2 * (x ^ ((m : ℝ) + 1 / 2) * Real.exp (-(x / 2))) := by
+    nlinarith [hmul, hcmp]
+  linarith
+
+private noncomputable def chi2Ratio (m : ℕ) (x : ℝ) : ℝ :=
+  chi2I m x / (x ^ ((m : ℝ) + 1 / 2) * Real.exp (-(x / 2)))
+
+private lemma chi2Ratio_step (m : ℕ) (hm : 1 ≤ m) {x : ℝ} (hx : 0 < x) :
+    chi2Ratio m x =
+      2 / (2 * (m : ℝ) + 1) + (x / (2 * (m : ℝ) + 1)) * chi2Ratio (m + 1) x := by
+  unfold chi2Ratio
+  have hpowpos : 0 < x ^ ((m : ℝ) + 1 / 2) := Real.rpow_pos_of_pos hx _
+  have hexppos : 0 < Real.exp (-(x / 2)) := Real.exp_pos _
+  have hpow_succ : x ^ (((m + 1 : ℕ) : ℝ) + 1 / 2) = x * x ^ ((m : ℝ) + 1 / 2) := by
+    rw [show (((m + 1 : ℕ) : ℝ) + 1 / 2) = 1 + ((m : ℝ) + 1 / 2) by push_cast; ring,
+      Real.rpow_add hx, Real.rpow_one]
+  rw [chi2I_step m hm hx, hpow_succ]
+  have hden : (2 * (m : ℝ) + 1) ≠ 0 := by positivity
+  field_simp [hpowpos.ne', hexppos.ne', hden]
+
+private lemma chi2Ratio_lower (m : ℕ) (hm : 1 ≤ m) {x : ℝ} (hx : 0 < x) :
+    2 / (2 * (m : ℝ) + 1) ≤ chi2Ratio m x := by
+  unfold chi2Ratio
+  rw [le_div_iff₀ (mul_pos (Real.rpow_pos_of_pos hx _) (Real.exp_pos _))]
+  exact chi2I_lower m hm hx
+
+private lemma chi2Ratio_upper (m : ℕ) (hm : 1 ≤ m) {x : ℝ} (hx : 0 < x)
+    (hxlt : x < 2 * (m : ℝ) + 1) :
+    chi2Ratio m x ≤ 2 / (2 * (m : ℝ) + 1 - x) := by
+  unfold chi2Ratio
+  rw [div_le_iff₀ (mul_pos (Real.rpow_pos_of_pos hx _) (Real.exp_pos _))]
+  exact chi2I_upper m hm hx hxlt
+
+private noncomputable def chi2Horner9 (x r : ℝ) : ℝ :=
+  2 / 15 + (x / 15) * (2 / 17 + (x / 17) * (2 / 19 + (x / 19) *
+    (2 / 21 + (x / 21) * (2 / 23 + (x / 23) * (2 / 25 + (x / 25) *
+      (2 / 27 + (x / 27) * (2 / 29 + (x / 29) * (2 / 31 + (x / 31) * r))))))))
+
+private lemma chi2Ratio_seven_eq {x : ℝ} (hx : 0 < x) :
+    chi2Ratio 7 x = chi2Horner9 x (chi2Ratio 16 x) := by
+  unfold chi2Horner9
+  rw [chi2Ratio_step 7 (by norm_num) hx, chi2Ratio_step 8 (by norm_num) hx,
+    chi2Ratio_step 9 (by norm_num) hx, chi2Ratio_step 10 (by norm_num) hx,
+    chi2Ratio_step 11 (by norm_num) hx, chi2Ratio_step 12 (by norm_num) hx,
+    chi2Ratio_step 13 (by norm_num) hx, chi2Ratio_step 14 (by norm_num) hx,
+    chi2Ratio_step 15 (by norm_num) hx]
+  norm_num
+
+private lemma chi2Horner9_mono {x r1 r2 : ℝ} (hx : 0 ≤ x) (h : r1 ≤ r2) :
+    chi2Horner9 x r1 ≤ chi2Horner9 x r2 := by
+  unfold chi2Horner9
+  gcongr
+
+private lemma cdf_chiSquare15_eq_chi2I {x : ℝ} (hx : 0 < x) :
+    cdf (chiSquareMeasure35 15) x = chi2I 7 x / (135135 * Real.sqrt (2 * Real.pi)) := by
+  unfold chiSquareMeasure35 chi2I
+  rw [cdf_gammaMeasure_eq_integral (by norm_num) (by norm_num)]
+  have hsplit : Set.Iic x = Set.Iic (0 : ℝ) ∪ Set.Ioc (0 : ℝ) x := by
+    ext v
+    simp only [Set.mem_Iic, Set.mem_union, Set.mem_Ioc]
+    constructor
+    · intro hv
+      by_cases h0 : v ≤ 0
+      · exact Or.inl h0
+      · exact Or.inr ⟨lt_of_not_ge h0, hv⟩
+    · rintro (h | h)
+      · linarith
+      · exact h.2
+  have hdisj : Disjoint (Set.Iic (0 : ℝ)) (Set.Ioc (0 : ℝ) x) :=
+    Set.disjoint_left.mpr fun v hv1 hv2 => not_lt_of_ge hv1 hv2.1
+  rw [hsplit, setIntegral_union hdisj measurableSet_Ioc
+    integrable_gammaPDF15_mills.integrableOn integrable_gammaPDF15_mills.integrableOn]
+  have hzero : ∫ v in Set.Iic (0 : ℝ), gammaPDFReal (15 / 2) (1 / 2) v = 0 := by
+    refine setIntegral_eq_zero_of_forall_eq_zero fun v hv => ?_
+    by_cases hv0 : v = 0
+    · subst hv0
+      unfold gammaPDFReal
+      simp only [le_refl, ite_true]
+      norm_num
+    · unfold gammaPDFReal
+      rw [ite_eq_right (not_le.mpr (lt_of_le_of_ne hv hv0))]
+  rw [hzero, zero_add, ← intervalIntegral.integral_of_le hx.le]
+  have hcongr : Set.EqOn (gammaPDFReal (15 / 2) (1 / 2))
+      (fun v : ℝ => (135135 * Real.sqrt (2 * Real.pi))⁻¹ *
+        (v ^ ((7 : ℕ) - 1 / 2 : ℝ) * Real.exp (-(v / 2)))) (Set.Ioc 0 x) := by
+    intro v hv
+    rw [gammaPDFReal_15_eq_mills hv.1]
+    have h13 : ((7 : ℕ) : ℝ) - 1 / 2 = 13 / 2 := by norm_num
+    rw [h13]
+    ring
+  rw [intervalIntegral.integral_congr_ae
+    (Filter.Eventually.of_forall fun v hv => hcongr (by rwa [Set.uIoc_of_le hx.le] at hv))]
+  rw [intervalIntegral.integral_const_mul]
+  ring
+
+private lemma cdf_chiSquare15_at_sq {a : ℝ} (ha : 0 < a) :
+    cdf (chiSquareMeasure35 15) (a ^ 2) =
+      a ^ 15 * chi2Ratio 7 (a ^ 2) /
+        (135135 * Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2)) := by
+  have hx : 0 < a ^ 2 := sq_pos_of_pos ha
+  rw [cdf_chiSquare15_eq_chi2I hx]
+  have hpow : (a ^ 2) ^ ((7 : ℕ) + 1 / 2 : ℝ) = a ^ 15 := by
+    rw [show (a ^ 2 : ℝ) = a ^ (2 : ℝ) by norm_cast,
+      ← Real.rpow_mul ha.le,
+      show (2 : ℝ) * ((7 : ℕ) + 1 / 2 : ℝ) = ((15 : ℕ) : ℝ) by norm_num,
+      Real.rpow_natCast]
+  have hchi : chi2I 7 (a ^ 2) =
+      (a ^ 2) ^ ((7 : ℕ) + 1 / 2 : ℝ) * Real.exp (-(a ^ 2 / 2)) * chi2Ratio 7 (a ^ 2) := by
+    unfold chi2Ratio
+    have hpos : 0 < (a ^ 2) ^ ((7 : ℕ) + 1 / 2 : ℝ) * Real.exp (-(a ^ 2 / 2)) :=
+      mul_pos (Real.rpow_pos_of_pos hx _) (Real.exp_pos _)
+    field_simp [hpos.ne']
+  rw [hchi, hpow, Real.exp_neg]
+  have hsp : 0 < Real.sqrt (2 * Real.pi) := Real.sqrt_pos.mpr (by positivity)
+  have hexp : 0 < Real.exp (a ^ 2 / 2) := Real.exp_pos _
+  field_simp [hsp.ne', hexp.ne']
+
+private lemma chiSquareQuantile35_low_gt :
+    ((1251 / 500 : ℝ) ^ 2) < chiSquareQuantile35 15 (1 / 40) := by
+  let a : ℝ := 1251 / 500
+  have ha : 0 < a := by norm_num [a]
+  have hx : 0 < a ^ 2 := sq_pos_of_pos ha
+  have hcdf_lt : cdf (chiSquareMeasure35 15) (a ^ 2) < 1 / 40 := by
+    rw [cdf_chiSquare15_at_sq ha]
+    have hratio : chi2Ratio 7 (a ^ 2) ≤ chi2Horner9 (a ^ 2) (2 / (33 - a ^ 2)) := by
+      rw [chi2Ratio_seven_eq hx]
+      refine chi2Horner9_mono hx.le ?_
+      have h16 := chi2Ratio_upper 16 (by norm_num) hx (by norm_num [a])
+      convert h16 using 2
+      norm_num
+    have hexp : (21869 / 10000 : ℝ) ^ 4 ≤ Real.exp (a ^ 2 / 2) := by
+      refine exp_lower_pow (by positivity) 4 8 (by norm_num) (by norm_num) ?_
+      simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty]
+      norm_num [a]
+    have hsp := sqrt_two_pi_gt
+    have hden_pos : 0 < 135135 * Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2) := by positivity
+    rw [div_lt_iff₀ hden_pos]
+    have hnum_le : a ^ 15 * chi2Ratio 7 (a ^ 2) ≤
+        a ^ 15 * chi2Horner9 (a ^ 2) (2 / (33 - a ^ 2)) :=
+      mul_le_mul_of_nonneg_left hratio (by positivity)
+    have hden_ge : 135135 * (250662 / 100000 : ℝ) * (21869 / 10000 : ℝ) ^ 4 ≤
+        135135 * Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2) := by
+      gcongr
+    have harith : a ^ 15 * chi2Horner9 (a ^ 2) (2 / (33 - a ^ 2)) <
+        (1 / 40 : ℝ) * (135135 * (250662 / 100000 : ℝ) * (21869 / 10000 : ℝ) ^ 4) := by
+      unfold chi2Horner9
+      norm_num [a]
+    linarith
+  by_contra hle
+  have hge : chiSquareQuantile35 15 (1 / 40) ≤ a ^ 2 := le_of_not_gt hle
+  have hmono := monotone_cdf (μ := chiSquareMeasure35 15) hge
+  rw [chiSquareQuantile35_low] at hmono
+  linarith
+
+private lemma chiSquareQuantile35_low_lt :
+    chiSquareQuantile35 15 (1 / 40) < (801 / 320 : ℝ) ^ 2 := by
+  let a : ℝ := 801 / 320
+  have ha : 0 < a := by norm_num [a]
+  have hx : 0 < a ^ 2 := sq_pos_of_pos ha
+  have hcdf_gt : (1 / 40 : ℝ) < cdf (chiSquareMeasure35 15) (a ^ 2) := by
+    rw [cdf_chiSquare15_at_sq ha]
+    have hratio : chi2Horner9 (a ^ 2) (2 / 33) ≤ chi2Ratio 7 (a ^ 2) := by
+      rw [chi2Ratio_seven_eq hx]
+      refine chi2Horner9_mono hx.le ?_
+      have h16 := chi2Ratio_lower 16 (by norm_num) hx
+      convert h16 using 2
+      norm_num
+    have hexp : Real.exp (a ^ 2 / 2) ≤ (21885 / 10000 : ℝ) ^ 4 := by
+      refine exp_upper_pow (by positivity) 4 9 (by norm_num) (by norm_num) (by norm_num [a]) ?_
+      simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty]
+      norm_num [a]
+    have hsp := sqrt_two_pi_lt
+    have hden_pos : 0 < 135135 * Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2) := by positivity
+    rw [lt_div_iff₀ hden_pos]
+    have hnum_ge : a ^ 15 * chi2Horner9 (a ^ 2) (2 / 33) ≤
+        a ^ 15 * chi2Ratio 7 (a ^ 2) :=
+      mul_le_mul_of_nonneg_left hratio (by positivity)
+    have hden_le : 135135 * Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2) ≤
+        135135 * (250663 / 100000 : ℝ) * (21885 / 10000 : ℝ) ^ 4 := by
+      gcongr
+    have harith : (1 / 40 : ℝ) * (135135 * (250663 / 100000 : ℝ) * (21885 / 10000 : ℝ) ^ 4) <
+        a ^ 15 * chi2Horner9 (a ^ 2) (2 / 33) := by
+      unfold chi2Horner9
+      norm_num [a]
+    linarith
+  by_contra hle
+  have hge : a ^ 2 ≤ chiSquareQuantile35 15 (1 / 40) := le_of_not_gt hle
+  have hmono := monotone_cdf (μ := chiSquareMeasure35 15) hge
+  rw [chiSquareQuantile35_low] at hmono
+  linarith
+
+private noncomputable def chi2J (m : ℕ) (x : ℝ) : ℝ :=
+  ∫ v in Set.Ioi x, v ^ ((m : ℝ) - 1 / 2) * Real.exp (-(v / 2))
+
+private lemma chi2J_integrable (m : ℕ) {x : ℝ} (hx : 0 < x) :
+    IntegrableOn (fun v : ℝ => v ^ ((m : ℝ) - 1 / 2) * Real.exp (-(v / 2)))
+      (Set.Ioi x) volume := by
+  have h0 : IntegrableOn (fun v : ℝ => v ^ ((m : ℝ) - 1 / 2) * Real.exp (-(v / 2)))
+      (Set.Ioi (0 : ℝ)) volume := by
+    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := (m : ℝ) - 1 / 2)
+      (b := (1 / 2 : ℝ)) (by have : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m; linarith)
+      (by norm_num) (by norm_num)
+    convert h using 1
+    ext v
+    rw [Real.rpow_one]
+    congr 2
+    ring
+  exact h0.mono_set (Set.Ioi_subset_Ioi hx.le)
+
+private lemma chi2J_step (m : ℕ) (hm : 1 ≤ m) {x : ℝ} (hx : 0 < x) :
+    chi2J m x =
+      2 * (x ^ ((m : ℝ) - 1 / 2) * Real.exp (-(x / 2))) +
+        (2 * (m : ℝ) - 1) * chi2J (m - 1) x := by
+  have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+  have hderiv : ∀ v ∈ Set.Ici x,
+      HasDerivAt (fun t : ℝ => -2 * (t ^ ((m : ℝ) - 1 / 2) * Real.exp (-(t / 2))))
+        ((v ^ ((m : ℝ) - 1 / 2) * Real.exp (-(v / 2))) -
+          (2 * (m : ℝ) - 1) *
+            (v ^ (((m - 1 : ℕ) : ℝ) - 1 / 2) * Real.exp (-(v / 2)))) v := by
+    intro v hv
+    have hvpos : 0 < v := lt_of_lt_of_le hx hv
+    have hpow : HasDerivAt (fun t : ℝ => t ^ ((m : ℝ) - 1 / 2))
+        (((m : ℝ) - 1 / 2) * v ^ ((m : ℝ) - 1 / 2 - 1)) v :=
+      Real.hasDerivAt_rpow_const (Or.inl hvpos.ne')
+    have hlin : HasDerivAt (fun t : ℝ => -(t / 2)) (-(1 / 2 : ℝ)) v := by
+      have h := ((hasDerivAt_id v).div_const (2 : ℝ)).neg
+      convert h using 1
+      ext t; rfl
+    have hexp : HasDerivAt (fun t : ℝ => Real.exp (-(t / 2)))
+        (Real.exp (-(v / 2)) * -(1 / 2 : ℝ)) v := hlin.exp
+    have hmul := (hpow.mul hexp).const_mul (-2 : ℝ)
+    refine hmul.congr_deriv ?_
+    have he : ((m - 1 : ℕ) : ℝ) - 1 / 2 = (m : ℝ) - 1 / 2 - 1 := by
+      rw [Nat.cast_sub hm, Nat.cast_one]
+      ring
+    rw [he]
+    ring
+  have htend : Tendsto (fun t : ℝ => -2 * (t ^ ((m : ℝ) - 1 / 2) * Real.exp (-(t / 2))))
+      atTop (𝓝 0) := by
+    have h := tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero
+      (s := (m : ℝ) - 1 / 2) (b := (1 / 2 : ℝ)) (by norm_num)
+    have hmul := h.const_mul (-2 : ℝ)
+    rw [mul_zero] at hmul
+    convert hmul using 1
+    ext t
+    congr 3
+    ring
+  have hint1 := chi2J_integrable m hx
+  have hint2 := chi2J_integrable (m - 1) hx
+  have hftc := integral_Ioi_of_hasDerivAt_of_tendsto' hderiv
+    (hint1.sub (hint2.const_mul _)) htend
+  rw [integral_sub hint1 (hint2.const_mul _), integral_const_mul] at hftc
+  change chi2J m x - (2 * (m : ℝ) - 1) * chi2J (m - 1) x =
+      0 - -2 * (x ^ ((m : ℝ) - 1 / 2) * Real.exp (-(x / 2))) at hftc
+  linarith
+
+private lemma chi2J_zero_nonneg' {x : ℝ} (hx : 0 < x) : 0 ≤ chi2J 0 x := by
+  unfold chi2J
+  refine setIntegral_nonneg measurableSet_Ioi fun v hv => ?_
+  have hv0 : 0 ≤ v := le_of_lt (lt_trans hx hv)
+  exact mul_nonneg (Real.rpow_nonneg hv0 _) (Real.exp_pos _).le
+
+private lemma chi2J_zero_le {a : ℝ} (ha : 0 < a) :
+    chi2J 0 (a ^ 2) ≤ (2 / a) * Real.exp (-(a ^ 2 / 2)) := by
+  have hx : 0 < a ^ 2 := sq_pos_of_pos ha
+  have hexp_int : IntegrableOn (fun v : ℝ => Real.exp (-(v / 2))) (Set.Ioi (a ^ 2)) volume := by
+    have h := integrableOn_exp_mul_Ioi (a := -(1 / 2 : ℝ)) (by norm_num) (a ^ 2)
+    convert h using 1
+    ext v; congr 1; ring
+  have hexp_val : ∫ v in Set.Ioi (a ^ 2), Real.exp (-(v / 2)) =
+      2 * Real.exp (-(a ^ 2 / 2)) := by
+    have hderiv : ∀ v ∈ Set.Ici (a ^ 2),
+        HasDerivAt (fun t : ℝ => -2 * Real.exp (-(t / 2))) (Real.exp (-(v / 2))) v := by
+      intro v _
+      have hlin : HasDerivAt (fun t : ℝ => -(t / 2)) (-(1 / 2 : ℝ)) v := by
+        have h := ((hasDerivAt_id v).div_const (2 : ℝ)).neg
+        convert h using 1
+        ext t; rfl
+      refine (hlin.exp.const_mul (-2 : ℝ)).congr_deriv ?_
+      ring
+    have htend : Tendsto (fun t : ℝ => -2 * Real.exp (-(t / 2))) atTop (𝓝 0) := by
+      have h := tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero
+        (s := 0) (b := (1 / 2 : ℝ)) (by norm_num)
+      have hmul := h.const_mul (-2 : ℝ)
+      rw [mul_zero] at hmul
+      convert hmul using 1
+      ext t
+      simp only [Real.rpow_zero, one_mul]
+      congr 2; ring
+    have hftc := integral_Ioi_of_hasDerivAt_of_tendsto' hderiv hexp_int htend
+    linarith
+  have hmono : chi2J 0 (a ^ 2) ≤ ∫ v in Set.Ioi (a ^ 2), a⁻¹ * Real.exp (-(v / 2)) := by
+    unfold chi2J
+    refine setIntegral_mono_on (chi2J_integrable 0 hx) (hexp_int.const_mul a⁻¹)
+      measurableSet_Ioi fun v hv => ?_
+    have hvpos : 0 < v := lt_trans hx hv
+    refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+    have hpow : v ^ (((0 : ℕ) : ℝ) - 1 / 2) = (Real.sqrt v)⁻¹ := by
+      rw [Nat.cast_zero, zero_sub, Real.rpow_neg hvpos.le, ← Real.sqrt_eq_rpow]
+    rw [hpow]
+    have hsqrt : a ≤ Real.sqrt v := by
+      rw [← Real.sqrt_sq ha.le]
+      exact Real.sqrt_le_sqrt hv.le
+    exact (inv_le_inv₀ (Real.sqrt_pos.mpr hvpos) ha).mpr hsqrt
+  rw [integral_const_mul, hexp_val] at hmono
+  calc chi2J 0 (a ^ 2) ≤ a⁻¹ * (2 * Real.exp (-(a ^ 2 / 2))) := hmono
+    _ = (2 / a) * Real.exp (-(a ^ 2 / 2)) := by ring
+
+private lemma one_sub_cdf_chiSquare15_eq_chi2J {x : ℝ} (hx : 0 < x) :
+    1 - cdf (chiSquareMeasure35 15) x = chi2J 7 x / (135135 * Real.sqrt (2 * Real.pi)) := by
+  have hcompl : Set.Iic x = (Set.Ioi x)ᶜ := by
+    ext v; simp [Set.mem_Iic, Set.mem_Ioi]
+  rw [cdf_eq_real, hcompl, measureReal_compl (μ := chiSquareMeasure35 15) measurableSet_Ioi,
+    probReal_univ, sub_sub_cancel]
+  unfold chiSquareMeasure35 gammaMeasure gammaPDF
+  rw [real_withDensity_mills (gammaPDFReal (15 / 2) (1 / 2))
+    (gammaPDFReal_nonneg (by norm_num) (by norm_num))
+    (measurable_gammaPDFReal _ _) measurableSet_Ioi]
+  have hcongr : Set.EqOn (gammaPDFReal (15 / 2) (1 / 2))
+      (fun v : ℝ => (135135 * Real.sqrt (2 * Real.pi))⁻¹ *
+        (v ^ (((7 : ℕ) : ℝ) - 1 / 2) * Real.exp (-(v / 2)))) (Set.Ioi x) := by
+    intro v hv
+    rw [gammaPDFReal_15_eq_mills (lt_trans hx hv)]
+    have h13 : ((7 : ℕ) : ℝ) - 1 / 2 = 13 / 2 := by norm_num
+    rw [h13]
+    ring
+  rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul]
+  unfold chi2J
+  ring
+
+private noncomputable def chi2UpperPoly (a : ℝ) : ℝ :=
+  a + a ^ 3 / 3 + a ^ 5 / 15 + a ^ 7 / 105 + a ^ 9 / 945 +
+    a ^ 11 / 10395 + a ^ 13 / 135135
+
+private lemma chi2J_seven_at_sq {a : ℝ} (ha : 0 < a) :
+    chi2J 7 (a ^ 2) / 135135 =
+      2 * chi2UpperPoly a * Real.exp (-(a ^ 2 / 2)) + chi2J 0 (a ^ 2) := by
+  have hx : 0 < a ^ 2 := sq_pos_of_pos ha
+  have hpow : ∀ m : ℕ, 1 ≤ m → (a ^ 2) ^ ((m : ℝ) - 1 / 2) = a ^ (2 * m - 1) := by
+    intro m hm
+    rw [show (a ^ 2 : ℝ) = a ^ (2 : ℝ) by norm_cast, ← Real.rpow_mul ha.le]
+    have hnat : (2 : ℝ) * ((m : ℝ) - 1 / 2) = ((2 * m - 1 : ℕ) : ℝ) := by
+      have h1 : 1 ≤ 2 * m := by omega
+      rw [Nat.cast_sub h1, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
+      ring
+    rw [hnat, Real.rpow_natCast]
+  rw [chi2J_step 7 (by norm_num) hx, chi2J_step 6 (by norm_num) hx,
+    chi2J_step 5 (by norm_num) hx, chi2J_step 4 (by norm_num) hx,
+    chi2J_step 3 (by norm_num) hx, chi2J_step 2 (by norm_num) hx,
+    chi2J_step 1 (by norm_num) hx]
+  rw [hpow 7 (by norm_num), hpow 6 (by norm_num), hpow 5 (by norm_num),
+    hpow 4 (by norm_num), hpow 3 (by norm_num), hpow 2 (by norm_num),
+    hpow 1 (by norm_num)]
+  unfold chi2UpperPoly
+  norm_num
+  ring
+
+private lemma chiSquareQuantile35_high_gt :
+    ((5241 / 1000 : ℝ) ^ 2) < chiSquareQuantile35 15 (39 / 40) := by
+  let a : ℝ := 5241 / 1000
+  have ha : 0 < a := by norm_num [a]
+  have hx : 0 < a ^ 2 := sq_pos_of_pos ha
+  have htail_gt : (1 / 40 : ℝ) < 1 - cdf (chiSquareMeasure35 15) (a ^ 2) := by
+    rw [one_sub_cdf_chiSquare15_eq_chi2J hx, div_mul_eq_div_div, chi2J_seven_at_sq ha]
+    have hJ0 : 0 ≤ chi2J 0 (a ^ 2) := chi2J_zero_nonneg' hx
+    have hexp : Real.exp (a ^ 2 / 2) ≤ (23594 / 10000 : ℝ) ^ 16 := by
+      refine exp_upper_pow (by positivity) 16 8 (by norm_num) (by norm_num) (by norm_num [a]) ?_
+      simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty]
+      norm_num [a]
+    have hsp := sqrt_two_pi_lt
+    have hsp_pos : 0 < Real.sqrt (2 * Real.pi) := Real.sqrt_pos.mpr (by positivity)
+    have hge : 2 * chi2UpperPoly a / (Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2)) ≤
+        (2 * chi2UpperPoly a * Real.exp (-(a ^ 2 / 2)) + chi2J 0 (a ^ 2)) /
+          Real.sqrt (2 * Real.pi) := by
+      rw [Real.exp_neg]
+      have hexp_pos : 0 < Real.exp (a ^ 2 / 2) := Real.exp_pos _
+      rw [show 2 * chi2UpperPoly a / (Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2)) =
+          (2 * chi2UpperPoly a * (Real.exp (a ^ 2 / 2))⁻¹) / Real.sqrt (2 * Real.pi) by
+        field_simp [hsp_pos.ne', hexp_pos.ne']]
+      exact div_le_div_of_nonneg_right (le_add_of_nonneg_right hJ0) hsp_pos.le
+    have hlt : (1 / 40 : ℝ) <
+        2 * chi2UpperPoly a / (Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2)) := by
+      rw [lt_div_iff₀ (mul_pos hsp_pos (Real.exp_pos _))]
+      have hden_le : Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2) ≤
+          (250663 / 100000 : ℝ) * (23594 / 10000 : ℝ) ^ 16 := by
+        gcongr
+      have harith : (1 / 40 : ℝ) * ((250663 / 100000 : ℝ) * (23594 / 10000 : ℝ) ^ 16) <
+          2 * chi2UpperPoly a := by
+        unfold chi2UpperPoly
+        norm_num [a]
+      linarith
+    linarith
+  by_contra hle
+  have hge : chiSquareQuantile35 15 (39 / 40) ≤ a ^ 2 := le_of_not_gt hle
+  have hmono := monotone_cdf (μ := chiSquareMeasure35 15) hge
+  rw [chiSquareQuantile35_high] at hmono
+  linarith
+
+private lemma chiSquareQuantile35_high_lt :
+    chiSquareQuantile35 15 (39 / 40) < (21 / 4 : ℝ) ^ 2 := by
+  let a : ℝ := 21 / 4
+  have ha : 0 < a := by norm_num [a]
+  have hx : 0 < a ^ 2 := sq_pos_of_pos ha
+  have htail_lt : 1 - cdf (chiSquareMeasure35 15) (a ^ 2) < 1 / 40 := by
+    rw [one_sub_cdf_chiSquare15_eq_chi2J hx, div_mul_eq_div_div, chi2J_seven_at_sq ha]
+    have hJ0 := chi2J_zero_le ha
+    have hexp : (23662 / 10000 : ℝ) ^ 16 ≤ Real.exp (a ^ 2 / 2) := by
+      refine exp_lower_pow (by positivity) 16 8 (by norm_num) (by norm_num) ?_
+      simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty]
+      norm_num [a]
+    have hsp := sqrt_two_pi_gt
+    have hsp_pos : 0 < Real.sqrt (2 * Real.pi) := Real.sqrt_pos.mpr (by positivity)
+    have hle : (2 * chi2UpperPoly a * Real.exp (-(a ^ 2 / 2)) + chi2J 0 (a ^ 2)) /
+          Real.sqrt (2 * Real.pi) ≤
+        2 * (chi2UpperPoly a + 1 / a) /
+          (Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2)) := by
+      have hexp_pos : 0 < Real.exp (a ^ 2 / 2) := Real.exp_pos _
+      rw [show 2 * (chi2UpperPoly a + 1 / a) /
+            (Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2)) =
+          (2 * chi2UpperPoly a * Real.exp (-(a ^ 2 / 2)) +
+            (2 / a) * Real.exp (-(a ^ 2 / 2))) / Real.sqrt (2 * Real.pi) by
+        rw [Real.exp_neg]
+        field_simp [hsp_pos.ne', hexp_pos.ne', ha.ne']]
+      exact div_le_div_of_nonneg_right (add_le_add le_rfl hJ0) hsp_pos.le
+    have hlt : 2 * (chi2UpperPoly a + 1 / a) /
+        (Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2)) < 1 / 40 := by
+      rw [div_lt_iff₀ (mul_pos hsp_pos (Real.exp_pos _))]
+      have hden_ge : (250662 / 100000 : ℝ) * (23662 / 10000 : ℝ) ^ 16 ≤
+          Real.sqrt (2 * Real.pi) * Real.exp (a ^ 2 / 2) := by
+        gcongr
+      have harith : 2 * (chi2UpperPoly a + 1 / a) <
+          (1 / 40 : ℝ) * ((250662 / 100000 : ℝ) * (23662 / 10000 : ℝ) ^ 16) := by
+        unfold chi2UpperPoly
+        norm_num [a]
+      linarith
+    linarith
+  by_contra hle
+  have hge : a ^ 2 ≤ chiSquareQuantile35 15 (39 / 40) := le_of_not_gt hle
+  have hmono := monotone_cdf (μ := chiSquareMeasure35 15) hge
+  rw [chiSquareQuantile35_high] at hmono
+  linarith
+
+theorem p3_5_1 : p3_5_1_stmt := by
+  have hlo_gt := chiSquareQuantile35_low_gt
+  have hlo_lt := chiSquareQuantile35_low_lt
+  have hhi_gt := chiSquareQuantile35_high_gt
+  have hhi_lt := chiSquareQuantile35_high_lt
+  have hlo_pos : 0 < chiSquareQuantile35 15 (1 / 40) := by nlinarith
+  have hhi_pos : 0 < chiSquareQuantile35 15 (39 / 40) := by nlinarith
+  refine ⟨?_, ?_, ?_, ?_, p3_5_1_coverage⟩
+  · unfold ciObservedLower35
+    rw [le_div_iff₀ hhi_pos]
+    nlinarith
+  · unfold ciObservedLower35
+    rw [div_lt_iff₀ hhi_pos]
+    nlinarith
+  · unfold ciObservedUpper35
+    rw [le_div_iff₀ hlo_pos]
+    nlinarith
+  · unfold ciObservedUpper35
+    rw [div_lt_iff₀ hlo_pos]
+    nlinarith
+
+/-! ### Exact $t(15)$ pivot distribution and Type-I error for `p3_5_2` -/
+
+private lemma hasLaw_tStat35 {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (σ : ℝ) (hσ : 0 < σ) (X : Fin 16 → Ω → ℝ)
+    (hLawX : ∀ i : Fin 16, HasLaw (X i) (gaussianReal 13 (Real.toNNReal (σ ^ 2))) P)
+    (hIndepX : iIndepFun X P) :
+    HasLaw
+      (fun ω : Ω =>
+        tStat35 (sampleMean35 (fun i : Fin 16 => X i ω))
+          (sampleVar35 (fun i : Fin 16 => X i ω)))
+      (studentTMeasure35 15) P := by
+  obtain ⟨b, hb0⟩ := exists_basis_u0_35
+  let Y : Fin 16 → Ω → ℝ := fun i ω => (X i ω - 13) / σ
+  let Z : Ω → EuclideanSpace ℝ (Fin 16) := fun ω => toLp 2 (fun i : Fin 16 => Y i ω)
+  have hZ : HasLaw Z (stdGaussian (EuclideanSpace ℝ (Fin 16))) P := by
+    simpa [Z, Y] using hasLaw_sampleVec 13 σ hσ X hLawX hIndepX
+  let C : Fin 16 → Ω → ℝ := fun i ω => b.repr (Z ω) i
+  have hCvec : HasLaw (fun ω : Ω => fun i : Fin 16 => C i ω)
+      (Measure.pi fun _ : Fin 16 => gaussianReal 0 1) P := by
+    simpa [C] using hasLaw_basis_coords b Z hZ
+  have hCi : ∀ i : Fin 16, HasLaw (C i) (gaussianReal 0 1) P := by
+    intro i
+    have heval : HasLaw (fun x : Fin 16 → ℝ => x i) (gaussianReal 0 1)
+        (Measure.pi fun _ : Fin 16 => gaussianReal 0 1) := by
+      simpa [Function.eval] using
+        (measurePreserving_eval (μ := fun _ : Fin 16 => gaussianReal 0 1) i).hasLaw
+    simpa [C, Function.comp_def] using heval.comp hCvec
+  have hCindep : iIndepFun C P := by
+    have h := iIndepFun_iff_hasLaw_pi_pi (μ := fun _ : Fin 16 => gaussianReal 0 1) hCi
+    exact h.mpr (by simpa using hCvec)
+  let D : Fin 15 → Ω → ℝ := fun i => C i.succ
+  let V : Ω → ℝ := fun ω => ∑ i : Fin 15, (D i ω) ^ 2
+  have hDi : ∀ i : Fin 15, HasLaw (D i) (gaussianReal 0 1) P := fun i => hCi i.succ
+  have hDindep : iIndepFun D P := by
+    have h := hCindep.precomp (g := Fin.succ) (Fin.succ_injective 15)
+    simpa [D, Function.comp_def] using h
+  have hVlaw : HasLaw V (chiSquareMeasure35 15) P := hasLaw_sum_sq_gauss D hDi hDindep
+  have hC0V_indep : IndepFun (C 0) V P := by
+    let T1 : Finset (Fin 16) := {0}
+    let T2 : Finset (Fin 16) := Finset.univ.erase 0
+    have hdisj : Disjoint T1 T2 := by decide
+    have hbase := hCindep.indepFun_finset₀ T1 T2 hdisj (fun i => (hCi i).aemeasurable)
+    have hφ : Measurable (fun f : T1 → ℝ => f ⟨0, by decide⟩) :=
+      measurable_pi_apply (⟨0, by decide⟩ : T1)
+    have hψ : Measurable (fun f : T2 → ℝ =>
+        ∑ i : Fin 15,
+          (f ⟨i.succ, Finset.mem_erase.mpr ⟨Fin.succ_ne_zero i, Finset.mem_univ _⟩⟩) ^ 2) :=
+      Finset.measurable_sum Finset.univ fun i _ =>
+        (measurable_pi_apply
+          (⟨i.succ,
+            Finset.mem_erase.mpr ⟨Fin.succ_ne_zero i, Finset.mem_univ _⟩⟩ : T2)).pow_const 2
+    exact hbase.comp hφ hψ
+  have hpair : HasLaw (fun ω : Ω => (C 0 ω, V ω))
+      ((gaussianReal 0 1).prod (chiSquareMeasure35 15)) P :=
+    (indepFun_iff_hasLaw_prodMk_prod (hCi 0) hVlaw).mp hC0V_indep
+  have hratio_law : HasLaw (fun ω : Ω => C 0 ω / Real.sqrt (V ω / 15))
+      (studentTMeasure35 15) P := by
+    let gT : ℝ × ℝ → ℝ := fun p => p.1 / Real.sqrt (p.2 / 15)
+    have hgT : Measurable gT := by fun_prop
+    have hmap : HasLaw gT (studentTMeasure35 15)
+        ((gaussianReal 0 1).prod (chiSquareMeasure35 15)) :=
+      ⟨hgT.aemeasurable, rfl⟩
+    simpa [gT, Function.comp_def] using hmap.comp hpair
+  have hfun_eq : (fun ω : Ω => C 0 ω / Real.sqrt (V ω / 15)) =
+      fun ω : Ω =>
+        tStat35 (sampleMean35 (fun i : Fin 16 => X i ω))
+          (sampleVar35 (fun i : Fin 16 => X i ω)) := by
+    ext ω
+    have hC0 : C 0 ω = 4 * (sampleMean35 (fun i : Fin 16 => X i ω) - 13) / σ := by
+      have h0 := repr_zero_toLp b hb0 (fun i : Fin 16 => Y i ω)
+      change b.repr (toLp 2 (fun i : Fin 16 => Y i ω)) 0 = _
+      rw [h0]
+      have hsumY : ∑ i : Fin 16, Y i ω =
+          ((∑ i : Fin 16, X i ω) - 16 * 13) / σ := by
+        simp only [Y]
+        rw [← Finset.sum_div, Finset.sum_sub_distrib]
+        simp [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+      rw [hsumY]
+      unfold sampleMean35
+      field_simp [hσ.ne']
+      ring
+    have hV : V ω = 15 * sampleVar35 (fun i : Fin 16 => X i ω) / σ ^ 2 := by
+      have hparse := sum_sq_succ_repr_toLp b hb0 (fun i : Fin 16 => Y i ω)
+      have hL : V ω = ∑ i : Fin 15, (b.repr (toLp 2 (fun i : Fin 16 => Y i ω)) i.succ) ^ 2 := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        simp only [D, C, Z]
+      rw [hL, hparse]
+      have hYaff : (fun i : Fin 16 => Y i ω) =
+          fun i : Fin 16 => σ⁻¹ * X i ω + (-13 / σ) := by
+        ext i; unfold Y; field_simp [hσ.ne']; ring
+      have h15Y := fifteen_sampleVar35_eq (fun i : Fin 16 => Y i ω)
+      have hSvar : sampleVar35 (fun i : Fin 16 => Y i ω) =
+          (σ ^ 2)⁻¹ * sampleVar35 (fun i : Fin 16 => X i ω) := by
+        rw [hYaff, sampleVar35_affine16, inv_pow]
+      rw [← h15Y, hSvar]
+      ring
+    have hVdiv : V ω / 15 = sampleVar35 (fun i : Fin 16 => X i ω) / σ ^ 2 := by
+      rw [hV]; ring
+    have hSnonneg : 0 ≤ sampleVar35 (fun i : Fin 16 => X i ω) := by
+      unfold sampleVar35
+      refine mul_nonneg (by norm_num) ?_
+      exact Finset.sum_nonneg fun i _ => sq_nonneg _
+    have hsqrt : Real.sqrt (V ω / 15) =
+        Real.sqrt (sampleVar35 (fun i : Fin 16 => X i ω)) / σ := by
+      rw [hVdiv, Real.sqrt_div hSnonneg, Real.sqrt_sq hσ.le]
+    rw [hC0, hsqrt]
+    unfold tStat35
+    have hsqrt16 : Real.sqrt 16 = 4 := by norm_num
+    rw [hsqrt16]
+    by_cases hs : Real.sqrt (sampleVar35 (fun i : Fin 16 => X i ω)) = 0
+    · simp [hs]
+    · field_simp [hσ.ne', hs]
+  rwa [hfun_eq] at hratio_law
+
+private instance studentT35_nullSingleton : NullSingletonClass (studentTMeasure35 15) := by
+  refine ⟨fun c => ?_⟩
+  let μZ : Measure ℝ := gaussianReal 0 1
+  let μV : Measure ℝ := chiSquareMeasure35 15
+  let gT : ℝ × ℝ → ℝ := fun p => p.1 / Real.sqrt (p.2 / 15)
+  have hgT : Measurable gT := by fun_prop
+  have hS : MeasurableSet (gT ⁻¹' {c}) := (measurableSet_singleton c).preimage hgT
+  unfold studentTMeasure35
+  change (Measure.map gT (μZ.prod μV)) {c} = 0
+  rw [Measure.map_apply hgT (measurableSet_singleton c), Measure.prod_apply_symm hS]
+  have hchi_le0 : μV (Set.Iic (0 : ℝ)) = 0 := by
+    have hreal : μV.real (Set.Iic (0 : ℝ)) = 0 := by
+      rw [← cdf_eq_real]
+      exact chiSquare35_cdf_zero
+    exact (measureReal_eq_zero_iff (measure_ne_top μV _)).mp hreal
+  have hae_pos : ∀ᵐ v ∂μV, 0 < v := by
+    rw [ae_iff]
+    have hset : {v : ℝ | ¬ 0 < v} = Set.Iic (0 : ℝ) := by
+      ext v; simp [Set.mem_Iic]
+    rwa [hset]
+  have hzero : (fun v : ℝ => μZ ((fun z : ℝ => (z, v)) ⁻¹' (gT ⁻¹' {c}))) =ᵐ[μV] 0 := by
+    filter_upwards [hae_pos] with v hv
+    have hden : 0 < Real.sqrt (v / 15) := Real.sqrt_pos.mpr (by positivity)
+    have hpre : (fun z : ℝ => (z, v)) ⁻¹' (gT ⁻¹' {c}) = {c * Real.sqrt (v / 15)} := by
+      ext z
+      simp only [Set.mem_preimage, Set.mem_singleton_iff, gT]
+      exact div_eq_iff hden.ne'
+    rw [hpre]
+    have : NullSingletonClass μZ :=
+      nullSingletonClass_gaussianReal (by norm_num : (1 : NNReal) ≠ 0)
+    exact measure_singleton _
+  rw [lintegral_congr_ae hzero]
+  simp
+
+private lemma studentT35_symm :
+    (studentTMeasure35 15).map (fun x : ℝ => -x) = studentTMeasure35 15 := by
+  let μZ : Measure ℝ := gaussianReal 0 1
+  let μV : Measure ℝ := chiSquareMeasure35 15
+  let gT : ℝ × ℝ → ℝ := fun p => p.1 / Real.sqrt (p.2 / 15)
+  have hgT : Measurable gT := by fun_prop
+  have hZneg : μZ.map (fun z : ℝ => -z) = μZ := by
+    simpa [μZ] using gaussianReal_map_neg (μ := (0 : ℝ)) (v := (1 : NNReal))
+  have hV_id : μV.map id = μV := Measure.map_id
+  have hprod : (μZ.prod μV).map (fun p : ℝ × ℝ => (-p.1, p.2)) = μZ.prod μV := by
+    have h := (Measure.map_prod_map μZ μV (measurable_neg : Measurable fun z : ℝ => -z)
+      measurable_id).symm
+    have hfun : Prod.map (fun z : ℝ => -z) (id : ℝ → ℝ) = fun p : ℝ × ℝ => (-p.1, p.2) := by
+      ext ⟨z, v⟩ <;> rfl
+    rw [← hfun]
+    simpa [hZneg, hV_id] using h
+  unfold studentTMeasure35
+  change (Measure.map gT (μZ.prod μV)).map (fun x : ℝ => -x) = Measure.map gT (μZ.prod μV)
+  rw [Measure.map_map measurable_neg hgT]
+  have hcomp : ((fun x : ℝ => -x) ∘ gT) = gT ∘ (fun p : ℝ × ℝ => (-p.1, p.2)) := by
+    ext ⟨z, v⟩
+    simp [gT, neg_div]
+  rw [hcomp, ← Measure.map_map hgT (by fun_prop), hprod]
+
+private lemma studentT35_reject_prob :
+    (studentTMeasure35 15).real {t : ℝ | RejectMean13_35 t} = 1 / 20 := by
+  let q : ℝ := studentTQuantile35 15 (39 / 40)
+  have hq_ge : 2 ≤ q := studentTQuantile35_ge_two
+  have hq_pos : 0 < q := by linarith
+  have hcdf_q : cdf (studentTMeasure35 15) q = 39 / 40 :=
+    cdf_quantile_eq_of_continuous (continuous_cdf_of_nullSingleton _)
+      (by norm_num) (by norm_num)
+  have hright : (studentTMeasure35 15).real (Set.Ioi q) = 1 / 40 := by
+    have hcompl : Set.Iic q = (Set.Ioi q)ᶜ := by
+      ext x; simp [Set.mem_Iic, Set.mem_Ioi]
+    have h := hcdf_q
+    rw [cdf_eq_real, hcompl, measureReal_compl (μ := studentTMeasure35 15) measurableSet_Ioi,
+      probReal_univ] at h
+    linarith
+  have hleft : (studentTMeasure35 15).real (Set.Iio (-q)) = 1 / 40 := by
+    have hmap : (studentTMeasure35 15).real (Set.Iio (-q)) =
+        ((studentTMeasure35 15).map (fun x : ℝ => -x)).real (Set.Iio (-q)) := by
+      rw [studentT35_symm]
+    rw [hmap, map_measureReal_apply_of_aemeasurable measurable_neg.aemeasurable measurableSet_Iio]
+    have hpre : (fun x : ℝ => -x) ⁻¹' Set.Iio (-q) = Set.Ioi q := by
+      ext x; simp [Set.mem_Iio, Set.mem_Ioi]
+    rw [hpre, hright]
+  have hset : {t : ℝ | RejectMean13_35 t} = Set.Iio (-q) ∪ Set.Ioi q := by
+    ext t
+    simp only [Set.mem_setOf_eq, RejectMean13_35, Set.mem_union, Set.mem_Iio, Set.mem_Ioi,
+      lt_abs]
+    constructor
+    · rintro (h | h)
+      · exact Or.inr h
+      · exact Or.inl (by linarith)
+    · rintro (h | h)
+      · exact Or.inr (by linarith)
+      · exact Or.inl h
+  have hdisj : Disjoint (Set.Iio (-q)) (Set.Ioi q) :=
+    Set.disjoint_left.mpr fun t ht1 ht2 => by
+      rw [Set.mem_Iio] at ht1
+      rw [Set.mem_Ioi] at ht2
+      linarith
+  rw [hset, measureReal_union hdisj measurableSet_Ioi, hleft, hright]
+  norm_num
+
+theorem p3_5_2 : p3_5_2_stmt := by
+  refine ⟨tObserved35_eq_neg_two, ?_, ?_⟩
+  · unfold RejectMean13_35
+    rw [tObserved35_eq_neg_two]
+    have hq := studentTQuantile35_ge_two
+    norm_num
+    linarith
+  · intro Ω _ P _ σ hσ X hLawX hIndepX
+    have hT := hasLaw_tStat35 σ hσ X hLawX hIndepX
+    refine ⟨hT, ?_⟩
+    have hmeas : MeasurableSet {t : ℝ | RejectMean13_35 t} := by
+      have hset : {t : ℝ | RejectMean13_35 t} =
+          Set.Iio (-studentTQuantile35 15 (39 / 40)) ∪
+            Set.Ioi (studentTQuantile35 15 (39 / 40)) := by
+        ext t
+        simp only [Set.mem_setOf_eq, RejectMean13_35, Set.mem_union, Set.mem_Iio,
+          Set.mem_Ioi, lt_abs]
+        constructor
+        · rintro (h | h)
+          · exact Or.inr h
+          · exact Or.inl (by linarith)
+        · rintro (h | h)
+          · exact Or.inr (by linarith)
+          · exact Or.inl h
+      rw [hset]
+      exact measurableSet_Iio.union measurableSet_Ioi
+    rw [hT.measureReal_eq hmeas, studentT35_reject_prob]
 
 theorem p3_5 : p3_5_stmt := ⟨p3_5_1, p3_5_2⟩
 

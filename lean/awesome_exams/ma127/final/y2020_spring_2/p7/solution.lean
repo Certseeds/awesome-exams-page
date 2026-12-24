@@ -33,17 +33,25 @@ theorem p7 : p7_stmt := by
       rw [cast_choose_two_add_two n, hneg]
       ring
     · ring
-  · intro x hx hsum
-    have hzero := hsum.tendsto_atTop_zero
+  · intro x hx ⟨L, hL⟩
+    have hshift : Filter.Tendsto
+        (fun N : ℕ => ∑ n ∈ Finset.range (N + 1), powerSeriesTerm7 x n)
+        Filter.atTop (nhds L) :=
+      hL.comp (Filter.tendsto_add_atTop_nat 1)
+    have hzero : Filter.Tendsto (fun n : ℕ => powerSeriesTerm7 x n) Filter.atTop (nhds 0) := by
+      have hsub := hshift.sub hL
+      rw [sub_self] at hsub
+      refine hsub.congr fun n => ?_
+      rw [Finset.sum_range_succ, add_sub_cancel_left]
     have hnorm_zero :
-        Filter.Tendsto (fun n : ℕ => |maclaurinCoeff7 n * x ^ n|)
+        Filter.Tendsto (fun n : ℕ => |powerSeriesTerm7 x n|)
           Filter.atTop (nhds 0) := by
       simpa [Real.norm_eq_abs] using hzero.norm
-    have hlt : ∀ᶠ n : ℕ in Filter.atTop, |maclaurinCoeff7 n * x ^ n| < 1 :=
+    have hlt : ∀ᶠ n : ℕ in Filter.atTop, |powerSeriesTerm7 x n| < 1 :=
       hnorm_zero.eventually (Iio_mem_nhds (by norm_num : (0 : ℝ) < 1))
     obtain ⟨n, hn⟩ := hlt.exists
-    have hge : 1 ≤ |maclaurinCoeff7 n * x ^ n| := by
-      unfold maclaurinCoeff7
+    have hge : 1 ≤ |powerSeriesTerm7 x n| := by
+      unfold powerSeriesTerm7 maclaurinCoeff7
       rw [abs_mul, abs_mul, abs_pow, abs_pow, abs_neg, abs_one, one_pow, one_mul]
       have hcoef_pos : 0 ≤ (((n : ℝ) + 1) * ((n : ℝ) + 2)) / 2 := by positivity
       rw [abs_of_nonneg hcoef_pos]

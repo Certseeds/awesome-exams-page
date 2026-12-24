@@ -48,7 +48,10 @@ $\operatorname{cdf}_{t(8)}(q)=1-\alpha/2=\frac{39}{40}$
 
 /-- 3-5(a) 题：在正态样本与 $\chi^2(8)$ 枢轴分布模型下，
 由精确 $\chi^2(8)$ 分位数构造的 $\sigma^2$ 双侧置信区间覆盖概率为
-$0.95=19/20$，且对观测样本 $S^2=9/25$ 给出相应端点公式。 -/
+$0.95=19/20$；对观测样本 $S^2=9/25$ 给出相应端点公式，
+且精确分位数与置信区间端点满足无条件数值包络
+$q_{\mathrm{low}}\in(2.179,2.180)$、$q_{\mathrm{high}}\in(17.534,17.535)$、
+下端点 $\in(0.1642,0.1643)$、上端点 $\in(1.321,1.322)$。 -/
 abbrev p3_5_1_stmt.{u} : Prop :=
   ∀ {Ω : Type u} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (X : Fin 9 → Ω → ℝ) (μ σ : ℝ) (ω0 : Ω),
@@ -59,14 +62,19 @@ abbrev p3_5_1_stmt.{u} : Prop :=
     sampleVariance X ω0 = (9 : ℝ) / 25 →
     let qLow := cdfQuantile (chiSquareMeasure 8) (1 / 40)
     let qHigh := cdfQuantile (chiSquareMeasure 8) (39 / 40)
+    let ci := varianceConfidenceInterval 9 (sampleVariance X ω0) qLow qHigh
     IsQuantile (chiSquareMeasure 8) (1 / 40) qLow ∧
     IsQuantile (chiSquareMeasure 8) (39 / 40) qHigh ∧
+    ((2179 : ℝ) / 1000 < qLow ∧ qLow < (2180 : ℝ) / 1000) ∧
+    ((17534 : ℝ) / 1000 < qHigh ∧ qHigh < (17535 : ℝ) / 1000) ∧
     P.real {ω : Ω | VarianceCovered 9 σ X ω qLow qHigh} = (19 : ℝ) / 20 ∧
-    varianceConfidenceInterval 9 (sampleVariance X ω0) qLow qHigh =
-      (((72 : ℝ) / 25) / qHigh, ((72 : ℝ) / 25) / qLow)
+    ci = (((72 : ℝ) / 25) / qHigh, ((72 : ℝ) / 25) / qLow) ∧
+    ((1642 : ℝ) / 10000 < ci.1 ∧ ci.1 < (1643 : ℝ) / 10000) ∧
+    ((1321 : ℝ) / 1000 < ci.2 ∧ ci.2 < (1322 : ℝ) / 1000)
 
 /-- 3-5(b) 题：在 $H_0:\mu=15$、$H_1:\mu\ne15$、$\alpha=0.05$、
-正态样本与 $t(8)$ 抽样分布模型下，观测样本 $t$ 统计量为 $3/2$，
+正态样本与 $t(8)$ 抽样分布模型下，双侧拒绝域 $\{|t|>q\}$ 的概率精确等于
+显著性水平 $1/20$；观测样本 $t$ 统计量为 $3/2$，
 且按精确 $t(8)$ 的 $0.975$ 分位数检验不拒绝 $H_0$（认为 $\mu=15$）。 -/
 abbrev p3_5_2_stmt.{u} : Prop :=
   ∀ {Ω : Type u} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -77,10 +85,12 @@ abbrev p3_5_2_stmt.{u} : Prop :=
     H0Mean35 μ →
     sampleMean X ω0 = (153 : ℝ) / 10 →
     sampleVariance X ω0 = (9 : ℝ) / 25 →
+    let tStat : Ω → ℝ := sampleTStatistic 9 15 X
     let q := cdfQuantile (studentTMeasure 8) (1 - alpha35 / 2)
     IsQuantile (studentTMeasure 8) (1 - alpha35 / 2) q ∧
-    sampleTStatistic 9 μ X ω0 = (3 : ℝ) / 2 ∧
-    tTestNotRejectTwoSided (sampleTStatistic 9 μ X ω0) q
+    P.real {ω : Ω | q < |tStat ω|} = (1 : ℝ) / 20 ∧
+    tStat ω0 = (3 : ℝ) / 2 ∧
+    tTestNotRejectTwoSided (tStat ω0) q
 
 /-- 第 3-5 题：(a)、(b) 两问的合取。 -/
 abbrev p3_5_stmt.{u} : Prop :=

@@ -133,9 +133,9 @@ private lemma sqrt_sampleVar35 : Real.sqrt sampleVar35 = 4 / 10 := by
 private lemma sqrt_sixteen : Real.sqrt ((16 : ℕ) : ℝ) = 4 := by
   rw [show ((16 : ℕ) : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 4)]
 
-private lemma confidenceInterval35_eq_set (q_t : ℝ) :
+private lemma confidenceInterval35_eq_Icc (q_t : ℝ) :
     confidenceInterval35 sampleSize35 xbar35 (Real.sqrt sampleVar35) q_t =
-      {ν : ℝ | |ν - xbar35| ≤ q_t / 10} := by
+      Set.Icc (xbar35 - q_t / 10) (xbar35 + q_t / 10) := by
   have hcoef : q_t * Real.sqrt sampleVar35 / Real.sqrt (sampleSize35 : ℝ) =
       q_t / 10 := by
     rw [sqrt_sampleVar35]
@@ -143,7 +143,24 @@ private lemma confidenceInterval35_eq_set (q_t : ℝ) :
     rw [sqrt_sixteen]
     ring_nf
   ext ν
-  simp only [confidenceInterval35, Set.mem_ofPred_eq, hcoef]
+  simp only [confidenceInterval35, Set.mem_ofPred_eq, Set.mem_Icc, hcoef, abs_le]
+  constructor <;> intro ⟨h1, h2⟩ <;> constructor <;> linarith
+
+private lemma confidenceInterval35_table_val :
+    confidenceInterval35 sampleSize35 xbar35 (Real.sqrt sampleVar35) (2132 / 1000) =
+      Set.Icc (97868 / 10000) (102132 / 10000) := by
+  rw [confidenceInterval35_eq_Icc]
+  unfold xbar35
+  norm_num
+
+private lemma confidenceInterval35_endpoints_envelope {q_t : ℝ}
+    (happrox : |q_t - 2132 / 1000| ≤ 1 / 1000) :
+    (xbar35 - q_t / 10 ∈ Set.Icc (97867 / 10000) (97869 / 10000)) ∧
+      (xbar35 + q_t / 10 ∈ Set.Icc (102131 / 10000) (102133 / 10000)) := by
+  have hbounds := abs_le.mp happrox
+  unfold xbar35
+  simp only [Set.mem_Icc]
+  constructor <;> constructor <;> linarith [hbounds.1, hbounds.2]
 
 private lemma studentTMeasure35_real_Iic_zero
     (hprob : IsProbabilityMeasure (studentTMeasure35 15)) :
@@ -440,9 +457,9 @@ private lemma coverage35 {μ σ2 q_t : ℝ} (hσ2 : 0 < σ2)
   rw [hEE', hE'measure]
 
 theorem p3_5_1 : p3_5_1_stmt := by
-  refine ⟨sqrt_sampleVar35, ?_⟩
+  refine ⟨sqrt_sampleVar35, confidenceInterval35_table_val, ?_⟩
   intro q_t hq
-  refine ⟨confidenceInterval35_eq_set q_t, ?_⟩
+  refine ⟨confidenceInterval35_eq_Icc q_t, confidenceInterval35_endpoints_envelope, ?_⟩
   intro μ σ2 hσ2 hLaw
   exact coverage35 hσ2 hLaw hq
 
@@ -472,15 +489,15 @@ private lemma chiSquareStat35_le_pivot16 {σ2 : ℝ} (hσ2 : 0 < σ2)
   norm_num
   nlinarith [hs2, hH0']
 
-private lemma rejectVarianceUpper_prob_le {σ2 q_chi : ℝ} (hσ2 : 0 < σ2)
+private lemma rejectVarianceUpper_prob_le {μ σ2 q_chi : ℝ} (hσ2 : 0 < σ2)
     (hH0 : H0Variance35 σ2)
-    (hLaw : ChiSquarePivotHasLaw35 sampleSize35 σ2)
+    (hLaw : ChiSquarePivotHasLaw35 sampleSize35 μ σ2)
     (hq : IsQuantile (chiSquareMeasure35 15) (19 / 20) q_chi) :
-    (normalSample35 sampleSize35 0 σ2).real
+    (normalSample35 sampleSize35 μ σ2).real
       {x : Fin sampleSize35 → ℝ | rejectVarianceUpper35 q_chi x} ≤ 1 / 20 := by
-  change (normalSample35 16 0 σ2).real
+  change (normalSample35 16 μ σ2).real
     {x : Fin 16 → ℝ | rejectVarianceUpper35 q_chi x} ≤ 1 / 20
-  let P : Measure (Fin 16 → ℝ) := normalSample35 16 0 σ2
+  let P : Measure (Fin 16 → ℝ) := normalSample35 16 μ σ2
   haveI hP : IsProbabilityMeasure P := by
     dsimp [P, normalSample35]
     infer_instance
@@ -526,7 +543,7 @@ theorem p3_5_2 : p3_5_2_stmt := by
       linarith [this.1]
     intro hlt
     linarith
-  · intro σ2 hσ2 hH0 hLaw
+  · intro μ σ2 hσ2 hH0 hLaw
     exact rejectVarianceUpper_prob_le hσ2 hH0 hLaw hq
 
 theorem p3_5 : p3_5_stmt := ⟨p3_5_1, p3_5_2⟩
