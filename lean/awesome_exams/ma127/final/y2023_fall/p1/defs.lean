@@ -13,8 +13,7 @@ namespace awesome_exams.ma127.final.y2023_fall.p1
 
 题面：判断下列极限是否存在：
 (A) $\lim\limits_{(x,y)\to(1,2)}\dfrac{\ln(1-x+xy)}{x-1}$；
-(B) $\lim\limits_{(x,y)\to(0,0)}(x+y)^{x+y+xy}$
-（题面此处笔误写作 $x\to(0,0)$）。
+(B) $\lim\limits_{(x,y)\to(0,0)}(x+y)^{x+y+xy}$。
 
 建模说明：
 - 对 (A)，分母 $x-1$ 在整条直线 $x=1$ 上为零（奇异集为直线 $x=1$），且对数要求

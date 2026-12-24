@@ -1,8 +1,8 @@
 module
 
 public import awesome_exams.ma127.final.y2020_spring.p3_2.defs
-public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Analysis.Calculus.FDeriv.Defs
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
 
 set_option linter.style.header false
 

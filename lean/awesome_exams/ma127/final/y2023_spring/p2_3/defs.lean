@@ -14,7 +14,7 @@ namespace awesome_exams.ma127.final.y2023_spring.p2_3
 
 题面：曲线
 $\mathbf r(t)=e^t\cos t\,\mathbf i+e^t\sin t\,\mathbf j+2\,\mathbf k$
-的曲率 $k=$ $\underline{\quad\quad\quad}$。
+的曲率 $\kappa=$ $\underline{\quad\quad\quad}$。
 
 这里按标准参数曲线曲率公式
 $$\kappa(t)=\frac{\|\mathbf r'(t)\times\mathbf r''(t)\|}

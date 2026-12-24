@@ -2,7 +2,6 @@ module
 
 public import awesome_exams.ma127.final.y2019_spring.p2_5.statement
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Topology.Algebra.Module.ModuleTopology

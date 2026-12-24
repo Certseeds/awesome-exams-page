@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Data.Set.Defs
 
 set_option linter.style.header false
 

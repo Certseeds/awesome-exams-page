@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 set_option linter.style.header false
 
@@ -13,8 +12,7 @@ namespace awesome_exams.ma127.final.y2020_spring_2.p1_2
 # MA127 2020 春 期末（第二套）1-2 的给定对象与记号
 
 题面中的二阶导数公式为
-$\frac{d^{2}y}{dx^{2}}=\frac{d^{2}y(t)/dt^{2}}{d^{2}x(t)/dt^{2}}$（现行题面已修正早期版本
-$d^{2}x/dx^{2}$、$d^{2}g(t)/dt^{2}$ 的笔误），按此公式直接形式化。
+$\frac{d^{2}y}{dx^{2}}=\frac{d^{2}y(t)/dt^{2}}{d^{2}x(t)/dt^{2}}$，按此公式直接形式化。
 
 对参数曲线 $(x(t),y(t))$（其中 $x(t)=f(t),y(t)=g(t)$ 均二阶连续可导，
 且 $x'(t)\ne0$），由链式法则定义的二阶导数为

@@ -5,7 +5,6 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.PolarCoord
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.RingTheory.Finiteness.Prod
 import Mathlib.Tactic.Lemma

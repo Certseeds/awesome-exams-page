@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Data.Fin.VecNotation
 
 set_option linter.style.header false
 

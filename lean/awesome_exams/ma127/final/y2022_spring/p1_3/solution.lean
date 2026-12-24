@@ -1,11 +1,9 @@
 module
 
 public import awesome_exams.ma127.final.y2022_spring.p1_3.statement
-import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Const
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith.Frontend
-import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.Lemma
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

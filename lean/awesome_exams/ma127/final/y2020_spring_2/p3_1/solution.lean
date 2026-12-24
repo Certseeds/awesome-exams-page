@@ -6,7 +6,6 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Normed.Field.Basic
 import Mathlib.Tactic.Lemma
 
 set_option linter.style.header false

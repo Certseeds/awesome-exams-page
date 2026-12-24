@@ -2,7 +2,6 @@ module
 
 public import awesome_exams.ma127.final.y2019_spring.p2_3.defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Defs
 
 set_option linter.style.header false
 

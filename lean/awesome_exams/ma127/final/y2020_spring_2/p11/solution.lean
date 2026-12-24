@@ -2,6 +2,7 @@ module
 
 public import awesome_exams.ma127.final.y2020_spring_2.p11.statement
 
+import Aesop.Main
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.Lemma

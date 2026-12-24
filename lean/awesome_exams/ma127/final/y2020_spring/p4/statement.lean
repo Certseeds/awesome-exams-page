@@ -1,6 +1,7 @@
 module
 
 public import awesome_exams.ma127.final.y2020_spring.p4.defs
+import Mathlib.MeasureTheory.Measure.Real
 
 set_option linter.style.header false
 

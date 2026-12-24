@@ -3,7 +3,7 @@ module
 public import awesome_exams.ma127.final.y2022_spring.p3.statement
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith.Frontend
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring.RingNF
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 
