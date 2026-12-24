@@ -15,7 +15,7 @@ open MeasureTheory
 
 原题面：随机变量 $X$ 与 $Y$ 相互独立，且都服从标准正态分布 $N(0,1)$，
 则下面结论不正确的是
-(A) $Z_1=X^2+Y^2\sim X^2(2)$；
+(A) $Z_1=X^2+Y^2\sim \chi^2(2)$；
 (B) $Z_2=X+Y\sim N(0,2)$；
 (C) $Z_3=\dfrac{X}{\sqrt{Z_1/2}}\sim t(2)$；
 (D) $Z_4=\dfrac{X^2}{Y^2}\sim F(1,1)$。

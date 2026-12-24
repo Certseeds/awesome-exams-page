@@ -49,8 +49,10 @@ private lemma card_event21 (ω : ℕ) :
     hcardA, hcardB, hcardC, hcardD]
   ring
 
-theorem p2_1 : p2_1_stmt := by
-  intro ω
+/-- 一般参数 $\omega$ 下的概率通式。 -/
+theorem p2_1_general (ω : ℕ) :
+    (uniformMeasure : Measure (sampleSpace21 ω)).real (event21 ω) =
+      (3 * (ω : ℝ) + 1) / (3 * (ω : ℝ) + 12) := by
   let S : Finset (sampleSpace21 ω) := Finset.univ.filter (fun p =>
     (p.1.val < 2 ∧ p.2.val < ω + 1) ∨ (¬ p.1.val < 2 ∧ p.2.val < ω))
   have hE : event21 ω = (↑S : Set (sampleSpace21 ω)) := by
@@ -66,6 +68,11 @@ theorem p2_1 : p2_1_stmt := by
   field_simp
   push_cast
   ring
+
+theorem p2_1 : p2_1_stmt := by
+  refine ⟨?_, p2_1_general⟩
+  rw [p2_1_general 2]
+  norm_num
 
 end
 
