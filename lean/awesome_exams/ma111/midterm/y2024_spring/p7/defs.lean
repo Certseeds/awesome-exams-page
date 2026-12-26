@@ -23,15 +23,8 @@ $b = 0$），$M$ 为 $k$-模，$B \in (M, M^*)$，即双线性型 $B : M \to M \
 整环假设 `[IsDomain K]` 只在 `statement.lean` 的命题中引入，用于 7-1、7-2
 中对非零因子的消去。
 
-形式化取舍（经数学裁决）：
-- **alternating 采用标准定义** $\forall x,\ B(x,x) = 0$。题面写作
-  “$B(x,y) = 0$ for all $x \in M$”，行文不完整；若按字面理解为恒零型
-  （$\forall x\,y,\ B(x,y) = 0$），则 7-4 以及整题结论不成立：例如取
-  $k = \mathbb{Z}$、$M = \mathbb{Z}^2$、$B((x_1,x_2),(y_1,y_2)) =
-  x_1 y_2 - x_2 y_1$，则 $B$ 是 reflexive 的（且满足标准 alternating），
-  但它既不是 symmetric（$B((1,0),(0,1)) = 1 \neq -1 = B((0,1),(1,0))$），
-  也不是恒零型，故在恒零型读法下 `IsReflexive B → IsSymmetric B ∨
-  IsAlternating B` 不成立。因此必须采用标准的 alternating 定义。
+形式化说明：
+- **alternating** 采用标准定义 $\forall x,\ B(x,x) = 0$（与当前题面一致）。
 - 这三个谓词与 Mathlib 中 `LinearMap.BilinForm` 的 `IsRefl`（`B.IsRefl`）、
   `IsSymm`（`B.IsSymm`，结构，字段 `eq`）、`IsAlt`（`B.IsAlt`）逐项等价；
   这里按题面命名自定义为 `Prop` 谓词，语义完全一致。
@@ -53,8 +46,6 @@ def IsSymmetric.{u, v} {K : Type u} {M : Type v} [CommRing K] [AddCommGroup M]
 
 /-- 第 7 题中的 **alternating**（交错）双线性型：采用标准定义
 `∀ x : M, B x x = 0`（对任意 $x \in M$，$B(x,x) = 0$）。
-题面 “alternating if $B(x,y) = 0$ for all $x \in M$” 行文不完整；
-按标准定义取 $B(x,x) = 0$（详见文件头的形式化取舍说明）。
 `K` 为交换环，`M` 为 `K`-模（不要求整环、不要求有限维）。 -/
 def IsAlternating.{u, v} {K : Type u} {M : Type v} [CommRing K] [AddCommGroup M]
     [Module K M] (B : LinearMap.BilinForm K M) : Prop :=

@@ -46,7 +46,7 @@ def IsSingleJordanBlock {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 $\operatorname{span}(b_0, \dots, b_{i-1})$：`i = 0` 时为 $\bot$（即 $\{0\}$），
 `i = n + 1` 时为 $\top$（即 $V$）。在维数记号 $\dim_K V = n + 1$ 下，
 `i = 1, ..., n + 1` 对应题面列出的 $V_1, \dots, V_{\dim V}$（其中 `i = n + 1` 即全空间 $V$），
-`i = 0` 补上题面漏写的零子空间 $V_0 = \{0\}$。 -/
+`i = 0` 对应零子空间 $V_0 = \{0\}$。 -/
 noncomputable def spanPrefix {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {n : ℕ} (b : Module.Basis (Fin (n + 1)) K V) (i : ℕ) : Submodule K V :=
   Submodule.span K (b '' {j : Fin (n + 1) | (j : ℕ) < i})

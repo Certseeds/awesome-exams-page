@@ -42,7 +42,8 @@ open scoped Topology
   `HasDerivWithinAt f L (Set.Ici x0) x0` 与用 `Set.Ioi x0` 定义的右导数一致。
   等价地，当右导数存在时 `derivWithin f (Set.Ici x0) x0 = L`；但 `derivWithin`
   在导数不存在时按约定取 `0`，故用 `HasDerivWithinAt` 才能同时保证存在性；
-- 命题不添加 $f$ 在 $x_0$ 处连续、$f$ 在 $\mathbb{R}$ 上整体可导等多余前提，
+- 命题不添加 $f$ 在 $x_0$ 处的双侧连续（仅在闭区间 $[x_0, x_0+\delta]$ 上连续，即含右连续）、
+  $f$ 在 $\mathbb{R}$ 上整体可导等多余前提，
   也不要求 $f$ 在 $[x_0, x_0+\delta]$ 之外有定义或有任何性质。
 -/
 

@@ -2,7 +2,6 @@ module
 
 public import awesome_exams.ma101a.midterm.y2023_fall.p1.defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 set_option linter.style.header false

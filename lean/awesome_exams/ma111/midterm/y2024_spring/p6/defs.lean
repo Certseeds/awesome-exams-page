@@ -16,32 +16,21 @@ open scoped TensorProduct
 # 2024 春 高等代数 II 期中 第 6 题：定义
 
 题面：设 $k$ 为交换环，$M$ 是有限自由 $k$-模，带有一个同态
-$\Delta : M \to M \otimes_k M$。题面称 $(M, \Delta)$ 为 "cocommutative"，
+$\Delta : M \to M \otimes_k M$。称 $(M, \Delta)$ 为 **coassociative（余结合的）**，
 如果图交换：从 $M$ 经 $\Delta$ 到 $M \otimes M$，再分别沿
 $\Delta \otimes \mathrm{id}_M$ 与 $\mathrm{id}_M \otimes \Delta$ 到
 $M \otimes M \otimes M$ 的两条路径相等，即
 $$(\Delta \otimes \mathrm{id}_M) \circ \Delta = (\mathrm{id}_M \otimes \Delta) \circ \Delta .$$
 
-## 语义裁决（题面术语混用）
-
-题面把上面这个图交换的性质称为 "cocommutative"，但按标准术语这是
-**余结合性（coassociativity）**；标准术语中的 **cocommutative** 指
-**twist 对称** $\tau \circ \Delta = \Delta$，其中 $\tau : M \otimes M \to M \otimes M$，
-$x \otimes y \mapsto y \otimes x$（`TensorProduct.comm`）。题面 6-1 的图表达的是
-余结合性；而 6-2 的命题 “$(M^*, \phi)$ 交换 $\iff (M, \Delta)$ 是 cocommutative”
-是标准对偶命题，其中的 "cocommutative" 必须按 twist 对称理解：
+## 语义说明
 
 - 6-1 形式化为 `IsCoassoc (delta K)`：题面 6-1 给定的矩阵余代数 $\Delta$
-  （由 $M_2(k)$ 的矩阵乘法取对偶得到的余乘法）满足余结合性；但它的 twist 对称
-  **不**成立（例如 $\Delta(a) = a \otimes a + b \otimes c$，twist 后为
-  $a \otimes a + c \otimes b \neq \Delta(a)$），故不能把 6-1 形式化为 twist 对称。
-- 6-2 形式化为 `IsCommutativeConv Δ ↔ IsCocommutative Δ`（twist 对称）：
-  这是标准对偶命题。若把 6-2 的 "cocommutative" 解释为余结合，则对题面给定的
-  矩阵余代数不成立（$M^*$ 的乘法非交换），故 6-2 必须按 twist 理解。
-
-因此，本单元两小问中的 "cocommutative" 按题面图 / 标准对偶分别取
-**余结合** 与 **twist 对称** 两种含义；两条命题均为真，且各自对应题面的
-数学内容。
+  （由 $M_2(k)$ 的矩阵乘法取对偶得到的余乘法）满足余结合性；注意其 twist 对称
+  （cocommutative）**不**成立（例如 $\Delta(a) = a \otimes a + b \otimes c$，twist 后为
+  $a \otimes a + c \otimes b \neq \Delta(a)$）。
+- 6-2 形式化为 `IsCommutativeConv Δ ↔ IsCocommutative Δ`（标准对偶命题：
+  $(M^*, \phi)$ 交换 $\iff (M, \Delta)$ 是 twist 对称 / cocommutative，
+  即 $\tau \circ \Delta = \Delta$，其中 $\tau : x \otimes y \mapsto y \otimes x$）。
 
 ## 定义列表
 
@@ -66,8 +55,7 @@ $$(\Delta \otimes \mathrm{id}_M) \circ \Delta = (\mathrm{id}_M \otimes \Delta) \
 $\Delta \otimes \mathrm{id}_M : M \otimes M \to (M \otimes M) \otimes M$，
 `TensorProduct.map id Δ` 是 $\mathrm{id}_M \otimes \Delta : M \otimes M \to M \otimes (M \otimes M)$。
 
-按题面 6-1 的图示（题面误称该性质为 "cocommutative"；标准术语中它是
-**余结合性**，而 cocommutative 指 twist 对称 `IsCocommutative`）。 -/
+对应 6-1 的余结合交换图（标准术语中的 **coassociativity**）。 -/
 def IsCoassoc.{u, v} {K : Type u} [CommRing K] {M : Type v} [AddCommGroup M] [Module K M]
     (Δ : M →ₗ[K] TensorProduct K M M) : Prop :=
   (TensorProduct.assoc K M M M).toLinearMap.comp

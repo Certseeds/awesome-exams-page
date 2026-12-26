@@ -24,7 +24,7 @@ $v_1, v_2, \dots, v_n$ 下的矩阵为一个 Jordan 块。证明：
 $\dim_K V = n + 1$，基 `b : Module.Basis (Fin (n + 1)) K V` 满足
 `IsSingleJordanBlock N b`；题面的 $v_n$ 对应 `b (Fin.last n)`，题面的
 $V_i = \operatorname{span}(v_1, \dots, v_i)$ 对应 `spanPrefix b i`。
-6-4 额外计入题面漏写的零子空间 $V_0 = \{0\}$，故在 $\dim_K V = n + 1$ 的记号下指标范围为
+6-4 包含零子空间 $V_0 = \{0\}$，故在 $\dim_K V = n + 1$ 的记号下指标范围为
 `0 ≤ i ≤ n + 1`（其中 `i = 1, ..., n + 1` 对应题面的 $V_1, \dots, V_{\dim V}$，且 `i = n + 1` 即 $V$）。
 -/
 

@@ -1,10 +1,12 @@
 module
 
 public import awesome_exams.ma101a.midterm.y2023_fall.p6.statement
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Topology.MetricSpace.Basic
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Geometry.Convex.ConvexSpace.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Positivity.Finset
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

@@ -29,28 +29,20 @@ namespace awesome_exams.ma111.midterm.y2024_spring.p7
   即 `IsSymmetric B ∨ IsAlternating B`。
 - `p7_stmt`：以上四个命题的合取。
 
-## 数学裁决 / 题面修正说明（需反向门禁与主代理复核）
+## 形式化说明
 
-1. **alternating 的定义**：题面 “alternating if $B(x,y) = 0$ for all $x \in M$”
-   行文不完整；本形式化采用标准定义 `IsAlternating B := ∀ x, B x x = 0`。
-   若按字面读作恒零型，则 7-4 不成立：取 $k = \mathbb{Z}$、
-   $M = \mathbb{Z}^2$、$B((x_1,x_2),(y_1,y_2)) = x_1 y_2 - x_2 y_1$，
-   则 $B$ 是 reflexive 的（且满足标准 alternating），但既不是 symmetric
-   （$B((1,0),(0,1)) = 1 \neq -1 = B((0,1),(1,0))$），也不是恒零型，
-   故 `IsReflexive B → IsSymmetric B ∨ IsAlternating B` 在恒零型读法下
-   不成立。因此必须采用标准定义。
+1. **alternating 的定义**：与当前题面一致，采用标准定义
+   `IsAlternating B := ∀ x, B x x = 0`。
 
 2. **7-3 与 7-4 的反证结构**：题面 7-3（若 $B(x,y) \neq B(y,x)$ 且 $B(z,z) \neq 0$，
    则 $B(x+z, x+z) = 0$）可直接由 7-2 反证得到：若 $B(x+z, x+z) \neq 0$，则由 7-2 得
    $B(x+z, y) = B(y, x+z)$ 且 $B(z, y) = B(y, z)$，相消即得 $B(x,y) = B(y,x)$ 矛盾。
    随后 7-4 再由 7-1 与 7-2 算出 $B(x+z, x+z) = B(z,z) \neq 0$，与 7-3 的 $= 0$ 矛盾。
 
-3. **7-4 题面文字**：Markdown 中 7-4 写着 “Prove that if $B$ is either symmetric
-   or alternating”，句子不完整；结合题目总目标 “$B$ is reflexive if and only
-   if $B$ is either symmetric or alternating” 与 “prove the necessity”，
-   7-4 的意图是必要性：假设 $B$ reflexive，证明 $B$ 是 symmetric 或
-   alternating。本文件形式化为 `IsReflexive B → IsSymmetric B ∨ IsAlternating B`；
-   充分性按题面要求不证、不形式化。
+3. **7-4 的必要性方向**：题面 7-4 为 “Prove that $B$ is either symmetric
+   or alternating”，结合题目总目标 “$B$ is reflexive if and only if $B$ is
+   either symmetric or alternating” 与 “prove the necessity”，本文件形式化为
+   `IsReflexive B → IsSymmetric B ∨ IsAlternating B`；充分性按题面要求不证、不形式化。
 
 4. 所有命题对任意交换环 $K$（带 `[IsDomain K]`）、任意 $K$-模 $M$
    （不要求有限维）成立；`K` 与 `M` 可处于不同宇宙 `u`、`v`。
@@ -80,11 +72,7 @@ abbrev p7_3_stmt.{u, v} : Prop :=
       B (x + z) (x + z) = 0
 
 /-- 第 7-4 题（必要性）：设 `B` 是 reflexive 的，则 `B` 是 symmetric 或
-alternating，即 `IsSymmetric B ∨ IsAlternating B`。
-
-题面 7-4 的英文 “Prove that if $B$ is either symmetric or alternating”
-行文不完整；结合题目总目标与 “prove the necessity”，这里按必要性方向
-形式化；充分性按题面要求不证、不形式化。 -/
+alternating，即 `IsSymmetric B ∨ IsAlternating B`；充分性按题面要求不证、不形式化。 -/
 abbrev p7_4_stmt.{u, v} : Prop :=
   ∀ (K : Type u) [CommRing K] [IsDomain K] (M : Type v) [AddCommGroup M] [Module K M]
     (B : LinearMap.BilinForm K M),

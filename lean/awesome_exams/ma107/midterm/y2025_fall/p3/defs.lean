@@ -2,8 +2,6 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.Algebra.Module.LinearMap.Defs
-public import Mathlib.Algebra.Algebra.Basic
 
 set_option linter.style.header false
 
