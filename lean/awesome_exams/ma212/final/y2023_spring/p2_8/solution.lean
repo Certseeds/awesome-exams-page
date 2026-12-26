@@ -302,8 +302,235 @@ private lemma ratio_ident (z v : ℝ) (hv : 0 ≤ v) :
   · have hsqdiv : Real.sqrt v / Real.sqrt 2 ≠ 0 := div_ne_zero hsq hs2ne
     field_simp [hsq, hs2ne, hsqdiv]
 
+private lemma gaussian01_map_neg :
+    (gaussianReal 0 1).map (fun x : ℝ => -x) = gaussianReal 0 1 := by
+  rw [gaussianReal_map_neg, neg_zero]
+
+private lemma studentT2_map_neg :
+    studentT2Measure28.map (fun t : ℝ => -t) = studentT2Measure28 := by
+  unfold studentT2Measure28
+  have hg : Measurable (fun p : ℝ × ℝ => p.1 / Real.sqrt (p.2 / 2)) := by fun_prop
+  rw [Measure.map_map measurable_neg hg]
+  have hcomp : (fun t : ℝ => -t) ∘ (fun p : ℝ × ℝ => p.1 / Real.sqrt (p.2 / 2)) =
+      (fun p : ℝ × ℝ => p.1 / Real.sqrt (p.2 / 2)) ∘ (Prod.map (fun x => -x) id) := by
+    ext p
+    simp [neg_div]
+  rw [hcomp, ← Measure.map_map hg (measurable_neg.prodMap measurable_id),
+    ← Measure.map_prod_map (gaussianReal 0 1) chiSquare2Measure28 measurable_neg measurable_id,
+    gaussian01_map_neg, Measure.map_id]
+
+private lemma studentT2_singleton_zero : studentT2Measure28 {0} = 0 := by
+  unfold studentT2Measure28
+  rw [Measure.map_apply (by fun_prop) (measurableSet_singleton 0)]
+  have hsub : (fun p : ℝ × ℝ => p.1 / Real.sqrt (p.2 / 2)) ⁻¹' {0} ⊆
+      ({0} ×ˢ Set.univ) ∪ (Set.univ ×ˢ Set.Iic (0 : ℝ)) := by
+    intro p hp
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, div_eq_zero_iff] at hp
+    rcases hp with h1 | h2
+    · exact Or.inl ⟨h1, trivial⟩
+    · refine Or.inr ⟨trivial, ?_⟩
+      by_contra hpos
+      have hpos' : 0 < p.2 / 2 := by linarith [not_le.mp hpos]
+      exact (Real.sqrt_pos.mpr hpos').ne' h2
+  have h1 : ((gaussianReal 0 1).prod chiSquare2Measure28) ({0} ×ˢ Set.univ) = 0 := by
+    rw [Measure.prod_prod]
+    have : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal (by norm_num)
+    simp [measure_singleton]
+  have h2 : ((gaussianReal 0 1).prod chiSquare2Measure28) (Set.univ ×ˢ Set.Iic (0 : ℝ)) = 0 := by
+    rw [Measure.prod_prod]
+    have hchi : chiSquare2Measure28 (Set.Iic (0 : ℝ)) = 0 := by
+      unfold chiSquare2Measure28 gammaMeasure
+      rw [withDensity_apply _ measurableSet_Iic]
+      have hle : Set.Iic (0 : ℝ) = Set.Iio 0 ∪ {0} := by
+        ext x; simp [le_iff_lt_or_eq]
+      rw [hle, lintegral_union (measurableSet_singleton 0) (by simp)]
+      have ha : ∫⁻ x in Set.Iio (0 : ℝ), gammaPDF 1 (1 / 2) x = 0 := by
+        have hzero : ∀ x ∈ Set.Iio (0 : ℝ), gammaPDF 1 (1 / 2) x = 0 := by
+          intro x hx
+          simp [gammaPDF, gammaPDFReal, not_le.mpr hx]
+        rw [setLIntegral_congr_fun measurableSet_Iio hzero, lintegral_zero]
+      have hb : ∫⁻ x in ({0} : Set ℝ), gammaPDF 1 (1 / 2) x = 0 := by simp
+      rw [ha, hb, add_zero]
+    simp [hchi]
+  exact measure_mono_null hsub (measure_union_null h1 h2)
+
+private lemma studentT2_Ioc_pos {a b : ℝ} (ha : 0 < a) (hab : a < b) :
+    0 < studentT2Measure28 (Set.Ioc a b) := by
+  unfold studentT2Measure28
+  rw [Measure.map_apply (by fun_prop) measurableSet_Ioc]
+  let c : ℝ := (a + b) / 2
+  have hac : a < c := by dsimp [c]; linarith
+  have hcb : c < b := by dsimp [c]; linarith
+  have hcpos : 0 < c := lt_trans ha hac
+  let ε : ℝ := min 1 ((b / a - 1) / 2)
+  have hba_gt : 1 < b / a := (one_lt_div ha).mpr hab
+  have hεpos : 0 < ε := lt_min one_pos (by linarith)
+  have hv_lo_pos : 0 < 2 / (1 + ε) := by positivity
+  let v_lo : ℝ := 2 / (1 + ε)
+  let v_hi : ℝ := 2 * (1 + ε)
+  have hclo : 0 < v_lo := hv_lo_pos
+  have hvlt : v_lo < v_hi := by
+    dsimp [v_lo, v_hi]
+    have h1 : 1 < 1 + ε := by linarith
+    have h2 : 2 / (1 + ε) < 2 := by rw [div_lt_iff₀ (by positivity)]; linarith
+    linarith
+  let z_lo : ℝ := a * Real.sqrt (1 + ε)
+  let z_hi : ℝ := b / Real.sqrt (1 + ε)
+  have hzlt : z_lo < z_hi := by
+    dsimp [z_lo, z_hi]
+    have hsqrt_pos : 0 < Real.sqrt (1 + ε) := Real.sqrt_pos.mpr (by linarith)
+    rw [lt_div_iff₀ hsqrt_pos, mul_assoc, Real.mul_self_sqrt (by linarith)]
+    have hε_le : ε ≤ (b / a - 1) / 2 := min_le_right _ _
+    have h1ε_lt : 1 + ε < b / a := by linarith
+    rw [lt_div_iff₀ ha] at h1ε_lt
+    linarith
+  let R : Set (ℝ × ℝ) := Set.Ioo z_lo z_hi ×ˢ Set.Ioo v_lo v_hi
+  have hR_sub : R ⊆ (fun p : ℝ × ℝ => p.1 / Real.sqrt (p.2 / 2)) ⁻¹' Set.Ioc a b := by
+    rintro ⟨z, v⟩ ⟨hz, hv⟩
+    have hvpos : 0 < v / 2 := by linarith [hv.1, hclo]
+    have hs_pos : 0 < Real.sqrt (v / 2) := Real.sqrt_pos.mpr hvpos
+    have hs_lo : (Real.sqrt (1 + ε))⁻¹ < Real.sqrt (v / 2) := by
+      rw [← Real.sqrt_inv]
+      refine Real.sqrt_lt_sqrt (by positivity) ?_
+      have hv1 : 2 / (1 + ε) < v := hv.1
+      rw [show (1 + ε)⁻¹ = (2 / (1 + ε)) / 2 by field_simp]
+      linarith
+    have hs_hi : Real.sqrt (v / 2) < Real.sqrt (1 + ε) := by
+      refine Real.sqrt_lt_sqrt hvpos.le ?_
+      have hv2 : v < 2 * (1 + ε) := hv.2
+      linarith
+    have hlo : a < z / Real.sqrt (v / 2) := by
+      rw [lt_div_iff₀ hs_pos]
+      have h1 : a * Real.sqrt (1 + ε) < z := hz.1
+      have h2 : a * Real.sqrt (v / 2) < a * Real.sqrt (1 + ε) :=
+        mul_lt_mul_of_pos_left hs_hi ha
+      linarith
+    have hhi : z / Real.sqrt (v / 2) < b := by
+      rw [div_lt_iff₀ hs_pos]
+      have h1 : z < b / Real.sqrt (1 + ε) := hz.2
+      have h2 : b / Real.sqrt (1 + ε) < b * Real.sqrt (v / 2) := by
+        rw [div_eq_mul_inv]
+        exact mul_lt_mul_of_pos_left hs_lo (lt_trans ha hab)
+      linarith
+    exact ⟨hlo, hhi.le⟩
+  have hG_pos : 0 < gaussianReal 0 1 (Set.Ioo z_lo z_hi) := by
+    rw [gaussianReal_of_var_ne_zero 0 (by norm_num : (1 : NNReal) ≠ 0),
+      withDensity_apply _ measurableSet_Ioo]
+    let m := gaussianPDFReal 0 1 (max |z_lo| |z_hi|)
+    have hm_pos : 0 < m := by
+      dsimp [m]
+      unfold gaussianPDFReal
+      positivity
+    have hbound : ∀ z ∈ Set.Ioo z_lo z_hi, ENNReal.ofReal m ≤ gaussianPDF 0 1 z := by
+      intro z hz
+      apply ENNReal.ofReal_le_ofReal
+      dsimp [m]
+      unfold gaussianPDFReal
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply Real.exp_le_exp.mpr
+      simp only [sub_zero, NNReal.coe_one, mul_one]
+      have hzabs : |z| ≤ max |z_lo| |z_hi| := by
+        rw [abs_le]
+        constructor
+        · linarith [hz.1, neg_abs_le z_lo, le_max_left |z_lo| |z_hi|]
+        · linarith [hz.2, le_abs_self z_hi, le_max_right |z_lo| |z_hi|]
+      have hsq : z ^ 2 ≤ (max |z_lo| |z_hi|) ^ 2 := by
+        rw [← sq_abs z]
+        exact pow_le_pow_left₀ (abs_nonneg z) hzabs 2
+      linarith
+    have hle : ∫⁻ _ in Set.Ioo z_lo z_hi, ENNReal.ofReal m ∂volume ≤
+        ∫⁻ z in Set.Ioo z_lo z_hi, gaussianPDF 0 1 z ∂volume :=
+      setLIntegral_mono_ae (measurable_gaussianPDF 0 1).aemeasurable
+        (ae_of_all _ fun z hz => hbound z hz)
+    have hconst : ∫⁻ _ in Set.Ioo z_lo z_hi, ENNReal.ofReal m ∂volume =
+        ENNReal.ofReal m * ENNReal.ofReal (z_hi - z_lo) := by
+      rw [setLIntegral_const, Real.volume_Ioo]
+    exact lt_of_lt_of_le (by
+      rw [hconst]
+      exact ENNReal.mul_pos (ENNReal.ofReal_pos.mpr hm_pos).ne'
+        (ENNReal.ofReal_pos.mpr (sub_pos.mpr hzlt)).ne') hle
+  have hC_pos : 0 < chiSquare2Measure28 (Set.Ioo v_lo v_hi) := by
+    unfold chiSquare2Measure28 gammaMeasure
+    rw [withDensity_apply _ measurableSet_Ioo]
+    let m : ℝ := (1 / 2 : ℝ) * Real.exp (-(1 / 2 * v_hi))
+    have hm_pos : 0 < m := by dsimp [m]; positivity
+    have hbound : ∀ v ∈ Set.Ioo v_lo v_hi, ENNReal.ofReal m ≤ gammaPDF 1 (1 / 2) v := by
+      intro v hv
+      apply ENNReal.ofReal_le_ofReal
+      rw [gammaPDFReal_one_half, ite_eq_left (le_of_lt (lt_trans hclo hv.1))]
+      dsimp [m]
+      apply mul_le_mul_of_nonneg_left _ (by norm_num)
+      exact Real.exp_le_exp.mpr (by linarith [hv.2])
+    have hle : ∫⁻ _ in Set.Ioo v_lo v_hi, ENNReal.ofReal m ∂volume ≤
+        ∫⁻ v in Set.Ioo v_lo v_hi, gammaPDF 1 (1 / 2) v ∂volume :=
+      setLIntegral_mono_ae (measurable_gammaPDFReal 1 (1 / 2)).ennreal_ofReal.aemeasurable
+        (ae_of_all _ fun v hv => hbound v hv)
+    have hconst : ∫⁻ _ in Set.Ioo v_lo v_hi, ENNReal.ofReal m ∂volume =
+        ENNReal.ofReal m * ENNReal.ofReal (v_hi - v_lo) := by
+      rw [setLIntegral_const, Real.volume_Ioo]
+    exact lt_of_lt_of_le (by
+      rw [hconst]
+      exact ENNReal.mul_pos (ENNReal.ofReal_pos.mpr hm_pos).ne'
+        (ENNReal.ofReal_pos.mpr (sub_pos.mpr hvlt)).ne') hle
+  have hR_pos : 0 < ((gaussianReal 0 1).prod chiSquare2Measure28) R := by
+    rw [Measure.prod_prod]
+    exact ENNReal.mul_pos hG_pos.ne' hC_pos.ne'
+  exact lt_of_lt_of_le hR_pos (measure_mono hR_sub)
+
+private lemma abs_scale_eq_one_of_map_studentT2 {s : ℝ}
+    (hs : studentT2Measure28.map (fun t : ℝ => s * t) = studentT2Measure28) :
+    |s| = 1 := by
+  have : IsProbabilityMeasure studentT2Measure28 := by
+    constructor
+    unfold studentT2Measure28
+    rw [Measure.map_apply (by fun_prop) MeasurableSet.univ, Set.preimage_univ, measure_univ]
+  have hsne : s ≠ 0 := by
+    intro h0
+    subst h0
+    have h := congrArg (fun μ : Measure ℝ => μ {0}) hs
+    rw [show (fun t : ℝ => (0 : ℝ) * t) = fun _ => 0 by ext; simp,
+      Measure.map_apply measurable_const (measurableSet_singleton 0),
+      show (fun _ : ℝ => (0 : ℝ)) ⁻¹' {0} = Set.univ by ext; simp,
+      measure_univ, studentT2_singleton_zero] at h
+    exact one_ne_zero h
+  have hscale_pos : 0 < |s| := abs_pos.mpr hsne
+  by_contra hne
+  have hprob_eq : ∀ r : ℝ, 0 < r →
+      studentT2Measure28 (Set.Icc (-r) r) =
+        studentT2Measure28 (Set.Icc (-(r / |s|)) (r / |s|)) := by
+    intro r _
+    have h := congrArg (fun μ : Measure ℝ => μ (Set.Icc (-r) r)) hs
+    rw [Measure.map_apply (by fun_prop) measurableSet_Icc] at h
+    have hpre : (fun t : ℝ => s * t) ⁻¹' Set.Icc (-r) r =
+        Set.Icc (-(r / |s|)) (r / |s|) := by
+      ext t
+      simp only [Set.mem_preimage, Set.mem_Icc]
+      rw [← abs_le, ← abs_le, abs_mul, le_div_iff₀' hscale_pos]
+    rw [hpre] at h
+    exact h.symm
+  have hcontra : ∀ a b : ℝ, 0 < a → a < b →
+      studentT2Measure28 (Set.Icc (-a) a) = studentT2Measure28 (Set.Icc (-b) b) → False := by
+    intro a b ha hab heq
+    have hsub : Set.Ioc a b ⊆ Set.Icc (-b) b \ Set.Icc (-a) a := by
+      intro x hx
+      refine ⟨⟨by linarith [hx.1], hx.2⟩, ?_⟩
+      intro hmem
+      linarith [hx.1, hmem.2]
+    have hfin : studentT2Measure28 (Set.Icc (-a) a) ≠ ⊤ := measure_ne_top _ _
+    have hdiff : studentT2Measure28 (Set.Icc (-b) b \ Set.Icc (-a) a) = 0 := by
+      have hinc : Set.Icc (-a) a ⊆ Set.Icc (-b) b :=
+        Set.Icc_subset_Icc (by linarith) hab.le
+      rw [measure_sdiff hinc measurableSet_Icc.nullMeasurableSet hfin, heq, tsub_self]
+    have hzero : studentT2Measure28 (Set.Ioc a b) = 0 := measure_mono_null hsub hdiff
+    exact (studentT2_Ioc_pos ha hab).ne' hzero
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · have h1lt : 1 < 1 / |s| := (one_lt_div hscale_pos).mpr hlt
+    exact hcontra 1 (1 / |s|) one_pos h1lt (hprob_eq 1 one_pos)
+  · have hinv : 1 / |s| < 1 := (div_lt_one hscale_pos).mpr hgt
+    exact hcontra (1 / |s|) 1 (by positivity) hinv (hprob_eq 1 one_pos).symm
+
 theorem p2_8 : p2_8_stmt := by
-  intro Ω _ P _ X hLaw hIndep
+  intro Ω _ P _ X hLaw hIndep c
   let Zfun : Ω → ℝ := fun ω => (X 0 ω + X 1 ω + X 2 ω + X 3 ω) / 2
   let Vfun : Ω → ℝ := fun ω => (X 4 ω) ^ 2 + (X 5 ω) ^ 2
   have hZ : HasLaw Zfun (gaussianReal 0 1) P := by
@@ -322,20 +549,83 @@ theorem p2_8 : p2_8_stmt := by
     · exact (by fun_prop : Measurable g).aemeasurable
     · unfold studentT2Measure28
       rfl
-  have hstat_eq : studentStat28 (Real.sqrt 2 / 2) X =
-      fun ω : Ω => g (Zfun ω, Vfun ω) := by
-    ext ω
-    unfold studentStat28
-    dsimp only [g, Zfun, Vfun]
-    have hv : 0 ≤ (X 4 ω) ^ 2 + (X 5 ω) ^ 2 := by positivity
-    have hri := ratio_ident ((X 0 ω + X 1 ω + X 2 ω + X 3 ω) / 2)
-      ((X 4 ω) ^ 2 + (X 5 ω) ^ 2) hv
-    have h2 : 2 * ((X 0 ω + X 1 ω + X 2 ω + X 3 ω) / 2) =
-        X 0 ω + X 1 ω + X 2 ω + X 3 ω := by ring
-    rw [h2] at hri
-    exact hri
-  rw [hstat_eq]
-  simpa only [Function.comp_def] using hTlaw.comp hpair
+  have hpos_law : HasLaw (studentStat28 (Real.sqrt 2 / 2) X) studentT2Measure28 P := by
+    have hstat_eq : studentStat28 (Real.sqrt 2 / 2) X =
+        fun ω : Ω => g (Zfun ω, Vfun ω) := by
+      ext ω
+      unfold studentStat28
+      dsimp only [g, Zfun, Vfun]
+      have hv : 0 ≤ (X 4 ω) ^ 2 + (X 5 ω) ^ 2 := by positivity
+      have hri := ratio_ident ((X 0 ω + X 1 ω + X 2 ω + X 3 ω) / 2)
+        ((X 4 ω) ^ 2 + (X 5 ω) ^ 2) hv
+      have h2 : 2 * ((X 0 ω + X 1 ω + X 2 ω + X 3 ω) / 2) =
+          X 0 ω + X 1 ω + X 2 ω + X 3 ω := by ring
+      rw [h2] at hri
+      exact hri
+    rw [hstat_eq]
+    simpa only [Function.comp_def] using hTlaw.comp hpair
+  constructor
+  · intro hc_law
+    have hs2ne : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
+    have hscale_eq : studentStat28 c X =
+        (fun t : ℝ => (c * Real.sqrt 2) * t) ∘ studentStat28 (Real.sqrt 2 / 2) X := by
+      ext ω
+      simp only [Function.comp_def, studentStat28]
+      have hcoef : (c * Real.sqrt 2) * (Real.sqrt 2 / 2) = c := by
+        rw [mul_assoc, div_eq_mul_inv]
+        calc
+          c * (Real.sqrt 2 * (Real.sqrt 2 * 2⁻¹))
+              = c * ((Real.sqrt 2) ^ 2 * 2⁻¹) := by ring
+          _ = c * (2 * 2⁻¹) := by rw [Real.sq_sqrt (by norm_num)]
+          _ = c := by norm_num
+      calc
+        c * (X 0 ω + X 1 ω + X 2 ω + X 3 ω) / Real.sqrt (X 4 ω ^ 2 + X 5 ω ^ 2)
+            = ((c * Real.sqrt 2) * (Real.sqrt 2 / 2)) *
+                (X 0 ω + X 1 ω + X 2 ω + X 3 ω) / Real.sqrt (X 4 ω ^ 2 + X 5 ω ^ 2) := by
+              rw [hcoef]
+        _ = (c * Real.sqrt 2) *
+              (Real.sqrt 2 / 2 * (X 0 ω + X 1 ω + X 2 ω + X 3 ω) /
+                Real.sqrt (X 4 ω ^ 2 + X 5 ω ^ 2)) := by ring
+    have hmap_eq : studentT2Measure28.map (fun t : ℝ => (c * Real.sqrt 2) * t) =
+        studentT2Measure28 := by
+      calc
+        studentT2Measure28.map (fun t : ℝ => (c * Real.sqrt 2) * t)
+            = (P.map (studentStat28 (Real.sqrt 2 / 2) X)).map
+                (fun t : ℝ => (c * Real.sqrt 2) * t) := by rw [hpos_law.map_eq]
+        _ = P.map ((fun t : ℝ => (c * Real.sqrt 2) * t) ∘ studentStat28 (Real.sqrt 2 / 2) X) :=
+              AEMeasurable.map_map_of_aemeasurable
+                (by fun_prop : Measurable fun t : ℝ => (c * Real.sqrt 2) * t).aemeasurable
+                hpos_law.aemeasurable
+        _ = P.map (studentStat28 c X) := by rw [← hscale_eq]
+        _ = studentT2Measure28 := hc_law.map_eq
+    have habs : |c * Real.sqrt 2| = 1 := abs_scale_eq_one_of_map_studentT2 hmap_eq
+    rcases eq_or_eq_neg_of_abs_eq habs with h1 | h2
+    · left
+      have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+      calc c = (c * Real.sqrt 2) * (Real.sqrt 2 / 2) := by
+              have hrew : (c * Real.sqrt 2) * (Real.sqrt 2 / 2) =
+                  c * (Real.sqrt 2 * Real.sqrt 2) / 2 := by ring
+              rw [hrew, hsq]; ring
+        _ = 1 * (Real.sqrt 2 / 2) := by rw [h1]
+        _ = Real.sqrt 2 / 2 := one_mul _
+    · right
+      have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+      calc c = (c * Real.sqrt 2) * (Real.sqrt 2 / 2) := by
+              have hrew : (c * Real.sqrt 2) * (Real.sqrt 2 / 2) =
+                  c * (Real.sqrt 2 * Real.sqrt 2) / 2 := by ring
+              rw [hrew, hsq]; ring
+        _ = (-1) * (Real.sqrt 2 / 2) := by rw [h2]
+        _ = -(Real.sqrt 2 / 2) := by ring
+  · rintro (rfl | rfl)
+    · exact hpos_law
+    · have hneg_eq : studentStat28 (-(Real.sqrt 2 / 2)) X =
+          (fun t : ℝ => -t) ∘ studentStat28 (Real.sqrt 2 / 2) X := by
+        ext ω
+        simp only [Function.comp_def, studentStat28, neg_mul, neg_div]
+      rw [hneg_eq]
+      have hneg_law : HasLaw (fun t : ℝ => -t) studentT2Measure28 studentT2Measure28 :=
+        ⟨measurable_neg.aemeasurable, studentT2_map_neg⟩
+      exact hneg_law.comp hpos_law
 
 end
 

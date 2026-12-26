@@ -64,16 +64,15 @@ $[d,\infty)$ 上的概率均为 $1-\alpha$。
 
 形式化命题结构：
 - `p3_4_1_stmt`：对 $n\ge2$、$\alpha\in(0,1)$、$\mu\in\mathbb R$、
-  $v>0$ 与 $t(n-1)$ 下尾分位数 $c$，在标准抽样分布假设
-  `HasMeanPivotLaw n μ v` 下，
+  $v>0$ 与 $t(n-1)$ 下尾分位数 $c$（抽样分布 $T\sim t(n-1)$ 已无条件证出），
   1. 样本联合分布下枢轴事件 $\{T\le c\}$ 的概率为 $1-\alpha$；
   2. 对任意观测样本 $x$（$S>0$），枢轴不等式
      $(\bar x-\mu')/(s/\sqrt n)\le c$ 等价于
      `lowerConfLimitMean n x c ≤ μ'`，且满足该等价式的下界 $L$
      唯一等于 `lowerConfLimitMean n x c`。
 - `p3_4_2_stmt`：对 $n\ge2$、$\alpha\in(0,1)$、$\mu\in\mathbb R$、
-  $v>0$ 与 $\chi^2(n-1)$ 下尾 $\alpha$ 分位数 $d$，在标准抽样分布
-  假设 `HasVarPivotLaw n μ v` 下，
+  $v>0$ 与 $\chi^2(n-1)$ 下尾 $\alpha$ 分位数 $d$（抽样分布 $W\sim\chi^2(n-1)$
+  已无条件证出），
   1. 样本联合分布下事件 $\{W\ge d\}$ 的概率为 $1-\alpha$；
   2. $\chi^2(n-1)$ 分布给出 $P\{W\ge d\}=1-\alpha$；
   3. 对任意观测样本 $x$（$S^2>0$）与任意 $\sigma^2>0$，
@@ -81,10 +80,6 @@ $[d,\infty)$ 上的概率均为 $1-\alpha$。
      $\sigma^2\le$ `upperConfLimitVar n x d`，且满足该等价式的
      上界 $U$ 唯一等于 `upperConfLimitVar n x d`。
 - `p3_4_stmt` 为两小问合取。
-
-上述 `HasMeanPivotLaw` 与 `HasVarPivotLaw` 是正态抽样分布的标准
-定理作为显式模型谓词，其前提在 $n\ge2$、$v>0$ 时非空可满足，
-且不包含待导出的置信限公式或结论。
 -/
 
 /-- 第 3-4(A) 题：$\mu$ 的置信水平 $1-\alpha$ 的单侧置信下限为
@@ -94,7 +89,6 @@ abbrev p3_4_1_stmt : Prop :=
   ∀ (n : ℕ), 2 ≤ n → ∀ (α μ : ℝ) (v : ℝ≥0) (c : ℝ),
     0 < α → α < 1 → 0 < v →
     IsTLowerQuantile ((n : ℝ) - 1) (1 - α) c →
-    HasMeanPivotLaw n μ v →
       ((normalSampleLaw n μ v).real
           {x : Fin n → ℝ | meanPivot n μ x ≤ c} = 1 - α) ∧
       ∀ (x : Fin n → ℝ), 0 < sampleSd34 n x →
@@ -111,7 +105,6 @@ abbrev p3_4_2_stmt : Prop :=
   ∀ (n : ℕ), 2 ≤ n → ∀ (α μ : ℝ) (v : ℝ≥0) (d : ℝ),
     0 < α → α < 1 → 0 < v →
     IsChiSqLowerQuantile ((n : ℝ) - 1) α d →
-    HasVarPivotLaw n μ v →
       ((normalSampleLaw n μ v).real
           {x : Fin n → ℝ | d ≤ varPivot n v x} = 1 - α) ∧
       ((chiSqMeasure ((n : ℝ) - 1)).real (Set.Ici d) = 1 - α) ∧

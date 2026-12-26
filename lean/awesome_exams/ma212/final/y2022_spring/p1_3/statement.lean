@@ -33,13 +33,29 @@ $\rho_{XY}=1\iff c=v$。逐项计算：
 -/
 
 /-- 1-3 题：在 $X,Y$ 二阶矩有限、方差相等且为正时，
-$\rho_{XY}=1$ 当且仅当 $\operatorname{Cov}(X-Y,X)=0$（选项 D）。 -/
+$\rho_{XY}=1$ 当且仅当 $\operatorname{Cov}(X-Y,X)=0$（选项 D）；
+同时给出反例否定 (A)、(B)、(C)。 -/
 abbrev p1_3_stmt : Prop :=
-  ∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+  (∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (X Y : Ω → ℝ),
     MemLp X 2 P → MemLp Y 2 P →
     variance X P = variance Y P → 0 < variance X P →
-    (corrCoeff P X Y = 1 ↔ cov[fun ω => X ω - Y ω, X; P] = 0)
+    (corrCoeff P X Y = 1 ↔ cov[fun ω => X ω - Y ω, X; P] = 0)) ∧
+  ¬ (∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (X Y : Ω → ℝ),
+    MemLp X 2 P → MemLp Y 2 P →
+    variance X P = variance Y P → 0 < variance X P →
+    (corrCoeff P X Y = 1 ↔ cov[fun ω => X ω + Y ω, X; P] = 0)) ∧
+  ¬ (∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (X Y : Ω → ℝ),
+    MemLp X 2 P → MemLp Y 2 P →
+    variance X P = variance Y P → 0 < variance X P →
+    (corrCoeff P X Y = 1 ↔ cov[fun ω => X ω + Y ω, Y; P] = 0)) ∧
+  ¬ (∀ (Ω : Type) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (X Y : Ω → ℝ),
+    MemLp X 2 P → MemLp Y 2 P →
+    variance X P = variance Y P → 0 < variance X P →
+    (corrCoeff P X Y = 1 ↔ cov[fun ω => X ω + Y ω, fun ω => X ω - Y ω; P] = 0))
 
 end
 

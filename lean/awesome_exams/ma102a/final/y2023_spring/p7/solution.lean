@@ -1,11 +1,10 @@
 module
 
 public import awesome_exams.ma102a.final.y2023_spring.p7.statement
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Tactic.Lemma
-import Mathlib.Topology.Algebra.Group.Basic
 import Mathlib.Topology.Algebra.Order.Group
-import Mathlib.Topology.MetricSpace.ProperSpace.Real
+import Mathlib.Data.EReal.Basic
+import Mathlib.Topology.MetricSpace.Bounded
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

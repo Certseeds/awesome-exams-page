@@ -13,7 +13,6 @@ namespace awesome_exams.ma117.final.y2023_fall.p1_2
 
 题面中的函数
 $$f(x)=\ln x-\frac{x}{e}+C,\qquad C>0.$$
-题面公式中参数写作大写 $C$，随后的条件写作小写 $c>0$，二者按同一正参数处理。
 -/
 
 /-- 第 1-2 题的函数 $f(x)=\ln x-\dfrac{x}{e}+C$（自然定义域 $x>0$）。 -/

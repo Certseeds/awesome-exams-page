@@ -1,10 +1,8 @@
 module
 
 public import awesome_exams.ma101a.final.y2023_fall.p4.statement
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.Positivity.Finset
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

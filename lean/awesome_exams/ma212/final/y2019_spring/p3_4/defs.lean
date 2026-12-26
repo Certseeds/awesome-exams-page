@@ -43,14 +43,8 @@ $X_1,X_2,\cdots,X_n$ 为 $X$ 的样本，$\bar X,S^2$ 分别为样本均值、
   `IsTLowerQuantile ν p c` 定义 $P\{t(\nu)\le c\}=p$；
   `IsChiSqLowerQuantile ν α d` 定义 $d>0$ 且
   $P\{\chi^2(\nu)<d\}=\alpha$；
-- `HasMeanPivotLaw n μ v` 是标准抽样分布定理的明确模型谓词：
-  在正态样本联合分布下，枢轴 $T=(\bar X-\mu)/(S/\sqrt n)$ 的分布
-  恰为 $t(n-1)$，即
-  `Measure.map (meanPivot n μ) (normalSampleLaw n μ v) = tMeasure (n-1)`；
-  此处在 `v>0` 时非空可满足，不涉及待证结论；
-- `HasVarPivotLaw n μ v` 是标准抽样分布定理的明确模型谓词：
-  $W=(n-1)S^2/\sigma^2$ 的分布恰为 $\chi^2(n-1)$，即
-  `Measure.map (varPivot n v) (normalSampleLaw n μ v) = chiSqMeasure (n-1)`；
+- 两个标准抽样分布结论均由 `awesome_exams.ma212.sampling`
+  在 `solution.lean` 中无条件证明（无需外部前提假设）；
 - `lowerConfLimitMean n x c = sampleMean34 n x - c·sampleSd34 n x/√n`
   是 (A) 的单侧置信下限公式；
 - `upperConfLimitVar n x d = (n-1)·sampleVar34 n x/d`
@@ -108,20 +102,6 @@ def IsTLowerQuantile (ν p c : ℝ) : Prop :=
 （$d>0$ 且 $P(\chi^2<d)=\alpha$）。 -/
 def IsChiSqLowerQuantile (ν α d : ℝ) : Prop :=
   0 < d ∧ (chiSqMeasure ν).real (Set.Iio d) = α
-
-/-- 标准抽样分布假设（正态样本均值枢轴）：在
-`normalSampleLaw n μ v` 下，$T=(\bar X-\mu)/(S/\sqrt n)$ 的分布
-等于 $t(n-1)$ 分布。 -/
-def HasMeanPivotLaw (n : ℕ) (μ : ℝ) (v : ℝ≥0) : Prop :=
-  Measure.map (meanPivot n μ) (normalSampleLaw n μ v) =
-    tMeasure ((n : ℝ) - 1)
-
-/-- 标准抽样分布假设（正态样本方差枢轴）：在
-`normalSampleLaw n μ v` 下，$W=(n-1)S^2/\sigma^2$ 的分布等于
-$\chi^2(n-1)$ 分布。 -/
-def HasVarPivotLaw (n : ℕ) (μ : ℝ) (v : ℝ≥0) : Prop :=
-  Measure.map (varPivot n v) (normalSampleLaw n μ v) =
-    chiSqMeasure ((n : ℝ) - 1)
 
 /-- $\mu$ 的置信水平 $1-\alpha$ 的单侧置信下限公式
 $\bar X-c\,S/\sqrt n$。 -/

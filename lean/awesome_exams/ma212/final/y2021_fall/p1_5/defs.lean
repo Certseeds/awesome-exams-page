@@ -1,8 +1,9 @@
 module
 
 public import Mathlib.Probability.Distributions.Gamma
-public import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Tactic.TypeStar
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Data.Nat.Factorial.DoubleFactorial
 
 set_option linter.style.header false
 

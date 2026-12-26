@@ -1,7 +1,7 @@
 module
 
 public import awesome_exams.ma117.final.y2022_fall.p4.defs
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 
 set_option linter.style.header false
 

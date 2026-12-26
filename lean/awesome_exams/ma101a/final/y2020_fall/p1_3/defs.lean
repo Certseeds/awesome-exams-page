@@ -1,8 +1,8 @@
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Basic
 
 set_option linter.style.header false
 

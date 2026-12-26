@@ -42,6 +42,20 @@ def IsHyperboloidOneSheet (A : Matrix (Fin 3) (Fin 3) ℝ) (c : ℝ) : Prop :=
       Qᵀ * A * Q =
         Matrix.diagonal ![c / a ^ 2, c / b ^ 2, -(c / d ^ 2)]
 
+/-- 二次曲面 `xᵀ A x = c` 是双叶双曲面的标准形：正交变换后对角元一正两负。 -/
+def IsHyperboloidTwoSheets (A : Matrix (Fin 3) (Fin 3) ℝ) (c : ℝ) : Prop :=
+  ∃ (Q : Matrix (Fin 3) (Fin 3) ℝ) (a b d : ℝ),
+    IsOrthogonal3 Q ∧ 0 < c ∧ 0 < a ∧ 0 < b ∧ 0 < d ∧
+      Qᵀ * A * Q =
+        Matrix.diagonal ![c / a ^ 2, -(c / b ^ 2), -(c / d ^ 2)]
+
+/-- 二次曲面 `xᵀ A x = c` 是椭球面的标准形：正交变换后对角元三正。 -/
+def IsEllipsoid (A : Matrix (Fin 3) (Fin 3) ℝ) (c : ℝ) : Prop :=
+  ∃ (Q : Matrix (Fin 3) (Fin 3) ℝ) (a b d : ℝ),
+    IsOrthogonal3 Q ∧ 0 < c ∧ 0 < a ∧ 0 < b ∧ 0 < d ∧
+      Qᵀ * A * Q =
+        Matrix.diagonal ![c / a ^ 2, c / b ^ 2, c / d ^ 2]
+
 end
 
 end awesome_exams.ma103.final.y2022_fall.p5

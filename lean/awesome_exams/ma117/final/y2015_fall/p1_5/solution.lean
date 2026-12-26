@@ -3,7 +3,6 @@ module
 public import awesome_exams.ma117.final.y2015_fall.p1_5.statement
 
 import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv

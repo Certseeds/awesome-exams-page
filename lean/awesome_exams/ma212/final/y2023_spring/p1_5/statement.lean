@@ -33,23 +33,27 @@ $\Phi(1.96)\approx0.975$）得该尾部概率约为 $0.025$；且对 $\mu\le80$ 
 $1-\Phi(1.96)$ 表示该值（表格 $1.96$ 为四舍五入值，故不写成严格等于 $0.025$）。
 -/
 
-/-- 1-5 题：在 $H_0$ 边界 $\mu=80$ 时拒绝概率等于 $1-\Phi(1.96)$，
-且对所有 $\mu\le80$ 该概率不超过此值，即显著性水平为 $1-\Phi(1.96)$（选项 B 的
-表格近似值为 $0.025$）。 -/
+/-- 1-5 题：临界标准化阈值 `(84.9 - 80) / (5 / √4)` 化简为 `49 / 25`（即 `1.96`）；
+在 $H_0$ 边界 $\mu=80$ 时拒绝概率等于 `α = 1 - Φ(49/25)`，对所有 $\mu\le80$ 该概率不超过 `α`；
+无条件有 `0.024 < α < 0.026`，且 `α` 严格最接近选项 B（`0.025`）而非 A（`0.01`）、C（`0.05`）、D（`0.1`）。 -/
 abbrev p1_5_stmt : Prop :=
-  (∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+  let α : ℝ := 1 - cdf (gaussianReal 0 1) (49 / 25)
+  (849 / 10 - 80) / (5 / Real.sqrt 4) = 49 / 25 ∧
+    (∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
       (X : Fin 4 → Ω → ℝ),
       (∀ i : Fin 4, HasLaw (X i) (gaussianReal 80 25) P) →
       iIndepFun X P →
-      rejectProb15 P X =
-        1 - cdf (gaussianReal 0 1) ((849 / 10 - 80) / (5 / Real.sqrt 4))) ∧
+      rejectProb15 P X = α) ∧
     (∀ (μ : ℝ), μ ≤ 80 →
       ∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
         (X : Fin 4 → Ω → ℝ),
         (∀ i : Fin 4, HasLaw (X i) (gaussianReal μ 25) P) →
         iIndepFun X P →
-        rejectProb15 P X ≤
-          1 - cdf (gaussianReal 0 1) ((849 / 10 - 80) / (5 / Real.sqrt 4)))
+        rejectProb15 P X ≤ α) ∧
+    (24 / 1000 < α ∧ α < 26 / 1000) ∧
+    (|α - 25 / 1000| < |α - 1 / 100| ∧
+      |α - 25 / 1000| < |α - 5 / 100| ∧
+      |α - 25 / 1000| < |α - 1 / 10|)
 
 end
 

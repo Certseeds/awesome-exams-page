@@ -5,6 +5,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Linter.HaveILetI
+import Aesop.Main
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

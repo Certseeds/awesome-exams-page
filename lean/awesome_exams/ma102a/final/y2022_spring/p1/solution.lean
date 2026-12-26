@@ -182,21 +182,45 @@ lemma p1_3_proof : p1_3_stmt := by
     have h2u := hconst2.deriv
     rw [h1u] at h2u
     exact h2u
-  have hdux_val : dux = -(x * u x y + y * v x y) / (x ^ 2 + y ^ 2) := by
+  have hxy1 : x * u x y - y * v x y = 1 := h1x.self_of_nhds
+  have hxy2 : y * u x y + x * v x y = 0 := h2x.self_of_nhds
+  have hux_sol : u x y = x / (x ^ 2 + y ^ 2) := by
     rw [eq_div_iff hxy]
-    have hmul1 : x * (u x y + x * dux - y * dvx) = 0 := by rw [heq1]; ring
-    have hmul2 : y * (y * dux + (v x y + x * dvx)) = 0 := by rw [heq2]; ring
-    nlinarith
-  have hdvx_val : dvx = (-x * v x y + y * u x y) / (x ^ 2 + y ^ 2) := by
+    calc
+      u x y * (x ^ 2 + y ^ 2) =
+        x * (x * u x y - y * v x y) + y * (y * u x y + x * v x y) := by ring
+      _ = x * 1 + y * 0 := by rw [hxy1, hxy2]
+      _ = x := by ring
+  have hvx_sol : v x y = -y / (x ^ 2 + y ^ 2) := by
     rw [eq_div_iff hxy]
-    have hmul1 : (-y) * (u x y + x * dux - y * dvx) = 0 := by rw [heq1]; ring
-    have hmul2 : x * (y * dux + (v x y + x * dvx)) = 0 := by rw [heq2]; ring
-    nlinarith
+    calc
+      v x y * (x ^ 2 + y ^ 2) =
+        (-y) * (x * u x y - y * v x y) + x * (y * u x y + x * v x y) := by ring
+      _ = (-y) * 1 + x * 0 := by rw [hxy1, hxy2]
+      _ = -y := by ring
+  have hdux_val : dux = (y ^ 2 - x ^ 2) / (x ^ 2 + y ^ 2) ^ 2 := by
+    have hraw : dux = -(x * u x y + y * v x y) / (x ^ 2 + y ^ 2) := by
+      rw [eq_div_iff hxy]
+      have hmul1 : x * (u x y + x * dux - y * dvx) = 0 := by rw [heq1]; ring
+      have hmul2 : y * (y * dux + (v x y + x * dvx)) = 0 := by rw [heq2]; ring
+      nlinarith
+    rw [hraw, hux_sol, hvx_sol]
+    field_simp [hxy]
+    ring
+  have hdvx_val : dvx = (2 * x * y) / (x ^ 2 + y ^ 2) ^ 2 := by
+    have hraw : dvx = (-x * v x y + y * u x y) / (x ^ 2 + y ^ 2) := by
+      rw [eq_div_iff hxy]
+      have hmul1 : (-y) * (u x y + x * dux - y * dvx) = 0 := by rw [heq1]; ring
+      have hmul2 : x * (y * dux + (v x y + x * dvx)) = 0 := by rw [heq2]; ring
+      nlinarith
+    rw [hraw, hux_sol, hvx_sol]
+    field_simp [hxy]
+    ring
   have hres_xu : HasDerivAt (fun t : ℝ => u t y)
-      (-(x * u x y + y * v x y) / (x ^ 2 + y ^ 2)) x :=
+      ((y ^ 2 - x ^ 2) / (x ^ 2 + y ^ 2) ^ 2) x :=
     hux.congr_deriv hdux_val
   have hres_xv : HasDerivAt (fun t : ℝ => v t y)
-      ((-x * v x y + y * u x y) / (x ^ 2 + y ^ 2)) x :=
+      ((2 * x * y) / (x ^ 2 + y ^ 2) ^ 2) x :=
     hvx.congr_deriv hdvx_val
   -- y-direction
   let duy' : ℝ := deriv (fun s : ℝ => u x s) y
@@ -239,21 +263,29 @@ lemma p1_3_proof : p1_3_stmt := by
     have h2u := hconst4.deriv
     rw [h1u] at h2u
     exact h2u
-  have hduy_val : duy' = (x * v x y - y * u x y) / (x ^ 2 + y ^ 2) := by
-    rw [eq_div_iff hxy]
-    have hmul1 : x * (x * duy' - (v x y + y * dvy')) = 0 := by rw [heq3]; ring
-    have hmul2 : y * ((u x y + y * duy') + x * dvy') = 0 := by rw [heq4]; ring
-    nlinarith
-  have hdvy_val : dvy' = -(x * u x y + y * v x y) / (x ^ 2 + y ^ 2) := by
-    rw [eq_div_iff hxy]
-    have hmul1 : y * (x * duy' - (v x y + y * dvy')) = 0 := by rw [heq3]; ring
-    have hmul2 : x * ((u x y + y * duy') + x * dvy') = 0 := by rw [heq4]; ring
-    nlinarith
+  have hduy_val : duy' = -(2 * x * y) / (x ^ 2 + y ^ 2) ^ 2 := by
+    have hraw : duy' = (x * v x y - y * u x y) / (x ^ 2 + y ^ 2) := by
+      rw [eq_div_iff hxy]
+      have hmul1 : x * (x * duy' - (v x y + y * dvy')) = 0 := by rw [heq3]; ring
+      have hmul2 : y * ((u x y + y * duy') + x * dvy') = 0 := by rw [heq4]; ring
+      nlinarith
+    rw [hraw, hux_sol, hvx_sol]
+    field_simp [hxy]
+    ring
+  have hdvy_val : dvy' = (y ^ 2 - x ^ 2) / (x ^ 2 + y ^ 2) ^ 2 := by
+    have hraw : dvy' = -(x * u x y + y * v x y) / (x ^ 2 + y ^ 2) := by
+      rw [eq_div_iff hxy]
+      have hmul1 : y * (x * duy' - (v x y + y * dvy')) = 0 := by rw [heq3]; ring
+      have hmul2 : x * ((u x y + y * duy') + x * dvy') = 0 := by rw [heq4]; ring
+      nlinarith
+    rw [hraw, hux_sol, hvx_sol]
+    field_simp [hxy]
+    ring
   have hres_yu : HasDerivAt (fun s : ℝ => u x s)
-      ((x * v x y - y * u x y) / (x ^ 2 + y ^ 2)) y :=
+      (-(2 * x * y) / (x ^ 2 + y ^ 2) ^ 2) y :=
     huy'.congr_deriv hduy_val
   have hres_yv : HasDerivAt (fun s : ℝ => v x s)
-      (-(x * u x y + y * v x y) / (x ^ 2 + y ^ 2)) y :=
+      ((y ^ 2 - x ^ 2) / (x ^ 2 + y ^ 2) ^ 2) y :=
     hvy'.congr_deriv hdvy_val
   exact ⟨hres_xu, hres_yu, hres_xv, hres_yv⟩
 

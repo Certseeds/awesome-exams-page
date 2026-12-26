@@ -5,6 +5,7 @@ public import awesome_exams.ma117.final.y2020_fall.p1_4.statement
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Tactic.Lemma
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

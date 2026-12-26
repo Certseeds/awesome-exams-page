@@ -16,8 +16,8 @@ $$f\left(\frac{a+b}{2}\right) \leq \frac{1}{b-a} \int_a^b f(x) dx \leq \frac{f(a
 
 形式化约定：
 - 区间 $[a,b]$ 的凸性用 `ConvexOn ℝ (Set.Icc a b) f`；
-- 可积性用 `IntervalIntegrable f MeasureTheory.volume a b`（仅保留黎曼可积性，
-  不额外假设 $f$ 连续；凸性本身在区间内部连续，但不影响端点情形）；
+- 可积性用 `IntervalIntegrable f MeasureTheory.volume a b`（Lebesgue/Bochner 区间可积性，
+  在闭区间凸函数上与黎曼可积等价；不额外假设 $f$ 连续，凸性本身在区间内部连续）；
 - 结论按题面写成两个不等式，并显式加前提 `a < b`（原题默认 $a<b$，
   否则 $\frac{1}{b-a}$ 无意义）。
 -/

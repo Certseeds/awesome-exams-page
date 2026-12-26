@@ -4,6 +4,8 @@ public import awesome_exams.ma212.final.y2021_fall.p1_1.statement
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 import Mathlib.Order.CompletePartialOrder
 import Mathlib.Tactic.Linter.HaveILetI
+import Aesop.Main
+import Mathlib.Tactic.Lemma
 
 set_option linter.style.header false
 set_option linter.style.haveILetI false
@@ -16,7 +18,13 @@ open MeasureTheory ProbabilityTheory
 
 public section
 
-theorem p1_1 : p1_1_stmt := by
+private lemma p1_1_main :
+    ∀ (f : ℝ → ℝ), Measurable f → (∀ x : ℝ, 0 ≤ f x) →
+      (∀ x : ℝ, f (-x) = f x) → Integrable f volume →
+      (∫ x : ℝ, f x = 1) →
+      ∀ a : ℝ, 0 < a →
+        ProbabilityTheory.cdf (densityMeasure f) (-a) =
+          (1 : ℝ) / 2 - ∫ x in (0 : ℝ)..a, f x := by
   intro f hf hnonneg heven hint htotal a ha
   have hnn : 0 ≤ᵐ[volume] f := ae_of_all _ hnonneg
   have hlin : ENNReal.ofReal (∫ x : ℝ, f x) = ∫⁻ x : ℝ, ENNReal.ofReal (f x) :=
@@ -101,6 +109,73 @@ theorem p1_1 : p1_1_stmt := by
       measurableSet_Ioi hint.integrableOn hint.integrableOn
   rw [hsymm]
   linarith
+
+theorem p1_1 : p1_1_stmt := by
+  refine ⟨p1_1_main, ?_⟩
+  let f : ℝ → ℝ := (Set.Icc (-1 : ℝ) 1).indicator (fun _ => (1 / 2 : ℝ))
+  have hf_meas : Measurable f := measurable_const.indicator measurableSet_Icc
+  have hf_nn : ∀ x : ℝ, 0 ≤ f x := fun x => by
+    unfold f; by_cases hx : x ∈ Set.Icc (-1 : ℝ) 1 <;> simp [hx]
+  have hf_even : ∀ x : ℝ, f (-x) = f x := fun x => by
+    unfold f
+    have hiff : -x ∈ Set.Icc (-1 : ℝ) 1 ↔ x ∈ Set.Icc (-1 : ℝ) 1 := by
+      simp only [Set.mem_Icc]; constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+    by_cases hx : x ∈ Set.Icc (-1 : ℝ) 1
+    · rw [Set.indicator_of_mem (hiff.mpr hx), Set.indicator_of_mem hx]
+    · rw [Set.indicator_of_notMem (mt hiff.mp hx), Set.indicator_of_notMem hx]
+  have hf_int : Integrable f volume := by
+    have hconst : IntegrableOn (fun _ : ℝ => (1 / 2 : ℝ)) (Set.Icc (-1 : ℝ) 1) volume :=
+      integrableOn_const (by rw [Real.volume_Icc]; simp)
+    exact (integrable_indicator_iff measurableSet_Icc).mpr hconst
+  have hf_tot : ∫ x : ℝ, f x = 1 := by
+    unfold f
+    rw [integral_indicator measurableSet_Icc, setIntegral_const, smul_eq_mul,
+      Measure.real, Real.volume_Icc, ENNReal.toReal_ofReal (by norm_num)]
+    norm_num
+  haveI : IsProbabilityMeasure (densityMeasure f) := by
+    constructor
+    unfold densityMeasure
+    rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
+      ← ofReal_integral_eq_lintegral_ofReal hf_int (ae_of_all _ hf_nn), hf_tot, ENNReal.ofReal_one]
+  have hI : ∫ x in (0 : ℝ)..(1 / 2 : ℝ), f x = 1 / 4 := by
+    rw [intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1 / 2)]
+    have hcongr : ∫ x in Set.Ioc (0 : ℝ) (1 / 2), f x =
+        ∫ _ in Set.Ioc (0 : ℝ) (1 / 2), (1 / 2 : ℝ) := by
+      refine setIntegral_congr_fun measurableSet_Ioc fun x hx => ?_
+      unfold f
+      exact Set.indicator_of_mem (s := Set.Icc (-1 : ℝ) 1) ⟨by linarith [hx.1], by linarith [hx.2]⟩ _
+    rw [hcongr, setIntegral_const, smul_eq_mul, Measure.real, Real.volume_Ioc,
+      ENNReal.toReal_ofReal (by norm_num)]
+    norm_num
+  have hFm : ProbabilityTheory.cdf (densityMeasure f) (-(1 / 2 : ℝ)) = 1 / 4 := by
+    rw [p1_1_main f hf_meas hf_nn hf_even hf_int hf_tot (1 / 2) (by norm_num), hI]
+    norm_num
+  have hFp : ProbabilityTheory.cdf (densityMeasure f) (1 / 2 : ℝ) = 3 / 4 := by
+    rw [cdf_eq_real]
+    unfold densityMeasure
+    rw [withDensity_real_apply_eq_integral
+      (f := fun x : ℝ => ENNReal.ofReal (f x)) (s := Set.Iic (1 / 2 : ℝ))
+      hf_meas.ennreal_ofReal.aemeasurable
+      (ae_of_all _ fun _ _ => ENNReal.ofReal_lt_top)
+      measurableSet_Iic.nullMeasurableSet]
+    have hcongr : ∫ x in Set.Iic (1 / 2 : ℝ), (ENNReal.ofReal (f x)).toReal =
+        ∫ x in Set.Iic (1 / 2 : ℝ), f x := by
+      refine setIntegral_congr_fun measurableSet_Iic fun x _ => ENNReal.toReal_ofReal (hf_nn x)
+    rw [hcongr]
+    unfold f
+    have hinter : Set.Iic (1 / 2 : ℝ) ∩ Set.Icc (-1 : ℝ) 1 = Set.Icc (-1 : ℝ) (1 / 2) := by
+      ext x
+      simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_Icc]
+      constructor
+      · rintro ⟨h1, h2, _⟩; exact ⟨h2, h1⟩
+      · rintro ⟨h1, h2⟩; exact ⟨h2, h1, by linarith⟩
+    rw [setIntegral_indicator measurableSet_Icc, setIntegral_const, smul_eq_mul,
+      hinter, Measure.real, Real.volume_Icc, ENNReal.toReal_ofReal (by norm_num)]
+    norm_num
+  refine ⟨f, 1 / 2, hf_meas, hf_nn, hf_even, hf_int, hf_tot, by norm_num, ?_, ?_, ?_⟩
+  · rw [hFm, hI]; norm_num
+  · rw [hFm, hFp]; norm_num
+  · rw [hFm, hFp]; norm_num
 
 end
 

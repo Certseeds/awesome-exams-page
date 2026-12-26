@@ -3,6 +3,7 @@ module
 public import awesome_exams.ma102a.final.y2022_spring.p5.statement
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Tactic.Lemma
+import Aesop.Main
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

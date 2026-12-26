@@ -1,14 +1,12 @@
 module
 
 public import awesome_exams.ma117.final.y2022_fall.p7.statement
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.MeasureTheory.Integral.ExpDecay
-import Mathlib.Order.CompletePartialOrder
 import Mathlib.Tactic.Lemma
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

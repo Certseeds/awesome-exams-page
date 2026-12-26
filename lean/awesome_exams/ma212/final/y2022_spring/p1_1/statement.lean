@@ -33,11 +33,21 @@ $$P(A\cap B\cap C)=P(A)P(BC)\iff P(A\cap B\cap C)=P(A)P(B)P(C),$$
 -/
 
 /-- 1-1 题：在 $A,B,C$ 两两独立的前提下，
-$A,B,C$ 相互独立当且仅当 $A$ 与 $BC$ 独立（选项 A）。 -/
+$A,B,C$ 相互独立当且仅当 $A$ 与 $BC$ 独立（选项 A）；
+同时以反例否定 (B)、(C)、(D) 为相互独立的必要条件。 -/
 abbrev p1_1_stmt : Prop :=
-  ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+  (∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (A B C : Set Ω), MeasurableSet A → MeasurableSet B → MeasurableSet C →
-    pairwiseIndep μ A B C → (mutualIndep μ A B C ↔ optionA μ A B C)
+    pairwiseIndep μ A B C → (mutualIndep μ A B C ↔ optionA μ A B C)) ∧
+  ¬ (∀ {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (A B C : Set Ω), MeasurableSet A → MeasurableSet B → MeasurableSet C →
+    pairwiseIndep μ A B C → (mutualIndep μ A B C ↔ optionB μ A B C)) ∧
+  ¬ (∀ {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (A B C : Set Ω), MeasurableSet A → MeasurableSet B → MeasurableSet C →
+    pairwiseIndep μ A B C → (mutualIndep μ A B C ↔ optionC μ A B C)) ∧
+  ¬ (∀ {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (A B C : Set Ω), MeasurableSet A → MeasurableSet B → MeasurableSet C →
+    pairwiseIndep μ A B C → (mutualIndep μ A B C ↔ optionD μ A B C))
 
 end
 

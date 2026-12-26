@@ -25,9 +25,12 @@ open scoped Matrix
 可对角化；(D) 为下三角矩阵，对角线元素 $0, 1, 2$ 互异，可对角化。
 -/
 
-/-- 1-4：选项 (A) 的矩阵不可对角化。 -/
+/-- 1-4：选项 (A) 不可对角化，而选项 (B)、(C)、(D) 均可对角化。 -/
 abbrev p1_4_stmt : Prop :=
-  ¬ IsDiagonalizable matA
+  ¬ IsDiagonalizable matA ∧
+    IsDiagonalizable matB ∧
+    IsDiagonalizable matC ∧
+    IsDiagonalizable matD
 
 end
 

@@ -5,7 +5,7 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.NormNum.RealSqrt
-import awesome_exams.ma102a.final.y2024_spring.p3.defs
+import Mathlib.Topology.TietzeExtension
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
@@ -949,13 +949,104 @@ private lemma p32_rhs_aux (f : ℝ → ℝ → ℝ → ℝ)
           exact hpoint_ae
     _ = ∫ p in region32, F32 f p := hsliceZsymm'.symm
 
+private lemma exists_continuous_ext_of_isClosed {X : Type*} [TopologicalSpace X] [NormalSpace X]
+    {s : Set X} (hs : IsClosed s) {g : X → ℝ} (hg : ContinuousOn g s) :
+    ∃ G : X → ℝ, Continuous G ∧ ∀ x ∈ s, G x = g x := by
+  let gc : C(s, ℝ) := ⟨fun x => g x.1, continuousOn_iff_continuous_domRestrict.mp hg⟩
+  obtain ⟨G, -, hG⟩ := ContinuousMap.exists_extension_forall_mem_of_isClosedEmbedding
+    gc (t := Set.univ) (fun _ => Set.mem_univ _) Set.univ_nonempty hs.isClosedEmbedding_subtypeVal
+  exact ⟨G, G.continuous, fun x hx => congrFun hG ⟨x, hx⟩⟩
+
 theorem p3_1 : p3_1_stmt := by
   intro f hf
-  exact p31_aux f hf
+  obtain ⟨F, hFcont, hFeq⟩ := exists_continuous_ext_of_isClosed region31_closed hf
+  have h := p31_aux (fun x y => F (x, y)) hFcont
+  have hLHS : (∫ x in (1 : ℝ)..2, ∫ y in (2 - x)..Real.sqrt (2 * x - 1), f x y) =
+      ∫ x in (1 : ℝ)..2, ∫ y in (2 - x)..Real.sqrt (2 * x - 1), F (x, y) := by
+    apply intervalIntegral.integral_congr
+    intro x hx
+    rw [Set.uIcc_of_le (by norm_num : (1 : ℝ) ≤ 2)] at hx
+    apply intervalIntegral.integral_congr
+    intro y hy
+    rw [Set.uIcc_of_le (sqrt_lower_le hx.1 hx.2)] at hy
+    exact (hFeq (x, y) ⟨hx.1, hx.2, hy.1, hy.2⟩).symm
+  have hRHS1 : (∫ y in (0 : ℝ)..1, ∫ x in (2 - y)..2, f x y) =
+      ∫ y in (0 : ℝ)..1, ∫ x in (2 - y)..2, F (x, y) := by
+    apply intervalIntegral.integral_congr
+    intro y hy
+    rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hy
+    apply intervalIntegral.integral_congr
+    intro x hx
+    rw [Set.uIcc_of_le (by linarith [hy.1] : 2 - y ≤ 2)] at hx
+    have hmem : (x, y) ∈ region31 := by
+      rw [← Set.mem_ofPred_eq (p := fun x => (x, y) ∈ region31), sliceY_eq0 hy]
+      exact hx
+    exact (hFeq (x, y) hmem).symm
+  have hRHS2 : (∫ y in (1 : ℝ)..Real.sqrt 3, ∫ x in ((y ^ 2 + 1) / 2)..2, f x y) =
+      ∫ y in (1 : ℝ)..Real.sqrt 3, ∫ x in ((y ^ 2 + 1) / 2)..2, F (x, y) := by
+    have h13 : (1 : ℝ) ≤ Real.sqrt 3 := by rw [Real.one_le_sqrt]; norm_num
+    apply intervalIntegral.integral_congr
+    intro y hy
+    rw [Set.uIcc_of_le h13] at hy
+    have hy3 : y ^ 2 ≤ 3 := (Real.le_sqrt (by linarith [hy.1]) (by norm_num)).mp hy.2
+    apply intervalIntegral.integral_congr
+    intro x hx
+    rw [Set.uIcc_of_le (by linarith : (y ^ 2 + 1) / 2 ≤ 2)] at hx
+    have hmem : (x, y) ∈ region31 := by
+      rw [← Set.mem_ofPred_eq (p := fun x => (x, y) ∈ region31), sliceY_eq1 hy]
+      exact hx
+    exact (hFeq (x, y) hmem).symm
+  rw [hLHS, hRHS1, hRHS2]
+  exact h
 
 theorem p3_2 : p3_2_stmt := by
   intro f hf
-  exact (p32_lhs_aux f hf).trans (p32_rhs_aux f hf).symm
+  obtain ⟨F, hFcont, hFeq⟩ := exists_continuous_ext_of_isClosed region32_closed hf
+  have h := (p32_lhs_aux (fun x y z => F ((x, y), z)) hFcont).trans
+    (p32_rhs_aux (fun x y z => F ((x, y), z)) hFcont).symm
+  have hLHS :
+      (∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..(1 - x), ∫ z in (0 : ℝ)..(x + y), f x y z) =
+      ∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..(1 - x), ∫ z in (0 : ℝ)..(x + y), F ((x, y), z) := by
+    apply intervalIntegral.integral_congr
+    intro x hx
+    rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hx
+    apply intervalIntegral.integral_congr
+    intro y hy
+    rw [Set.uIcc_of_le (by linarith [hx.2] : (0 : ℝ) ≤ 1 - x)] at hy
+    apply intervalIntegral.integral_congr
+    intro z hz
+    rw [Set.uIcc_of_le (by linarith [hx.1, hy.1] : (0 : ℝ) ≤ x + y)] at hz
+    exact (hFeq ((x, y), z) ⟨hx.1, hx.2, hy.1, hy.2, hz.1, hz.2⟩).symm
+  have hRHS1 :
+      (∫ z in (0 : ℝ)..1, ∫ y in z..1, ∫ x in (0 : ℝ)..(1 - y), f x y z) =
+      ∫ z in (0 : ℝ)..1, ∫ y in z..1, ∫ x in (0 : ℝ)..(1 - y), F ((x, y), z) := by
+    apply intervalIntegral.integral_congr
+    intro z hz
+    rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hz
+    apply intervalIntegral.integral_congr
+    intro y hy
+    rw [Set.uIcc_of_le hz.2] at hy
+    apply intervalIntegral.integral_congr
+    intro x hx
+    rw [Set.uIcc_of_le (by linarith [hy.2] : (0 : ℝ) ≤ 1 - y)] at hx
+    exact (hFeq ((x, y), z) ⟨hx.1, by linarith [hx.2, hz.1, hy.1], by linarith [hz.1, hy.1],
+      by linarith [hx.2], hz.1, by linarith [hx.1, hy.1]⟩).symm
+  have hRHS2 :
+      (∫ z in (0 : ℝ)..1, ∫ y in (0 : ℝ)..z, ∫ x in (z - y)..(1 - y), f x y z) =
+      ∫ z in (0 : ℝ)..1, ∫ y in (0 : ℝ)..z, ∫ x in (z - y)..(1 - y), F ((x, y), z) := by
+    apply intervalIntegral.integral_congr
+    intro z hz
+    rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hz
+    apply intervalIntegral.integral_congr
+    intro y hy
+    rw [Set.uIcc_of_le hz.1] at hy
+    apply intervalIntegral.integral_congr
+    intro x hx
+    rw [Set.uIcc_of_le (by linarith [hz.2] : z - y ≤ 1 - y)] at hx
+    exact (hFeq ((x, y), z) ⟨by linarith [hx.1, hy.2], by linarith [hx.2, hy.1], hy.1,
+      by linarith [hx.2], hz.1, by linarith [hx.1]⟩).symm
+  rw [hLHS, hRHS1, hRHS2]
+  exact h
 
 theorem p3 : p3_stmt := ⟨p3_1, p3_2⟩
 

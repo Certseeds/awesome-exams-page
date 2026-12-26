@@ -2,6 +2,7 @@ module
 
 public import awesome_exams.ma102a.final.y2023_spring.p8.statement
 import Mathlib.Tactic.Lemma
+import Aesop.Main
 
 set_option linter.style.header false
 set_option linter.dupNamespace false
@@ -137,11 +138,29 @@ private lemma setIntegral_pos_of_nonneg_strict
   rw [MeasureTheory.integral_neg] at h
   linarith
 
+private lemma continuous_curl {P Q : P2 → ℝ} (hP : ContDiff ℝ 1 P) (hQ : ContDiff ℝ 1 Q) :
+    Continuous (fun p => partialX Q p - partialY P p) := by
+  have hn : (1 : WithTop ℕ∞) ≠ 0 := by simp
+  have hQx : Continuous (partialX Q) := by
+    change Continuous (fun p : P2 => fderiv ℝ Q p (1, 0))
+    have h := hQ.continuous_fderiv_apply hn
+    have hcomp : Continuous (fun p : P2 => (p, ((1 : ℝ), (0 : ℝ)))) := by fun_prop
+    simpa [Function.comp_def] using h.comp hcomp
+  have hPy : Continuous (partialY P) := by
+    change Continuous (fun p : P2 => fderiv ℝ P p (0, 1))
+    have h := hP.continuous_fderiv_apply hn
+    have hcomp : Continuous (fun p : P2 => (p, ((0 : ℝ), (1 : ℝ)))) := by fun_prop
+    simpa [Function.comp_def] using h.comp hcomp
+  exact hQx.sub hPy
+
 theorem p8_obtuse : p8_obtuse_stmt := by
-  intro bd P Q hG hnonpos hstrict
+  intro dom P Q hP hQ hnonpos hstrict
   let g : P2 → ℝ := fun p => partialX Q p - partialY P p
-  have hgcont : ContinuousOn g bd.D := hG.cont_Qx.sub hG.cont_Py
-  have hnonpos' : ∀ p ∈ bd.D, g p ≤ 0 := by
+  have hgcont_global : Continuous g := continuous_curl hP hQ
+  have hgint : IntegrableOn g dom.D volume :=
+    (hgcont_global.continuousOn.integrableOn_compact
+      dom.isBounded_D.isCompact_closure).mono_set subset_closure
+  have hnonpos' : ∀ p ∈ dom.D, g p ≤ 0 := by
     intro p hp
     have h := hnonpos p hp
     dsimp [g]
@@ -150,22 +169,25 @@ theorem p8_obtuse : p8_obtuse_stmt := by
   have hstrict' : g p0 < 0 := by
     dsimp [g]
     linarith
-  have hdouble : (∫ p in bd.D, g p) < 0 :=
-    setIntegral_neg_of_nonpos_strict bd.D g bd.D_open hgcont hG.integrable
+  have hdouble : (∫ p in dom.D, g p) < 0 :=
+    setIntegral_neg_of_nonpos_strict dom.D g dom.isOpen_D hgcont_global.continuousOn hgint
       hnonpos' p0 hp0 hstrict'
-  have hbint : boundaryIntegral bd P Q < 0 := by
-    rw [hG.green]
+  have hbint : boundaryIntegral dom P Q < 0 := by
+    rw [boundaryIntegral, vector_calculus.green_theorem_smoothDiskDomain dom hP hQ]
     exact hdouble
   unfold boundaryIntegral at hbint
   exact exists_lt_zero_of_intervalIntegral_neg
-    (fun t => dot2 (vectorField P Q (bd.γ t)) (bd.tangent t))
+    (fun t => dot2 (vectorField P Q (dom.γ t)) (dom.tangent t))
     (by positivity) hbint
 
 theorem p8_acute_reversed : p8_acute_reversed_stmt := by
-  intro bd P Q hG hnonpos hstrict
+  intro dom P Q hP hQ hnonpos hstrict
   let g : P2 → ℝ := fun p => partialX Q p - partialY P p
-  have hgcont : ContinuousOn g bd.D := hG.cont_Qx.sub hG.cont_Py
-  have hnonneg' : ∀ p ∈ bd.D, 0 ≤ g p := by
+  have hgcont_global : Continuous g := continuous_curl hP hQ
+  have hgint : IntegrableOn g dom.D volume :=
+    (hgcont_global.continuousOn.integrableOn_compact
+      dom.isBounded_D.isCompact_closure).mono_set subset_closure
+  have hnonneg' : ∀ p ∈ dom.D, 0 ≤ g p := by
     intro p hp
     have h := hnonpos p hp
     dsimp [g]
@@ -174,15 +196,15 @@ theorem p8_acute_reversed : p8_acute_reversed_stmt := by
   have hstrict' : 0 < g p0 := by
     dsimp [g]
     linarith
-  have hdouble : 0 < (∫ p in bd.D, g p) :=
-    setIntegral_pos_of_nonneg_strict bd.D g bd.D_open hgcont hG.integrable
+  have hdouble : 0 < (∫ p in dom.D, g p) :=
+    setIntegral_pos_of_nonneg_strict dom.D g dom.isOpen_D hgcont_global.continuousOn hgint
       hnonneg' p0 hp0 hstrict'
-  have hbint : 0 < boundaryIntegral bd P Q := by
-    rw [hG.green]
+  have hbint : 0 < boundaryIntegral dom P Q := by
+    rw [boundaryIntegral, vector_calculus.green_theorem_smoothDiskDomain dom hP hQ]
     exact hdouble
   unfold boundaryIntegral at hbint
   exact exists_gt_zero_of_intervalIntegral_pos
-    (fun t => dot2 (vectorField P Q (bd.γ t)) (bd.tangent t))
+    (fun t => dot2 (vectorField P Q (dom.γ t)) (dom.tangent t))
     (by positivity) hbint
 
 theorem p8 : p8_stmt := ⟨p8_obtuse, p8_acute_reversed⟩

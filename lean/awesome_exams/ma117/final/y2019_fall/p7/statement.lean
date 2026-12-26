@@ -1,7 +1,6 @@
 module
 
 public import awesome_exams.ma117.final.y2019_fall.p7.defs
-public import Mathlib.Analysis.Real.Sqrt
 
 set_option linter.style.header false
 

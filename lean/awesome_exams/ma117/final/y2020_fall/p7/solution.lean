@@ -6,10 +6,11 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Algebra.Ring.IsFormallyReal
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Order.CompletePartialOrder
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Lemma
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.MeasureTheory.Covering.Besicovitch
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

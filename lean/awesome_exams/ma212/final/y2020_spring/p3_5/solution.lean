@@ -1,6 +1,7 @@
 module
 
 public import awesome_exams.ma212.final.y2020_spring.p3_5.statement
+import awesome_exams.ma212.sampling
 import Aesop.Main
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Linter.HaveILetI
@@ -378,8 +379,75 @@ private lemma mem_confidenceInterval_iff_pivot_Icc (μ q : ℝ) (x : Fin 16 → 
   rw [abs_div, abs_of_pos hdenpos]
   rw [div_le_iff₀ hdenpos]
 
+private lemma studentTPivot_hasLaw35 {μ σ2 : ℝ} (hσ2 : 0 < σ2) :
+    (normalSample35 16 μ σ2).map (studentPivot35 16 μ) = studentTMeasure35 15 := by
+  have hv : 0 < Real.toNNReal σ2 := Real.toNNReal_pos.mpr hσ2
+  have hlaw := awesome_exams.ma212.sampling.meanPivot_hasLaw_t 15 (by norm_num) μ
+    (Real.toNNReal σ2) hv
+  have hfn : studentPivot35 16 μ = fun x : Fin 16 → ℝ =>
+      (sampling.sampleMean 16 x - μ) /
+        (Real.sqrt (sampling.sampleVar 16 x) / Real.sqrt ((15 : ℝ) + 1)) := by
+    ext x
+    have hmean : sampleMean35 16 x = sampling.sampleMean 16 x := by
+      unfold sampleMean35 sampling.sampleMean; ring
+    have hvar : sampleVariance35 16 x = sampling.sampleVar 16 x := by
+      unfold sampleVariance35 sampling.sampleVar; rw [hmean]; ring
+    unfold studentPivot35
+    rw [hmean, hvar, Real.sqrt_div (by
+      unfold sampling.sampleVar
+      exact div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by norm_num))]
+    norm_num
+  have htm : sampling.tMeasure (15 : ℝ) = studentTMeasure35 15 := by
+    unfold sampling.tMeasure studentTMeasure35 sampling.tPDF studentTDensity35
+    congr 1; ext x
+    rw [ite_eq_left (by norm_num : (0 : ℝ) < 15)]
+    congr 1; congr 1 <;> norm_num
+  rw [normalSample35, hfn, ← htm]
+  simpa only [Nat.cast_ofNat, show (15 : ℕ) + 1 = 16 by rfl] using hlaw
+
+private lemma chiSquarePivot_hasLaw35 {μ σ2 : ℝ} (hσ2 : 0 < σ2) :
+    (normalSample35 16 μ σ2).map (chiSquarePivot35 16 σ2) = chiSquareMeasure35 15 := by
+  have hv : 0 < Real.toNNReal σ2 := Real.toNNReal_pos.mpr hσ2
+  have hlaw := awesome_exams.ma212.sampling.varPivot_hasLaw_chiSq 15 (by norm_num) μ
+    (Real.toNNReal σ2) hv
+  have hfn : chiSquarePivot35 16 σ2 = fun x : Fin 16 → ℝ =>
+      (15 : ℝ) * sampling.sampleVar 16 x / ((Real.toNNReal σ2 : NNReal) : ℝ) := by
+    ext x
+    have hmean : sampleMean35 16 x = sampling.sampleMean 16 x := by
+      unfold sampleMean35 sampling.sampleMean; ring
+    have hvar : sampleVariance35 16 x = sampling.sampleVar 16 x := by
+      unfold sampleVariance35 sampling.sampleVar; rw [hmean]; ring
+    unfold chiSquarePivot35
+    rw [hvar, Real.coe_toNNReal σ2 hσ2.le]
+    norm_num
+  have hcm : gammaMeasure ((15 : ℝ) / 2) (1 / 2) = chiSquareMeasure35 15 := by
+    ext s hs
+    unfold gammaMeasure chiSquareMeasure35
+    rw [withDensity_apply _ hs, withDensity_apply _ hs]
+    refine setLIntegral_congr_fun_ae hs ?_
+    filter_upwards [ae_iff.mpr (by
+      have : {x : ℝ | ¬x ≠ 0} = {0} := by ext x; simp
+      rw [this]; exact Real.volume_singleton)] with x hxne
+    intro _
+    change ENNReal.ofReal (gammaPDFReal ((15 : ℝ) / 2) (1 / 2) x) =
+      ENNReal.ofReal (chiSquareDensity35 15 x)
+    congr 1
+    unfold gammaPDFReal chiSquareDensity35
+    by_cases hx : 0 < x
+    · rw [ite_eq_left hx.le, ite_eq_left hx]
+      have hdiv : ((1 / 2 : ℝ) ^ ((15 : ℝ) / 2)) = (Real.rpow 2 ((15 : ℝ) / 2))⁻¹ := by
+        change (1 / 2 : ℝ) ^ ((15 : ℝ) / 2) = (2 ^ ((15 : ℝ) / 2))⁻¹
+        rw [one_div, Real.inv_rpow (by norm_num)]
+      have hxr : x ^ (((15 : ℝ) / 2) - 1) = Real.rpow x ((15 : ℝ) / 2 - 1) := rfl
+      rw [hdiv, hxr]
+      push_cast
+      ring_nf
+    · have hlt : x < 0 := lt_of_le_of_ne (not_lt.mp hx) hxne
+      rw [ite_eq_right (not_le.mpr hlt), ite_eq_right hx]
+  rw [normalSample35, hfn, ← hcm]
+  simpa only [Nat.cast_ofNat, show (15 : ℕ) + 1 = 16 by rfl] using hlaw
+
 private lemma coverage35 {μ σ2 q_t : ℝ} (hσ2 : 0 < σ2)
-    (hLaw : StudentTPivotHasLaw35 sampleSize35 μ σ2)
     (hq : IsQuantile (studentTMeasure35 15) (39 / 40) q_t) :
     (normalSample35 sampleSize35 μ σ2).real
       {x : Fin sampleSize35 → ℝ |
@@ -394,8 +462,7 @@ private lemma coverage35 {μ σ2 q_t : ℝ} (hσ2 : 0 < σ2)
     dsimp [normalSample35]
     infer_instance
   have hLaw' : (normalSample35 16 μ σ2).map (studentPivot35 16 μ) =
-      studentTMeasure35 15 := by
-    simpa [sampleSize35, StudentTPivotHasLaw35] using hLaw
+      studentTMeasure35 15 := studentTPivot_hasLaw35 hσ2
   have hprobT : IsProbabilityMeasure (studentTMeasure35 15) := by
     rw [← hLaw']
     infer_instance
@@ -460,8 +527,8 @@ theorem p3_5_1 : p3_5_1_stmt := by
   refine ⟨sqrt_sampleVar35, confidenceInterval35_table_val, ?_⟩
   intro q_t hq
   refine ⟨confidenceInterval35_eq_Icc q_t, confidenceInterval35_endpoints_envelope, ?_⟩
-  intro μ σ2 hσ2 hLaw
-  exact coverage35 hσ2 hLaw hq
+  intro μ σ2 hσ2
+  exact coverage35 hσ2 hq
 
 private lemma measurable_chiSquarePivot35 (σ2 : ℝ) :
     Measurable (fun x : Fin 16 → ℝ => chiSquarePivot35 16 σ2 x) := by
@@ -491,7 +558,6 @@ private lemma chiSquareStat35_le_pivot16 {σ2 : ℝ} (hσ2 : 0 < σ2)
 
 private lemma rejectVarianceUpper_prob_le {μ σ2 q_chi : ℝ} (hσ2 : 0 < σ2)
     (hH0 : H0Variance35 σ2)
-    (hLaw : ChiSquarePivotHasLaw35 sampleSize35 μ σ2)
     (hq : IsQuantile (chiSquareMeasure35 15) (19 / 20) q_chi) :
     (normalSample35 sampleSize35 μ σ2).real
       {x : Fin sampleSize35 → ℝ | rejectVarianceUpper35 q_chi x} ≤ 1 / 20 := by
@@ -501,9 +567,8 @@ private lemma rejectVarianceUpper_prob_le {μ σ2 q_chi : ℝ} (hσ2 : 0 < σ2)
   haveI hP : IsProbabilityMeasure P := by
     dsimp [P, normalSample35]
     infer_instance
-  have hLaw' : P.map (chiSquarePivot35 16 σ2) = chiSquareMeasure35 15 := by
-    dsimp [P]
-    simpa [sampleSize35, ChiSquarePivotHasLaw35] using hLaw
+  have hLaw' : P.map (chiSquarePivot35 16 σ2) = chiSquareMeasure35 15 :=
+    chiSquarePivot_hasLaw35 hσ2
   have hprobChi : IsProbabilityMeasure (chiSquareMeasure35 15) := by
     rw [← hLaw']
     infer_instance
@@ -543,8 +608,8 @@ theorem p3_5_2 : p3_5_2_stmt := by
       linarith [this.1]
     intro hlt
     linarith
-  · intro μ σ2 hσ2 hH0 hLaw
-    exact rejectVarianceUpper_prob_le hσ2 hH0 hLaw hq
+  · intro μ σ2 hσ2 hH0
+    exact rejectVarianceUpper_prob_le hσ2 hH0 hq
 
 theorem p3_5 : p3_5_stmt := ⟨p3_5_1, p3_5_2⟩
 

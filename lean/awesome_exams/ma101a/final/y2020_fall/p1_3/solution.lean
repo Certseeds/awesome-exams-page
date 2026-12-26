@@ -2,8 +2,7 @@ module
 
 public import awesome_exams.ma101a.final.y2020_fall.p1_3.statement
 import Mathlib.NumberTheory.Real.Irrational
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Lemma
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

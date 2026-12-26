@@ -3,6 +3,7 @@ module
 public import awesome_exams.ma212.final.y2021_fall.p1_3.statement
 import Mathlib.Probability.CentralLimitTheorem
 import Mathlib.Tactic.Lemma
+import Aesop.Main
 
 set_option linter.style.header false
 set_option linter.dupNamespace false
@@ -11,7 +12,7 @@ set_option linter.style.longLine false
 namespace awesome_exams.ma212.final.y2021_fall.p1_3
 
 open MeasureTheory ProbabilityTheory Filter
-open scoped ProbabilityTheory
+open scoped ProbabilityTheory Topology
 
 public section
 
@@ -273,8 +274,156 @@ theorem p1_3 : p1_3_stmt := by
       rw [hsum]
       rw [Real.sqrt_mul (Nat.cast_nonneg n) lam]
       field_simp [hsqrtn_ne, hsqrtlam_ne]
-  rw [hfun]
-  exact hCLT
+  have hXmem : ∀ k : ℕ, MemLp (X k) 2 P := fun k => by
+    have heq : X k = fun ω => Real.sqrt lam * W k ω + lam := by
+      ext ω; dsimp [W]; field_simp [hsqrtlam_ne]; ring
+    rw [heq]
+    exact (((hidentW k).memLp_iff.mpr hW0_memLp).const_mul _).add (memLp_const lam)
+  have hXint : ∀ k : ℕ, Integrable (X k) P := fun k => (hXmem k).integrable one_le_two
+  have hSmem : ∀ n : ℕ, MemLp (fun ω => ∑ k ∈ Finset.range n, X k ω) 2 P := fun n => by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have : (fun ω => ∑ k ∈ Finset.range (n + 1), X k ω) =
+          (fun ω => ∑ k ∈ Finset.range n, X k ω) + X n := by
+        ext ω; exact Finset.sum_range_succ _ n
+      rw [this]; exact ih.add (hXmem n)
+  have hsum_mean : ∀ n : ℕ, ∫ ω, ∑ k ∈ Finset.range n, X k ω ∂P = (n : ℝ) * lam := by
+    intro n
+    have hX0 : ∀ k : ℕ, ∫ ω, X k ω ∂P = lam := by
+      intro k
+      have heq : X k = fun ω => Real.sqrt lam * W k ω + lam := by
+        ext ω; dsimp [W]; field_simp [hsqrtlam_ne]; ring
+      have hWint : Integrable (W k) P :=
+        ((hidentW k).memLp_iff.mpr hW0_memLp).integrable one_le_two
+      rw [heq, integral_add (hWint.const_mul _) (integrable_const lam),
+        integral_const_mul, (hidentW k).integral_eq, hW0_int, mul_zero, zero_add,
+        integral_const]
+      simp
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have hsplit : (fun ω => ∑ k ∈ Finset.range (n + 1), X k ω) =
+          fun ω => (∑ k ∈ Finset.range n, X k ω) + X n ω := by
+        ext ω; exact Finset.sum_range_succ _ n
+      rw [hsplit, integral_add ((hSmem n).integrable one_le_two) (hXint n), ih, hX0 n]
+      push_cast; ring
+  have hsum_var : ∀ n : ℕ, variance (fun ω => ∑ k ∈ Finset.range n, X k ω) P = (n : ℝ) * lam := by
+    intro n
+    have hfun_eq : (fun ω => ∑ k ∈ Finset.range n, X k ω) = ∑ k ∈ Finset.range n, X k := by
+      ext ω; simp
+    rw [hfun_eq, IndepFun.variance_sum (fun k _ => hXmem k)
+      (fun i _ j _ hij => hIndep.indepFun hij)]
+    have hXvar : ∀ k : ℕ, variance (X k) P = lam := by
+      intro k
+      have heq : X k = fun ω => Real.sqrt lam * W k ω + lam := by
+        ext ω; dsimp [W]; field_simp [hsqrtlam_ne]; ring
+      rw [heq,
+        variance_add_const ((hidentW k).memLp_iff.mpr hW0_memLp
+          |>.aemeasurable.const_mul _).aestronglyMeasurable,
+        variance_const_mul, (hidentW k).variance_eq, hW0_var, Real.sq_sqrt hlam.le, mul_one]
+    simp [hXvar]
+  have htend_inv : Tendsto (fun n : ℕ => 1 / ((n : ℝ) * lam)) atTop (𝓝 0) := by
+    have : Tendsto (fun n : ℕ => ((n : ℝ) * lam)⁻¹) atTop (𝓝 0) :=
+      tendsto_inv_atTop_zero.comp (Tendsto.atTop_mul_const hlam tendsto_natCast_atTop_atTop)
+    simpa [one_div] using this
+  have hcheb_bound : ∀ n : ℕ, 0 < n →
+      P.real {ω : Ω |
+          (n : ℝ) * lam ≤ |∑ k ∈ Finset.range n, X k ω - ∫ ω', ∑ k ∈ Finset.range n, X k ω' ∂P|} ≤
+        1 / ((n : ℝ) * lam) := by
+    intro n hn
+    have hnl_pos : 0 < (n : ℝ) * lam := mul_pos (Nat.cast_pos.mpr hn) hlam
+    have hcheb := meas_ge_le_variance_div_sq (hSmem n) hnl_pos
+    have hne_top : ENNReal.ofReal (variance (fun ω => ∑ k ∈ Finset.range n, X k ω) P /
+        ((n : ℝ) * lam) ^ 2) ≠ ⊤ := ENNReal.ofReal_ne_top
+    have hreal := ENNReal.toReal_mono hne_top hcheb
+    rw [ENNReal.toReal_ofReal (div_nonneg (variance_nonneg _ _) (sq_nonneg _))] at hreal
+    calc P.real _ ≤ variance (fun ω => ∑ k ∈ Finset.range n, X k ω) P / ((n : ℝ) * lam) ^ 2 := hreal
+      _ = ((n : ℝ) * lam) / ((n : ℝ) * lam) ^ 2 := by rw [hsum_var n]
+      _ = 1 / ((n : ℝ) * lam) := by field_simp [hnl_pos.ne']
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hfun]
+    exact hCLT
+  · have htend0 : Tendsto (fun n : ℕ => P.real {ω : Ω |
+        (∑ k ∈ Finset.range n, X k ω - (n : ℝ) * lam) / ((n : ℝ) * lam) ≤ -1}) atTop (𝓝 0) := by
+      refine squeeze_zero' (Eventually.of_forall fun _ => measureReal_nonneg) ?_ htend_inv
+      filter_upwards [eventually_gt_atTop 0] with n hn
+      have hnl_pos : 0 < (n : ℝ) * lam := mul_pos (Nat.cast_pos.mpr hn) hlam
+      have hsub : {ω : Ω | (∑ k ∈ Finset.range n, X k ω - (n : ℝ) * lam) / ((n : ℝ) * lam) ≤ -1} ⊆
+          {ω : Ω | (n : ℝ) * lam ≤ |∑ k ∈ Finset.range n, X k ω -
+            ∫ ω', ∑ k ∈ Finset.range n, X k ω' ∂P|} := by
+        intro ω hω
+        rw [Set.mem_ofPred_eq] at hω ⊢
+        rw [hsum_mean n]
+        rw [div_le_iff₀ hnl_pos] at hω
+        exact le_trans (by linarith) (neg_le_abs _)
+      exact le_trans (measureReal_mono hsub) (hcheb_bound n hn)
+    intro htend
+    have hcdf_eq : ProbabilityTheory.cdf (gaussianReal 0 1) (-1) = 0 :=
+      tendsto_nhds_unique htend htend0
+    have hcdf_pos : 0 < ProbabilityTheory.cdf (gaussianReal 0 1) (-1) := by
+      rw [cdf_eq_real, gaussianReal_of_var_ne_zero 0 (by norm_num : (1 : NNReal) ≠ 0)]
+      have hsub : Set.Ioo (-2 : ℝ) (-1) ⊆ Set.Iic (-1) := fun x hx => hx.2.le
+      have hpos : 0 < (volume.withDensity (gaussianPDF 0 1)) (Set.Ioo (-2 : ℝ) (-1)) := by
+        rw [withDensity_apply _ measurableSet_Ioo]
+        let m := gaussianPDFReal 0 1 2
+        have hm : 0 < m := by dsimp [m]; unfold gaussianPDFReal; positivity
+        have hle : ∫⁻ _ in Set.Ioo (-2 : ℝ) (-1), ENNReal.ofReal m ∂volume ≤
+            ∫⁻ x in Set.Ioo (-2 : ℝ) (-1), gaussianPDF 0 1 x ∂volume := by
+          refine setLIntegral_mono_ae (measurable_gaussianPDF 0 1).aemeasurable
+            (ae_of_all _ fun x hx => ENNReal.ofReal_le_ofReal ?_)
+          dsimp [m]; unfold gaussianPDFReal
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          apply Real.exp_le_exp.mpr
+          simp only [sub_zero, NNReal.coe_one, mul_one]
+          nlinarith [hx.1, hx.2]
+        rw [setLIntegral_const, Real.volume_Ioo] at hle
+        exact lt_of_lt_of_le (ENNReal.mul_pos (ENNReal.ofReal_pos.mpr hm).ne'
+          (ENNReal.ofReal_pos.mpr (by norm_num)).ne') hle
+      have hfin : (volume.withDensity (gaussianPDF 0 1)) (Set.Iic (-1)) ≠ ⊤ := by
+        rw [← gaussianReal_of_var_ne_zero 0 (by norm_num : (1 : NNReal) ≠ 0)]
+        exact measure_ne_top _ _
+      exact ENNReal.toReal_pos (lt_of_lt_of_le hpos (measure_mono hsub)).ne' hfin
+    linarith
+  · have htend0 : Tendsto (fun n : ℕ => P.real {ω : Ω | ∑ k ∈ Finset.range n, X k ω ≤ 0})
+        atTop (𝓝 0) := by
+      refine squeeze_zero' (Eventually.of_forall fun _ => measureReal_nonneg) ?_ htend_inv
+      filter_upwards [eventually_gt_atTop 0] with n hn
+      have hsub : {ω : Ω | ∑ k ∈ Finset.range n, X k ω ≤ 0} ⊆
+          {ω : Ω | (n : ℝ) * lam ≤ |∑ k ∈ Finset.range n, X k ω -
+            ∫ ω', ∑ k ∈ Finset.range n, X k ω' ∂P|} := by
+        intro ω hω
+        rw [Set.mem_ofPred_eq] at hω ⊢
+        rw [hsum_mean n]
+        exact le_trans (by linarith) (neg_le_abs _)
+      exact le_trans (measureReal_mono hsub) (hcheb_bound n hn)
+    intro htend
+    have hcdf_eq : ProbabilityTheory.cdf (gaussianReal 0 1) 0 = 0 :=
+      tendsto_nhds_unique htend htend0
+    have hcdf_pos : 0 < ProbabilityTheory.cdf (gaussianReal 0 1) 0 := by
+      rw [cdf_eq_real, gaussianReal_of_var_ne_zero 0 (by norm_num : (1 : NNReal) ≠ 0)]
+      have hsub : Set.Ioo (-1 : ℝ) 0 ⊆ Set.Iic 0 := fun x hx => hx.2.le
+      have hpos : 0 < (volume.withDensity (gaussianPDF 0 1)) (Set.Ioo (-1 : ℝ) 0) := by
+        rw [withDensity_apply _ measurableSet_Ioo]
+        let m := gaussianPDFReal 0 1 1
+        have hm : 0 < m := by dsimp [m]; unfold gaussianPDFReal; positivity
+        have hle : ∫⁻ _ in Set.Ioo (-1 : ℝ) 0, ENNReal.ofReal m ∂volume ≤
+            ∫⁻ x in Set.Ioo (-1 : ℝ) 0, gaussianPDF 0 1 x ∂volume := by
+          refine setLIntegral_mono_ae (measurable_gaussianPDF 0 1).aemeasurable
+            (ae_of_all _ fun x hx => ENNReal.ofReal_le_ofReal ?_)
+          dsimp [m]; unfold gaussianPDFReal
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          apply Real.exp_le_exp.mpr
+          simp only [sub_zero, NNReal.coe_one, mul_one]
+          nlinarith [hx.1, hx.2]
+        rw [setLIntegral_const, Real.volume_Ioo] at hle
+        exact lt_of_lt_of_le (ENNReal.mul_pos (ENNReal.ofReal_pos.mpr hm).ne'
+          (ENNReal.ofReal_pos.mpr (by norm_num)).ne') hle
+      have hfin : (volume.withDensity (gaussianPDF 0 1)) (Set.Iic 0) ≠ ⊤ := by
+        rw [← gaussianReal_of_var_ne_zero 0 (by norm_num : (1 : NNReal) ≠ 0)]
+        exact measure_ne_top _ _
+      exact ENNReal.toReal_pos (lt_of_lt_of_le hpos (measure_mono hsub)).ne' hfin
+    linarith
 
 end
 

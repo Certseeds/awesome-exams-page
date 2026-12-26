@@ -67,12 +67,6 @@ noncomputable def fPivotRatio36 (σ1sq σ2sq : ℝ)
     (p : (Fin 5 → ℝ) × (Fin 6 → ℝ)) : ℝ :=
   ((sampleVariance36 5 p.1) / σ1sq) / ((sampleVariance36 6 p.2) / σ2sq)
 
-/-- 标准抽样分布前提：在两个独立正态总体下，两个标准化样本方差之比服从
-自由度为 $(4,5)$ 的 $F$ 分布。该命题对任意均值与任意正的方差成立，
-是真实可满足的标准抽样定理，而非对本题结论的假设。 -/
-def FPivotHasLaw36 (μ1 μ2 σ1sq σ2sq : ℝ) : Prop :=
-  (twoSample36 μ1 μ2 σ1sq σ2sq).map (fPivotRatio36 σ1sq σ2sq) = fMeasure36 4 5
-
 /-- 甲车床样本（来自题面表格）：$15.0,14.5,15.2,15.5,14.8$。 -/
 noncomputable def dataA36 : Fin 5 → ℝ :=
   ![15, 29 / 2, 76 / 5, 31 / 2, 74 / 5]

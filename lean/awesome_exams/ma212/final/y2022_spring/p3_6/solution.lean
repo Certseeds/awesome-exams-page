@@ -1,11 +1,13 @@
 module
 
 public import awesome_exams.ma212.final.y2022_spring.p3_6.statement
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import awesome_exams.ma212.sampling
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Lemma
+import Aesop.Main
+import Mathlib.Tactic.Linter.Style
 
 set_option linter.style.header false
 set_option linter.dupNamespace false
@@ -485,8 +487,25 @@ theorem p3_6_1 : p3_6_1_stmt := by
   refine ⟨t8_isProbabilityMeasure, ?_, ?_⟩
   · refine ⟨sInf {x : ℝ | (39 : ℝ) / 40 ≤ cdf (tMeasure 8) x}, ?_⟩
     exact isQuantile_sInf (tMeasure 8) t8_cdf_continuous (by norm_num) (by norm_num)
-  · intro μ v hmodel q hqT
-    rcases hmodel with ⟨_hv, hlaw, hae⟩
+  · intro μ v hv q hqT
+    have hlaw : HasLaw (pivot9 μ) (tMeasure 8) (normalSampleMeasure9 μ v) := by
+      refine ⟨by unfold pivot9 sampleVarN sampleMeanN; fun_prop, ?_⟩
+      have h := awesome_exams.ma212.sampling.meanPivot_hasLaw_t 8 (by norm_num) μ v hv
+      have hp : pivot9 μ = fun x : Fin 9 → ℝ =>
+          (sampling.sampleMean 9 x - μ) /
+            (Real.sqrt (sampling.sampleVar 9 x) / Real.sqrt ((8 : ℝ) + 1)) := by
+        ext x
+        have hm : sampleMeanN 9 x = sampling.sampleMean 9 x := rfl
+        have hvv : sampleVarN 9 x = sampling.sampleVar 9 x := by
+          unfold sampleVarN sampling.sampleVar; rw [hm]
+        unfold pivot9
+        rw [hm, hvv]
+        norm_num
+      have htm : sampling.tMeasure (8 : ℝ) = tMeasure 8 := rfl
+      rw [normalSampleMeasure9, hp, ← htm]
+      simpa only [Nat.cast_ofNat, show (8 : ℕ) + 1 = 9 by rfl] using h
+    have hae : ∀ᵐ x ∂(normalSampleMeasure9 μ v), 0 < sampleVarN 9 x :=
+      awesome_exams.ma212.sampling.ae_sampleVar_pos 8 (by norm_num) μ v hv
     have hq_gt : (2306 : ℝ) / 1000 < q := by
       by_contra hle
       have hm := monotone_cdf (tMeasure 8) (le_of_not_gt hle)
@@ -515,7 +534,6 @@ theorem p3_6_1 : p3_6_1_stmt := by
     change (normalSampleMeasure9 μ v).real
       {x : Fin 9 → ℝ | -q ≤ pivot9 μ x ∧ pivot9 μ x ≤ q} = 19 / 20
     rw [hmeas]
-    change (tMeasure 8).real {x : ℝ | -q ≤ x ∧ x ≤ q} = 19 / 20
     exact quantile_Icc_prob q hqT
 
 /-! ### Part 2: Exact sampling law of $Z$, quantile existence, Type I error, and $q < 2$ -/

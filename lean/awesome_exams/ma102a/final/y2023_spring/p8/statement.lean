@@ -22,28 +22,32 @@ $\partial_y P \le \partial_x Q$ 并加注说明。Lean 保留两个数学上正�
 - `p8_acute_reversed_stmt`：不等式反向（$\partial_yP\le\partial_xQ$ 且某点严格）
   推出存在边界点使 $F\cdot T>0$，即 $\theta<\frac\pi2$。
 
-其中 $T$ 为沿参数增加方向的边界切向量 `bd.tangent t`。
-`GreenData` 的 `green` 字段把本题所需的一般区域 Green 公式显式作为假设。
+其中 $T$ 为沿参数增加方向的边界切向量 `dom.tangent t`，区域 `dom : SmoothDiskDomain`
+为由 $C^2$ 保定向微分同胚映射欧氏单位圆盘得到的二维光滑正则区域。所需 Green 公式由
+`awesome_exams.ma102a.vector_calculus.green_theorem_smoothDiskDomain` 无条件给出，
+不再依赖外部 `GreenData` 假设。
 -/
 
 /-- 原题面不等式下的数学正确结论：存在边界点使 $F\cdot T<0$（夹角为钝角）。 -/
 abbrev p8_obtuse_stmt : Prop :=
-  ∀ (bd : BoundaryData) (P Q : P2 → ℝ),
-    GreenData bd P Q →
-    (∀ p ∈ bd.D, partialY P p ≥ partialX Q p) →
-    (∃ p ∈ bd.D, partialY P p > partialX Q p) →
+  ∀ (dom : SmoothDiskDomain) (P Q : P2 → ℝ),
+    ContDiff ℝ 1 P →
+    ContDiff ℝ 1 Q →
+    (∀ p ∈ dom.D, partialY P p ≥ partialX Q p) →
+    (∃ p ∈ dom.D, partialY P p > partialX Q p) →
     ∃ t ∈ Set.Icc (0 : ℝ) (2 * Real.pi),
-      dot2 (vectorField P Q (bd.γ t)) (bd.tangent t) < 0
+      dot2 (vectorField P Q (dom.γ t)) (dom.tangent t) < 0
 
 /-- 不等式反向（题面所求锐角结论的正确版本）：
 存在边界点使 $F\cdot T>0$（夹角为锐角）。 -/
 abbrev p8_acute_reversed_stmt : Prop :=
-  ∀ (bd : BoundaryData) (P Q : P2 → ℝ),
-    GreenData bd P Q →
-    (∀ p ∈ bd.D, partialY P p ≤ partialX Q p) →
-    (∃ p ∈ bd.D, partialY P p < partialX Q p) →
+  ∀ (dom : SmoothDiskDomain) (P Q : P2 → ℝ),
+    ContDiff ℝ 1 P →
+    ContDiff ℝ 1 Q →
+    (∀ p ∈ dom.D, partialY P p ≤ partialX Q p) →
+    (∃ p ∈ dom.D, partialY P p < partialX Q p) →
     ∃ t ∈ Set.Icc (0 : ℝ) (2 * Real.pi),
-      0 < dot2 (vectorField P Q (bd.γ t)) (bd.tangent t)
+      0 < dot2 (vectorField P Q (dom.γ t)) (dom.tangent t)
 
 /-- 第 8 题（修正符号后的两个正确结论）。 -/
 abbrev p8_stmt : Prop :=

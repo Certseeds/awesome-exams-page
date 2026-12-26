@@ -47,8 +47,8 @@ $\mu$ 的信号，而乙地收到的信号是一个服从 $N(\mu,4)$ 分布的�
   `sampleVarN`）。
 - (1) 以乘积测度 `normalSampleMeasure9 μ v`（$\sigma^2=v$）表示 9 个独立同分布
   $N(\mu,v)$ 样本；`pivot9 μ` 为枢轴 $(\bar X-\mu)/(S/\sqrt9)$。
-  `NormalSampleModel9 μ v` 为标准抽样分布前提：$v>0$、枢轴服从精确 $t(8)$
-  分布 `tMeasure 8`、样本方差几乎处处为正。
+  当 $v>0$ 时，枢轴服从 $t(8)$ 分布及样本方差几乎处处为正均由
+  `awesome_exams.ma212.sampling` 在 `solution.lean` 中无条件证明。
 - (2) 以 `IsNormalSample4 μ P X` 表示一般概率空间上 4 个独立同分布 $N(\mu,4)$
   随机变量（方差 $4$，即已知标准差 $\sigma=2$）；观测数据为
   `data36 = (6,7,9,10)`，样本均值 `sampleMean36 = sampleMeanN 4 data36`，
@@ -108,15 +108,6 @@ $\bar x\pm q\sqrt{S^2}/\sqrt9$）。 -/
 noncomputable def tInterval9 (q xbar s2 : ℝ) : Set ℝ :=
   Set.Icc (xbar - q * Real.sqrt s2 / Real.sqrt 9)
     (xbar + q * Real.sqrt s2 / Real.sqrt 9)
-
-/-- 第 3-6(1) 题的标准抽样模型谓词（可满足、非循环）：
-$v=\sigma^2>0$，样本来自 $N(\mu,v)$ 的独立同分布容量 $9$ 样本，
-枢轴 $(\bar X-\mu)/(S/\sqrt9)$ 精确服从 $t(8)$ 分布，
-且样本方差几乎处处为正。 -/
-def NormalSampleModel9 (μ : ℝ) (v : ℝ≥0) : Prop :=
-  0 < (v : ℝ) ∧
-    HasLaw (pivot9 μ) (tMeasure 8) (normalSampleMeasure9 μ v) ∧
-    (∀ᵐ x ∂(normalSampleMeasure9 μ v), 0 < sampleVarN 9 x)
 
 /-- 第 3-6(1) 题所用的精确分位数谓词：`q` 是精确的 $t(8)$ 的 $0.975$ 上侧分位数
 （`cdf (tMeasure 8) q = 39 / 40`）。`tMeasure 8` 的概率测度归一化与对称性均在

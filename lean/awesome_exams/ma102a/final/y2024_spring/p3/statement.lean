@@ -1,5 +1,6 @@
 module
 
+public import awesome_exams.ma102a.final.y2024_spring.p3.defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 set_option linter.style.header false
@@ -35,17 +36,17 @@ open MeasureTheory
      +\int_0^1 dz\int_0^z dy\int_{z-y}^{1-y} f(x,y,z)\,dx.$$
 -/
 
-/-- 3-1：交换二重累次积分的积分次序。 -/
+/-- 3-1：交换二重累次积分的积分次序（仅要求在闭区域 `region31` 上连续）。 -/
 abbrev p3_1_stmt : Prop :=
-  ∀ f : ℝ → ℝ → ℝ, Continuous (fun p : ℝ × ℝ => f p.1 p.2) →
+  ∀ f : ℝ → ℝ → ℝ, ContinuousOn (fun p : ℝ × ℝ => f p.1 p.2) region31 →
     (∫ x in (1 : ℝ)..2, ∫ y in (2 - x)..Real.sqrt (2 * x - 1), f x y)
       = (∫ y in (0 : ℝ)..1, ∫ x in (2 - y)..2, f x y)
         + (∫ y in (1 : ℝ)..Real.sqrt 3, ∫ x in ((y ^ 2 + 1) / 2)..2, f x y)
 
-/-- 3-2：将三重累次积分换成依 $x,y,z$ 次序的累次积分。 -/
+/-- 3-2：将三重累次积分换成依 $x,y,z$ 次序的累次积分（仅要求在闭区域 `region32` 上连续）。 -/
 abbrev p3_2_stmt : Prop :=
   ∀ f : ℝ → ℝ → ℝ → ℝ,
-    Continuous (fun p : (ℝ × ℝ) × ℝ => f p.1.1 p.1.2 p.2) →
+    ContinuousOn (fun p : (ℝ × ℝ) × ℝ => f p.1.1 p.1.2 p.2) region32 →
     (∫ x in (0 : ℝ)..1, ∫ y in (0 : ℝ)..(1 - x),
         ∫ z in (0 : ℝ)..(x + y), f x y z)
       = (∫ z in (0 : ℝ)..1, ∫ y in z..1, ∫ x in (0 : ℝ)..(1 - y), f x y z)

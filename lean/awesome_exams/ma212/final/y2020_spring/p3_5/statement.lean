@@ -76,7 +76,8 @@ $$
 $|q_\chi-24.996|\le0.001$ 时（真实精确值满足此条件），有 $q_\chi>24$；
 拒绝域为 $q_\chi<\chi^2$，故观测值 $24$ 未落入拒绝域，不拒绝 $H_0$。
 并且对任意未知总体均值 $\mu\in\mathbb R$ 与复合零假设任意 $0<\sigma^2\le0.1$，
-给定标准 $\chi^2$ 枢轴抽样分布前提，上侧拒绝概率不超过显著性水平 $0.05$。
+由 `awesome_exams.ma212.sampling` 无条件证得 $\chi^2$ 枢轴抽样分布，
+上侧拒绝概率不超过显著性水平 $0.05$。
 附注中的 $2.132$ 与 $24.996$ 在形式化中均仅作为表值代入或显式近似条件，
 不作为精确分位数定义。
 
@@ -93,7 +94,7 @@ $[\bar x-q_t s/\sqrt n,\ \bar x+q_t s/\sqrt n]=[10-q_t/10,\ 10+q_t/10]$，覆盖
 对 $t(15)$ 的任意精确 $0.975$ 下分位数 $q_t$，精确闭置信区间为
 $[10-q_t/10,\ 10+q_t/10]$，满足真实误差界 $|q_t-2.132|\le 10^{-3}$ 时
 端点落在 $[9.7867,9.7869]$ 与 $[10.2131,10.2133]$ 内，
-且在标准 $t$ 枢轴抽样分布前提下该随机区间覆盖真值 $\mu$ 的概率为 $0.95$。 -/
+且无条件（无需抽样分布前提）该随机区间覆盖真值 $\mu$ 的概率为 $0.95$。 -/
 abbrev p3_5_1_stmt : Prop :=
   Real.sqrt sampleVar35 = 4 / 10 ∧
     confidenceInterval35 sampleSize35 xbar35 (Real.sqrt sampleVar35) (2132 / 1000) =
@@ -105,7 +106,6 @@ abbrev p3_5_1_stmt : Prop :=
           (xbar35 - q_t / 10 ∈ Set.Icc (97867 / 10000) (97869 / 10000)) ∧
             (xbar35 + q_t / 10 ∈ Set.Icc (102131 / 10000) (102133 / 10000))) ∧
         (∀ (μ σ2 : ℝ), 0 < σ2 →
-          StudentTPivotHasLaw35 sampleSize35 μ σ2 →
             (normalSample35 sampleSize35 μ σ2).real
               {x : Fin sampleSize35 → ℝ |
                 μ ∈ confidenceInterval35 sampleSize35
@@ -115,7 +115,7 @@ abbrev p3_5_1_stmt : Prop :=
 /-- 第 3-5(2) 题：观测检验统计量等于 24；对 $\chi^2(15)$ 的任意精确
 0.95 下分位数 $q_\chi$（满足题面表值近似条件 $|q_\chi-24.996|\le10^{-3}$），
 观测值不落入拒绝域 $q_\chi<\chi^2$；且对任意未知总体均值 $\mu\in\mathbb R$
-与满足 $H_0:\sigma^2\le0.1$ 的 $\sigma^2>0$，给定标准 $\chi^2$ 枢轴抽样分布前提，
+与满足 $H_0:\sigma^2\le0.1$ 的 $\sigma^2>0$，无条件（无需抽样分布前提）
 上侧拒绝概率不超过 $0.05$。 -/
 abbrev p3_5_2_stmt : Prop :=
   observedChiSquare35 = 24 ∧
@@ -123,7 +123,6 @@ abbrev p3_5_2_stmt : Prop :=
       |q_chi - 24996 / 1000| ≤ 1 / 1000 →
         (¬ rejectVarianceUpperFromVar35 q_chi sampleVar35) ∧
           (∀ (μ σ2 : ℝ), 0 < σ2 → H0Variance35 σ2 →
-            ChiSquarePivotHasLaw35 sampleSize35 μ σ2 →
               (normalSample35 sampleSize35 μ σ2).real
                 {x : Fin sampleSize35 → ℝ | rejectVarianceUpper35 q_chi x} ≤
                 1 / 20)

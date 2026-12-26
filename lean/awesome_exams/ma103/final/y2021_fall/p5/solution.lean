@@ -199,6 +199,108 @@ theorem p5 : p5_stmt := by
   · rintro ⟨hN, hμ⟩
     exact isometry_of_normal_eigenvalues (Module.finrank ℂ E) E rfl T hN hμ
 
+private lemma leftShift_mem (x : l2Seq) : Memℓp (fun n : ℕ => x (n + 1)) 2 := by
+  have hp : (0 : ℝ) < (2 : ENNReal).toReal := by norm_num
+  rw [memℓp_gen_iff hp]
+  have hx : Summable (fun n : ℕ => ‖x n‖ ^ (2 : ENNReal).toReal) :=
+    (memℓp_gen_iff hp).mp x.2
+  exact (summable_nat_add_iff 1).mpr hx
+
+private noncomputable def leftShiftLin : l2Seq →ₗ[ℂ] l2Seq where
+  toFun x := ⟨fun n : ℕ => x (n + 1), leftShift_mem x⟩
+  map_add' x y := by ext n; rfl
+  map_smul' c x := by ext n; simp
+
+private noncomputable def leftShift : l2Seq →L[ℂ] l2Seq :=
+  leftShiftLin.mkContinuous 1 fun x => by
+    have hp : (0 : ℝ) < (2 : ENNReal).toReal := by norm_num
+    rw [one_mul, lp.norm_eq_tsum_rpow hp, lp.norm_eq_tsum_rpow hp]
+    apply Real.rpow_le_rpow
+    · exact tsum_nonneg fun n => Real.rpow_nonneg (norm_nonneg _) _
+    · have hx : Summable (fun n : ℕ => ‖x n‖ ^ (2 : ENNReal).toReal) :=
+        (memℓp_gen_iff hp).mp x.2
+      have hl : (∑' n : ℕ, ‖leftShiftLin x n‖ ^ (2 : ENNReal).toReal) =
+          ∑' n : ℕ, ‖x (n + 1)‖ ^ (2 : ENNReal).toReal := rfl
+      rw [hl, hx.tsum_eq_zero_add]
+      have h0 : 0 ≤ ‖x 0‖ ^ (2 : ENNReal).toReal := Real.rpow_nonneg (norm_nonneg _) _
+      linarith
+    · positivity
+
+private lemma rightShift_adjoint_eq_leftShift : rightShift.adjoint = leftShift := by
+  rw [eq_comm, ContinuousLinearMap.eq_adjoint_iff]
+  intro x y
+  rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
+  have hsum : Summable (fun n : ℕ => ⟪x n, rightShift y n⟫_ℂ) :=
+    lp.summable_inner x (rightShift y)
+  have hzero : ⟪x 0, rightShift y 0⟫_ℂ = 0 := by
+    have : rightShift y 0 = 0 := rfl
+    simp [this]
+  rw [hsum.tsum_eq_zero_add, hzero, zero_add]
+  rfl
+
+theorem p5_infinite : p5_infinite_stmt := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hfin
+    haveI : FiniteDimensional ℂ l2Seq := hfin
+    let N : ℕ := Module.finrank ℂ l2Seq + 1
+    let v : Fin N → l2Seq := fun i => lp.single 2 (i : ℕ) (1 : ℂ)
+    have hli : LinearIndependent ℂ v := by
+      rw [Fintype.linearIndependent_iff]
+      intro c hc i
+      have h := congrArg (fun z : l2Seq => z (i : ℕ)) hc
+      simp only [lp.coeFn_sum, lp.coeFn_smul, lp.coeFn_zero, Finset.sum_apply,
+        Pi.smul_apply, Pi.zero_apply, v, lp.single_apply] at h
+      have hsum : ∑ j : Fin N, c j * (Pi.single (M := fun _ : ℕ => ℂ) (j : ℕ) (1 : ℂ) (i : ℕ)) =
+          c i := by
+        rw [Finset.sum_eq_single i]
+        · simp
+        · intro j _ hji
+          have hne : (i : ℕ) ≠ (j : ℕ) := fun heq => hji (Fin.ext heq.symm)
+          simp [Pi.single_eq_of_ne hne]
+        · intro hi; exact absurd (Finset.mem_univ i) hi
+      simpa [smul_eq_mul] using (hsum.symm.trans h)
+    have hle : Fintype.card (Fin N) ≤ Module.finrank ℂ l2Seq :=
+      hli.fintype_card_le_finrank
+    simp [N] at hle
+  · intro x
+    exact rightShiftₗᵢ.norm_map x
+  · intro hnorm
+    rw [IsNormalContinuousOperator, rightShift_adjoint_eq_leftShift] at hnorm
+    let e0 : l2Seq := lp.single 2 0 (1 : ℂ)
+    have h := congrArg (fun f : l2Seq →L[ℂ] l2Seq => f e0 0) hnorm
+    have hL : (rightShift.comp leftShift) e0 0 = 0 := rfl
+    have hR : (leftShift.comp rightShift) e0 0 = 1 := by
+      change rightShift e0 1 = 1
+      change e0 0 = 1
+      simp [e0, lp.single_apply]
+    rw [hL, hR] at h
+    exact zero_ne_one h
+  · intro μ hμ
+    obtain ⟨v, hvmem, hvne⟩ := hμ.exists_hasEigenvector
+    have hTv : rightShift v = μ • v := Module.End.mem_eigenspace_iff.mp hvmem
+    have h0 : 0 = μ * v 0 := by
+      have := congrArg (fun z : l2Seq => z 0) hTv
+      simpa [rightShift, rightShiftₗᵢ, lp.coeFn_smul, smul_eq_mul] using this
+    have hsucc : ∀ n : ℕ, v n = μ * v (n + 1) := by
+      intro n
+      have := congrArg (fun z : l2Seq => z (n + 1)) hTv
+      simpa [rightShift, rightShiftₗᵢ, lp.coeFn_smul, smul_eq_mul] using this
+    have hv0 : v = 0 := by
+      ext n
+      by_cases hμ0 : μ = 0
+      · have := hsucc n
+        rw [hμ0, zero_mul] at this
+        simpa using this
+      · induction n with
+        | zero =>
+          exact (mul_eq_zero.mp h0.symm).resolve_left hμ0
+        | succ k ih =>
+          have hk : μ * v (k + 1) = 0 := by
+            rw [← hsucc k]
+            simpa using ih
+          exact (mul_eq_zero.mp hk).resolve_left hμ0
+    exact hvne hv0
+
 end
 
 end awesome_exams.ma103.final.y2021_fall.p5

@@ -3,8 +3,9 @@ module
 public import awesome_exams.ma103.final.y2021_fall.p1_b.statement
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.FieldTheory.IsRealClosed.Real
-import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

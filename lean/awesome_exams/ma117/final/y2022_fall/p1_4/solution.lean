@@ -3,6 +3,7 @@ module
 public import awesome_exams.ma117.final.y2022_fall.p1_4.statement
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Tactic.Lemma
+import Aesop.Main
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

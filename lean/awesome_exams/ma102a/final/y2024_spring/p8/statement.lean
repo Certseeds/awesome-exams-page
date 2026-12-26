@@ -4,6 +4,7 @@ public import awesome_exams.ma102a.final.y2024_spring.p8.defs
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 set_option linter.style.header false
 

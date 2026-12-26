@@ -4,6 +4,7 @@ public import awesome_exams.ma117.final.y2018_fall.p4.statement
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Tactic.Lemma
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

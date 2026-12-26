@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Tactic.TypeStar
-import Mathlib.CategoryTheory.Category.Init
 
 set_option linter.style.header false
 

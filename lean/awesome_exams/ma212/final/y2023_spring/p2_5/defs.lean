@@ -27,7 +27,7 @@ noncomputable def systemMeasure25 : Measure Bool :=
   ENNReal.ofReal (9 / 10 : ℝ) • Measure.dirac true +
     ENNReal.ofReal (1 / 10 : ℝ) • Measure.dirac false
 
-/-- 系统总寿命（小时）：替换成功时 $20$，失败时 $10$。 -/
+/-- 系统总寿命：替换成功时 $20$，失败时 $10$。 -/
 def lifetime25 (success : Bool) : ℝ :=
   if success then 20 else 10
 

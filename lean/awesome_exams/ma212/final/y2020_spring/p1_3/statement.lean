@@ -1,6 +1,7 @@
 module
 
 public import awesome_exams.ma212.final.y2020_spring.p1_3.defs
+public import Mathlib.Probability.Moments.Variance
 
 set_option linter.style.header false
 
@@ -37,13 +38,24 @@ $D(XY)=E(X^2)E(Y^2)-(E(X)E(Y))^2=2\times 2-1=3\ne 1=D(X)D(Y)$）。
 答案：(D)。
 -/
 
-/-- 第 1-3 题：对二阶矩有限的实随机变量，不相关
-（协方差为零）当且仅当 $E(XY)=E(X)E(Y)$（选项 (D)）。 -/
+/-- 第 1-3 题：对二阶矩有限的实随机变量，不相关（协方差为零）当且仅当
+$E(XY)=E(X)E(Y)$（选项 (D)）；同时给出反例证明 (A)、(B)、(C) 均非不相关的充要条件。 -/
 abbrev p1_3_stmt : Prop :=
-  ∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+  (∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (X Y : Ω → ℝ), MemLp X 2 μ → MemLp Y 2 μ →
     (Uncorrelated X Y μ ↔
-      (∫ ω, X ω * Y ω ∂μ) = (∫ ω, X ω ∂μ) * (∫ ω, Y ω ∂μ))
+      (∫ ω, X ω * Y ω ∂μ) = (∫ ω, X ω ∂μ) * (∫ ω, Y ω ∂μ))) ∧
+  ¬ (∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (X Y : Ω → ℝ), MemLp X 2 μ → MemLp Y 2 μ →
+    (Uncorrelated X Y μ ↔ IndepFun X Y μ)) ∧
+  ¬ (∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (X Y : Ω → ℝ), MemLp X 2 μ → MemLp Y 2 μ →
+    (Uncorrelated X Y μ ↔
+      (∫ ω, X ω + Y ω ∂μ) = (∫ ω, X ω ∂μ) + (∫ ω, Y ω ∂μ))) ∧
+  ¬ (∀ (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (X Y : Ω → ℝ), MemLp X 2 μ → MemLp Y 2 μ →
+    (Uncorrelated X Y μ ↔
+      variance (fun ω => X ω * Y ω) μ = variance X μ * variance Y μ))
 
 end
 

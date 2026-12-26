@@ -4,7 +4,6 @@ public import awesome_exams.ma117.final.y2019_fall.p2_4.statement
 import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 set_option linter.style.header false

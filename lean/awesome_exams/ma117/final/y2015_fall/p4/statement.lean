@@ -21,9 +21,6 @@ b, & x=0,\\
 \end{cases}$$
 问 $a,b$ 取何值时，$f(x)$ 在 $(-\pi,\pi)$ 内连续。
 
-笔误说明：题面分段函数第一行分母原写作 `\sqrt{1-\cos x,}`（右括号内侧带逗号），
-按笔误处理，形式化中采用 $\sqrt{1-\cos x}$。
-
 计算：
 - $x\to0^-$ 时，$\sqrt{1-\cos x}=\sqrt{2}\left|\sin\dfrac x2\right|
   \sim-\dfrac{x}{\sqrt2}$（因 $x<0$），

@@ -1,12 +1,12 @@
 module
 
 public import awesome_exams.ma212.final.y2022_fall.p1_3.statement
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Probability.Distributions.Cauchy
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.StrongLaw
 import Mathlib.Tactic.Lemma
+import Aesop.Main
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

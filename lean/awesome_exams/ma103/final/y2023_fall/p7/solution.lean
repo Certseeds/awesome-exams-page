@@ -2,9 +2,7 @@ module
 
 public import awesome_exams.ma103.final.y2023_fall.p7.statement
 
-import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.Analysis.Normed.Field.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.LinearAlgebra.Matrix.Nonsingular
@@ -12,6 +10,7 @@ import Mathlib.RingTheory.Etale.Weakly
 import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.RingTheory.TotallySplit
 import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

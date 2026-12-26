@@ -6,6 +6,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic.NormNum.RealSqrt
 import Aesop.Main
 import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

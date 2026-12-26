@@ -30,15 +30,24 @@ $$F(-a)=\int_{-\infty}^{-a}f(x)\,dx=\int_a^{+\infty}f(x)\,dx
 概率密度与任意 $a>0$ 成立。
 -/
 
-/-- 1-1 题（选项 (B)）：对任意实值偶对称概率密度 $f$ 与任意 $a>0$，
-其分布函数满足 $F(-a)=\frac12-\int_0^a f(x)\,dx$。 -/
+/-- 1-1 题（选项 (B) 并排除错项 (A)、(C)、(D)）：对任意实值偶对称概率密度 $f$ 与任意 $a>0$，
+其分布函数满足 $F(-a)=\frac12-\int_0^a f(x)\,dx$，且其余三个等式均不恒成立。 -/
 abbrev p1_1_stmt : Prop :=
-  ∀ (f : ℝ → ℝ), Measurable f → (∀ x : ℝ, 0 ≤ f x) →
+  (∀ (f : ℝ → ℝ), Measurable f → (∀ x : ℝ, 0 ≤ f x) →
     (∀ x : ℝ, f (-x) = f x) → Integrable f volume →
     (∫ x : ℝ, f x = 1) →
     ∀ a : ℝ, 0 < a →
       ProbabilityTheory.cdf (densityMeasure f) (-a) =
-        (1 : ℝ) / 2 - ∫ x in (0 : ℝ)..a, f x
+        (1 : ℝ) / 2 - ∫ x in (0 : ℝ)..a, f x) ∧
+  (∃ (f : ℝ → ℝ) (a : ℝ), Measurable f ∧ (∀ x : ℝ, 0 ≤ f x) ∧
+    (∀ x : ℝ, f (-x) = f x) ∧ Integrable f volume ∧
+    (∫ x : ℝ, f x = 1) ∧ 0 < a ∧
+      ProbabilityTheory.cdf (densityMeasure f) (-a) ≠
+        1 - ∫ x in (0 : ℝ)..a, f x ∧
+      ProbabilityTheory.cdf (densityMeasure f) (-a) ≠
+        ProbabilityTheory.cdf (densityMeasure f) a ∧
+      ProbabilityTheory.cdf (densityMeasure f) (-a) ≠
+        2 * ProbabilityTheory.cdf (densityMeasure f) a - 1)
 
 end
 

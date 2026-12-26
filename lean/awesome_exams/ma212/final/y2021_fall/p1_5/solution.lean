@@ -7,6 +7,7 @@ import Mathlib.Probability.Independence.Integration
 import Aesop.Main
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Linter.HaveILetI
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 set_option linter.deprecated false

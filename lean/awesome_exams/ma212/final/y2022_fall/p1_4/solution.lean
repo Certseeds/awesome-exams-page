@@ -1,8 +1,6 @@
 module
 
 public import awesome_exams.ma212.final.y2022_fall.p1_4.statement
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.Lemma
 

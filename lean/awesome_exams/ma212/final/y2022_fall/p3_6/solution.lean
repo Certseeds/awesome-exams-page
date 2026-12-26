@@ -3,6 +3,7 @@ module
 public import awesome_exams.ma212.final.y2022_fall.p3_6.statement
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.Lemma
+import Aesop.Main
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

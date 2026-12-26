@@ -2,6 +2,8 @@ module
 
 public import awesome_exams.ma212.final.y2022_fall.p3_5.statement
 import Mathlib.Tactic.Lemma
+import Aesop.Main
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

@@ -27,18 +27,22 @@ open scoped Matrix
   `y₁²/a² + y₂²/b² - y₃²/d² = 1`。
 -/
 
-/-- 5(A) 题：`matA` 是对称矩阵且对所有 `x` 有 `xᵀ matA x = f(x)`；
+/-- 5(A) 题：`matA` 是唯一满足 `xᵀ A x = f(x)` 的对称矩阵；
 `Q0` 是正交矩阵且 `Q0ᵀ matA Q0 = diag(2, 2, -3)`。 -/
 abbrev p5_a_stmt : Prop :=
   matAᵀ = matA ∧
     (∀ x : Fin 3 → ℝ, quadForm x = dotProduct x (matA *ᵥ x)) ∧
+    (∀ A' : Matrix (Fin 3) (Fin 3) ℝ, A'ᵀ = A' →
+      (∀ x : Fin 3 → ℝ, quadForm x = dotProduct x (A' *ᵥ x)) → A' = matA) ∧
     IsOrthogonal3 Q0 ∧
     Q0ᵀ * matA * Q0 = Matrix.diagonal ![(2 : ℝ), 2, -3]
 
-/-- 5(B) 题：曲面 `f(x, y, z) = 2023` 是单叶双曲面
-（按上述标准形定义，对应选项 (A)）。 -/
+/-- 5(B) 题：曲面 `f(x, y, z) = 2023` 是单叶双曲面（选项 (A)），
+且不是双叶双曲面（排除 (B)）或椭球面（排除 (C)）。 -/
 abbrev p5_b_stmt : Prop :=
-  IsHyperboloidOneSheet matA 2023
+  IsHyperboloidOneSheet matA 2023 ∧
+    ¬ IsHyperboloidTwoSheets matA 2023 ∧
+    ¬ IsEllipsoid matA 2023
 
 /-- 第五题整体命题：(A)、(B) 两小问的合取。 -/
 abbrev p5_stmt : Prop :=

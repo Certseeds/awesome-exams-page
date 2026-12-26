@@ -2,8 +2,12 @@ module
 
 public import awesome_exams.ma102a.final.y2023_spring.p2.statement
 import Mathlib.Tactic.Lemma
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.Ring.RingNF
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

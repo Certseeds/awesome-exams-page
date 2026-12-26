@@ -26,11 +26,20 @@ open scoped Matrix
 （取 $m = n = 1$、$A = 0$ 即可，特征值为 $0$）。
 -/
 
-/-- 1-2：断言 (C) 为假：存在非退化的 $m \times n$（$m, n > 0$）实矩阵 $A$，
-使 $A A^{\top}$ 有并非严格为正的实特征值（反例：零矩阵的特征值 $0$）。 -/
+/-- 1-2：断言 (C) 为假（带显式 SVD 的零矩阵有非正特征值 `0`）；
+同时证明在任意 SVD 下 (A)、(B)、(D) 均成立。 -/
 abbrev p1_2_stmt : Prop :=
-  ∃ (m n : ℕ) (_hm : 0 < m) (_hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ) (μ : ℝ),
-    IsEigenvalue (A * Aᵀ) μ ∧ ¬ 0 < μ
+  (∃ (m n : ℕ) (_hm : 0 < m) (_hn : 0 < n) (A : Matrix (Fin m) (Fin n) ℝ)
+      (U : Matrix (Fin m) (Fin m) ℝ) (S : Matrix (Fin m) (Fin n) ℝ)
+      (V : Matrix (Fin n) (Fin n) ℝ) (μ : ℝ),
+    IsSVD A U S V ∧ IsEigenvalue (A * Aᵀ) μ ∧ ¬ 0 < μ) ∧
+  (∀ {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
+      (U : Matrix (Fin m) (Fin m) ℝ) (S : Matrix (Fin m) (Fin n) ℝ)
+      (V : Matrix (Fin n) (Fin n) ℝ),
+    IsSVD A U S V →
+      (∀ i : Fin m, ∃ μ : ℝ, (A * Aᵀ) *ᵥ U.col i = μ • U.col i) ∧
+      (∀ j : Fin n, ∃ μ : ℝ, (Aᵀ * A) *ᵥ V.col j = μ • V.col j) ∧
+      (∀ μ : ℝ, 0 < μ → (IsEigenvalue (A * Aᵀ) μ ↔ IsEigenvalue (Aᵀ * A) μ)))
 
 end
 

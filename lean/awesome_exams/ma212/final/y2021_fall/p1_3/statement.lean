@@ -2,6 +2,7 @@ module
 
 public import awesome_exams.ma212.final.y2021_fall.p1_3.defs
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
+public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 set_option linter.style.header false
@@ -9,7 +10,7 @@ set_option linter.style.header false
 namespace awesome_exams.ma212.final.y2021_fall.p1_3
 
 open MeasureTheory ProbabilityTheory Filter
-open scoped ProbabilityTheory
+open scoped ProbabilityTheory Topology
 
 @[expose] public section
 
@@ -33,8 +34,10 @@ $\mathrm{Po}(\lambda)$ 实值随机变量序列 $X_i$ 及任意标准正态变�
 上述标准化和在 $n\to\infty$ 时依分布收敛到 $Y$。
 -/
 
-/-- 1-3 题（选项 (C)）：对任意 $\lambda>0$，独立同分布的
-$\mathrm{Po}(\lambda)$ 随机变量之和的标准化版本收敛到标准正态分布。 -/
+/-- 1-3 题（选项 (C) 并排除错项 (A)、(B)、(D)）：对任意 $\lambda>0$，独立同分布的
+$\mathrm{Po}(\lambda)$ 随机变量之和的标准化版本依分布收敛到标准正态分布；
+而 (A) 分母误为 $n\lambda$ 时左尾 $x=-1$ 的概率趋于 $0\neq\Phi(-1)$，
+(B)/(D) 未标准化和满足 $P(\sum_{k<n} X_k \le 0)\to 0\neq\Phi(0)$。 -/
 abbrev p1_3_stmt.{u, v} : Prop :=
   ∀ (lam : ℝ), 0 < lam →
   ∀ {Ω : Type u} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -47,7 +50,14 @@ abbrev p1_3_stmt.{u, v} : Prop :=
       (fun (n : ℕ) (ω : Ω) =>
         (Real.sqrt ((n : ℝ) * lam))⁻¹ *
           (∑ k ∈ Finset.range n, X k ω - (n : ℝ) * lam))
-      atTop Y (fun _ : ℕ => P) P'
+      atTop Y (fun _ : ℕ => P) P' ∧
+    ¬ Tendsto
+      (fun n : ℕ => P.real {ω : Ω |
+        (∑ k ∈ Finset.range n, X k ω - (n : ℝ) * lam) / ((n : ℝ) * lam) ≤ -1})
+      atTop (𝓝 (ProbabilityTheory.cdf (gaussianReal 0 1) (-1))) ∧
+    ¬ Tendsto
+      (fun n : ℕ => P.real {ω : Ω | ∑ k ∈ Finset.range n, X k ω ≤ 0})
+      atTop (𝓝 (ProbabilityTheory.cdf (gaussianReal 0 1) 0))
 
 end
 

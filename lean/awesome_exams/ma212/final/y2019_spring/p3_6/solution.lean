@@ -4,6 +4,7 @@ public import awesome_exams.ma212.final.y2019_spring.p3_6.statement
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Linter.HaveILetI
 import Mathlib.Tactic.NormNum.RealSqrt
+import Aesop.Main
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

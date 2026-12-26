@@ -19,13 +19,16 @@ open MeasureTheory ProbabilityTheory
 独立计算与答案：由对称性 $E[X]=E[Y]=E[XY]=0$，故协方差为 $0$；
 又 $E[X^2]=E[Y^2]=1/4>0$，所以相关系数 $\rho_{XY}=0$。
 
-形式化约定：命题断言在 `uniformDisk` 下，坐标投影 $X,Y$ 的协方差与
-相关系数均为 $0$。
+形式化约定：命题断言在 `uniformDisk` 下，坐标投影 $X,Y$ 的方差均严格为正，
+协方差与相关系数均为 $0$。
 -/
 
-/-- 填空题 2-5：单位圆盘均匀分布下 $X$ 与 $Y$ 的协方差、相关系数均为 $0$。 -/
+/-- 填空题 2-5：单位圆盘均匀分布下 $X$ 与 $Y$ 的方差均严格为正，
+协方差、相关系数均为 $0$。 -/
 abbrev p2_5_stmt : Prop :=
-  ProbabilityTheory.covariance (fun p : ℝ × ℝ => p.1) (fun p : ℝ × ℝ => p.2) uniformDisk = 0 ∧
+  0 < variance (fun p : ℝ × ℝ => p.1) uniformDisk ∧
+    0 < variance (fun p : ℝ × ℝ => p.2) uniformDisk ∧
+    ProbabilityTheory.covariance (fun p : ℝ × ℝ => p.1) (fun p : ℝ × ℝ => p.2) uniformDisk = 0 ∧
     correlation (fun p : ℝ × ℝ => p.1) (fun p : ℝ × ℝ => p.2) uniformDisk = 0
 
 end

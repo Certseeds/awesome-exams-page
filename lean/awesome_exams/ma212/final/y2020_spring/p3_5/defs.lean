@@ -73,20 +73,6 @@ noncomputable def studentPivot35 (n : ℕ) (μ : ℝ) (x : Fin n → ℝ) : ℝ 
 noncomputable def chiSquarePivot35 (n : ℕ) (σ2 : ℝ) (x : Fin n → ℝ) : ℝ :=
   (((n : ℝ) - 1) * sampleVariance35 n x) / σ2
 
-/-- 标准抽样分布前提（对学生 $t$ 枢轴量）：在独立同分布正态样本下，
-$T=(\bar X-\mu)/(S/\sqrt n)$ 的分布等于自由度为 $n-1$ 的 Student $t$ 分布。
-该命题对任意 $\mu\in\mathbb R,\ \sigma^2>0$ 成立，是真实且可满足的标准抽样定理，
-而非对本题结论的假设。 -/
-def StudentTPivotHasLaw35 (n : ℕ) (μ σ2 : ℝ) : Prop :=
-  (normalSample35 n μ σ2).map (studentPivot35 n μ) = studentTMeasure35 (n - 1)
-
-/-- 标准抽样分布前提（对 $\chi^2$ 枢轴量）：在独立同分布 $N(\mu,\sigma^2)$
-样本下，$(n-1)S^2/\sigma^2$ 的分布等于自由度为 $n-1$ 的 $\chi^2$ 分布。
-该命题对任意 $\mu\in\mathbb R,\ \sigma^2>0$ 成立，是真实且可满足的标准抽样定理，
-而非对本题结论的假设。 -/
-def ChiSquarePivotHasLaw35 (n : ℕ) (μ σ2 : ℝ) : Prop :=
-  (normalSample35 n μ σ2).map (chiSquarePivot35 n σ2) = chiSquareMeasure35 (n - 1)
-
 /-- 双侧闭置信区间集合：
 $[\bar x-q\,s/\sqrt n,\ \bar x+q\,s/\sqrt n]=\{\mu : |\mu-\bar x|\le q\,s/\sqrt n\}$，
 其中 $q$ 为枢轴分布的临界分位数。 -/

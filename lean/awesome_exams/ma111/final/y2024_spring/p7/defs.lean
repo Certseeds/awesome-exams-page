@@ -20,7 +20,7 @@ attribute [local instance 100] LieRing.ofAssociativeRing
 
 本文件定义：
 - `ad x : g →ₗ[K] g`：`x` 的伴随作用 `y ↦ x * y - y * x`（用 `LieAlgebra.ad`，
-  其三角括号为 `xy - yx`）；
+  其李括号为 `xy - yx`）；
 - `IsJC x s n`：`s` 是 `x` 的半单部分、`n` 是 `x` 的幂零部分（`x = s + n`、
   `s` semisimple、`n` nilpotent、`s,n` 交换）。
 -/

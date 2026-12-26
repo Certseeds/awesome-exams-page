@@ -4,6 +4,8 @@ public import awesome_exams.ma117.final.y2018_fall.p14.statement
 import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Aesop.Main
+import Mathlib.Tactic.Lemma
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

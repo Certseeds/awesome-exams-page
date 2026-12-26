@@ -1,8 +1,8 @@
 module
 
 public import awesome_exams.ma212.final.y2021_fall.p1_5.defs
-public import Mathlib.Probability.Moments.Variance
 import Mathlib.Tactic.TypeStar
+public import Mathlib.Probability.Distributions.Gaussian.Real
 
 set_option linter.style.header false
 

@@ -70,13 +70,13 @@ abbrev p1_3_stmt : Prop :=
     DifferentiableAt ℝ (fun s : ℝ => u x s) y →
     DifferentiableAt ℝ (fun s : ℝ => v x s) y →
     HasDerivAt (fun t : ℝ => u t y)
-        (-(x * u x y + y * v x y) / (x ^ 2 + y ^ 2)) x ∧
+        ((y ^ 2 - x ^ 2) / (x ^ 2 + y ^ 2) ^ 2) x ∧
       HasDerivAt (fun s : ℝ => u x s)
-        ((x * v x y - y * u x y) / (x ^ 2 + y ^ 2)) y ∧
+        (-(2 * x * y) / (x ^ 2 + y ^ 2) ^ 2) y ∧
       HasDerivAt (fun t : ℝ => v t y)
-        ((-x * v x y + y * u x y) / (x ^ 2 + y ^ 2)) x ∧
+        ((2 * x * y) / (x ^ 2 + y ^ 2) ^ 2) x ∧
       HasDerivAt (fun s : ℝ => v x s)
-        (-(x * u x y + y * v x y) / (x ^ 2 + y ^ 2)) y
+        ((y ^ 2 - x ^ 2) / (x ^ 2 + y ^ 2) ^ 2) y
 
 /-- 1-4：沿第一象限圆周的第一型曲线积分。 -/
 abbrev p1_4_stmt : Prop :=

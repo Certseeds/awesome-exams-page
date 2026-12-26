@@ -2,7 +2,6 @@ module
 
 public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
 

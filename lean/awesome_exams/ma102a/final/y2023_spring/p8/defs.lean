@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import awesome_exams.ma102a.vector_calculus
 
 set_option linter.style.header false
 
@@ -34,65 +33,39 @@ $\theta<\pi/2$ 结论的反例。若要把结论改为 $\theta<\pi/2$，需将�
 - `p8_acute_reversed_stmt`：在不等式反向时，存在边界点使 $\theta<\frac\pi2$（$F\cdot T>0$）；
 - `p8_stmt` 为这两个正确命题的合取。
 
-形式化中把光滑正向边界参数化为 $t\mapsto \gamma(t)$（$0\le t\le2\pi$），
-切向量为 $\gamma'(t)$，并用 `GreenData` 记录 Green 公式
-$$\oint_{\partial D}P\,dx+Q\,dy=\iint_D(\partial_x Q-\partial_y P)\,dx\,dy,$$
-以及 $P,Q$ 偏导数的连续性与可积性。Mathlib 中没有一般光滑区域上的
-Green 公式，因此将 Green 公式作为 `GreenData` 的条件显式编码。
+形式化采用 `awesome_exams.ma102a.vector_calculus.SmoothDiskDomain` 表示由
+$C^2$ 保定向微分同胚映射欧氏单位圆盘得到的二维光滑正则区域。该模块已在纯
+Mathlib v4.36.0 下无条件证明 Green 公式 `green_theorem_smoothDiskDomain`，
+不再依赖外部 `GreenData` 假设。
 -/
 
 /-- 平面点（坐标分量 `1` 为 $x$，`2` 为 $y$）。 -/
-abbrev P2 := ℝ × ℝ
+abbrev P2 := vector_calculus.P2
 
 /-- 平面向量的标准内积。 -/
-def dot2 (u v : P2) : ℝ :=
-  u.1 * v.1 + u.2 * v.2
+abbrev dot2 := vector_calculus.dot2
 
 /-- 偏导数 $\partial_x f$。 -/
-noncomputable def partialX (f : P2 → ℝ) (p : P2) : ℝ :=
-  fderiv ℝ f p (1, 0)
+noncomputable abbrev partialX := vector_calculus.partialX
 
 /-- 偏导数 $\partial_y f$。 -/
-noncomputable def partialY (f : P2 → ℝ) (p : P2) : ℝ :=
-  fderiv ℝ f p (0, 1)
+noncomputable abbrev partialY := vector_calculus.partialY
 
 /-- 向量场 $F=(P,Q)$ 在点 $p$ 的取值。 -/
-noncomputable def vectorField (P Q : P2 → ℝ) (p : P2) : P2 :=
-  (P p, Q p)
+abbrev vectorField := vector_calculus.vectorField2
 
-/-- 光滑正向边界曲线的数据。 -/
-structure BoundaryData where
-  D : Set P2
-  γ : ℝ → P2
-  tangent : ℝ → P2
-  D_open : IsOpen D
-  D_bounded : Bornology.IsBounded D
-  D_connected : IsConnected D
-  γ_periodic : γ 0 = γ (2 * Real.pi)
-  γ_deriv : ∀ t ∈ Set.Icc (0 : ℝ) (2 * Real.pi),
-    HasDerivAt γ (tangent t) t
-  γ_on_boundary : ∀ t ∈ Set.Icc (0 : ℝ) (2 * Real.pi),
-    γ t ∈ frontier D
+/-- 二维光滑正则圆盘同胚区域。 -/
+abbrev SmoothDiskDomain := vector_calculus.SmoothDiskDomain
 
 /-- 边界上的第二型曲线积分 $\oint_{\partial D}P\,dx+Q\,dy$。 -/
-noncomputable def boundaryIntegral (bd : BoundaryData) (P Q : P2 → ℝ) : ℝ :=
+noncomputable def boundaryIntegral (dom : SmoothDiskDomain) (P Q : P2 → ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..(2 * Real.pi),
-    dot2 (vectorField P Q (bd.γ t)) (bd.tangent t)
+    dot2 (vectorField P Q (dom.γ t)) (dom.tangent t)
 
 /-- Green 公式右端的二重积分
 $\iint_D(\partial_x Q-\partial_y P)\,dx\,dy$。 -/
-noncomputable def doubleIntegral (bd : BoundaryData) (P Q : P2 → ℝ) : ℝ :=
-  ∫ p in bd.D, (partialX Q p - partialY P p)
-
-/-- 第 8 题的分析假设与 Green 公式：
-$P,Q$ 的偏导数连续、相关函数可积，且 Green 公式成立。 -/
-structure GreenData (bd : BoundaryData) (P Q : P2 → ℝ) : Prop where
-  cont_Px : ContinuousOn (partialX P) bd.D
-  cont_Py : ContinuousOn (partialY P) bd.D
-  cont_Qx : ContinuousOn (partialX Q) bd.D
-  cont_Qy : ContinuousOn (partialY Q) bd.D
-  integrable : IntegrableOn (fun p => partialX Q p - partialY P p) bd.D volume
-  green : boundaryIntegral bd P Q = doubleIntegral bd P Q
+noncomputable def doubleIntegral (dom : SmoothDiskDomain) (P Q : P2 → ℝ) : ℝ :=
+  ∫ p in dom.D, (partialX Q p - partialY P p)
 
 end
 

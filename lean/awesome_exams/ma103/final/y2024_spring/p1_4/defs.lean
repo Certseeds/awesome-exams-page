@@ -22,6 +22,18 @@ $\begin{pmatrix} 0 & 0 & 0 \\ 1 & 0 & 0 \\ 0 & 2 & 1 \end{pmatrix}$。 -/
 def matA : Matrix (Fin 3) (Fin 3) ℝ :=
   !![0, 0, 0; 1, 0, 0; 0, 2, 1]
 
+/-- 选项 (B) 给出的 $3 \times 3$ 实对称矩阵。 -/
+def matB : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![1, 2, -1; 2, 0, 0; -1, 0, 0]
+
+/-- 选项 (C) 给出的 $3 \times 3$ 实矩阵。 -/
+def matC : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![0, 0, 0; 0, 0, 0; 1, 2, -1]
+
+/-- 选项 (D) 给出的 $3 \times 3$ 实矩阵。 -/
+def matD : Matrix (Fin 3) (Fin 3) ℝ :=
+  !![0, 0, 0; 0, 1, 0; 0, 1, 2]
+
 end
 
 end awesome_exams.ma103.final.y2024_spring.p1_4

@@ -2,8 +2,8 @@ module
 
 public import awesome_exams.ma103.final.y2021_fall.p1_b.defs
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Basic.Real.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 

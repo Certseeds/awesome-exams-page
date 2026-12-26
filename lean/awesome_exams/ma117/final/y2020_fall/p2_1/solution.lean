@@ -3,7 +3,7 @@ module
 public import awesome_exams.ma117.final.y2020_fall.p2_1.statement
 
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Tactic.Lemma
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

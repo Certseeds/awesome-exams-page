@@ -19,7 +19,7 @@ open MeasureTheory
 建模约定：
 - `uniformUnit` 是 $[0,1]$ 上的均匀分布测度
   `volume.restrict (Set.Icc 0 1)`（其总测度为 $1$）；
-- `normalPair` 用乘积测度 `uniformUnit.prod uniformUnit` 表示 $(X,Y)$
+- `uniformPair` 用乘积测度 `uniformUnit.prod uniformUnit` 表示 $(X,Y)$
   的联合分布，即 $X,Y$ 独立同分布于 $[0,1]$ 上的均匀分布；
 - `probDiffGap` 是 $P(|X-Y|<1/2)$ 的实数值。
 -/

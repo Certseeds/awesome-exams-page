@@ -2,7 +2,11 @@ module
 
 public import awesome_exams.ma212.final.y2021_fall.p3_1.statement
 
-import Mathlib.Tactic.NormNum
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.NormNum.Pow
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

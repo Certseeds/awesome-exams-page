@@ -78,24 +78,25 @@ $|q_F-5.19|\le0.01$（精确值 $5.1921678$ 满足此条件），
 
 /-- 第 3-6 题：由题面原始数据算得
 $S_1^2=29/200$、$S_2^2=17/750$、$F=S_1^2/S_2^2=435/68$；
-对 $F(4,5)$ 的任意精确 $0.95$ 下分位数 $q_F$（满足题面表值近似条件
-$|q_F-5.19|\le0.01$），观测统计量大于 $q_F$，故单侧检验拒绝
-$H_0:\sigma_1^2\le\sigma_2^2$（乙车床精度更高）；
-且在 $H_0$ 下给定标准 $F$ 枢轴抽样分布前提，拒绝概率不超过 $0.05$。 -/
+无条件证明 `fMeasure36 4 5` 是概率测度且其精确 $0.95$ 下分位数 $q_F$ 存在；
+对任意满足 `IsQuantile (fMeasure36 4 5) (19 / 20) q_F` 的 $q_F$，
+无条件证得 $|q_F-5.19|\le0.01$、观测统计量大于 $q_F$（单侧检验拒绝 $H_0:\sigma_1^2\le\sigma_2^2$），
+且在 $H_0$ 下无条件（无需 $F$ 枢轴分布前提）拒绝概率不超过 $0.05$。 -/
 abbrev p3_6_stmt : Prop :=
   sampleVariance36 5 dataA36 = 29 / 200 ∧
     sampleVariance36 6 dataB36 = 17 / 750 ∧
       fStatObserved36 = 435 / 68 ∧
-        ∀ (q_F : ℝ), IsQuantile (fMeasure36 4 5) (19 / 20) q_F →
-          |q_F - 519 / 100| ≤ 1 / 100 →
-            (rejectPrecisionNull36 q_F fStatObserved36) ∧
-              (∀ (μ1 μ2 σ1sq σ2sq : ℝ), 0 < σ1sq → 0 < σ2sq →
-                FPivotHasLaw36 μ1 μ2 σ1sq σ2sq →
-                  H0VarianceRatio36 σ1sq σ2sq →
-                    (twoSample36 μ1 μ2 σ1sq σ2sq).real
-                      {p : (Fin 5 → ℝ) × (Fin 6 → ℝ) |
-                        rejectPrecisionNull36 q_F (sampleVarianceRatio36 p)} ≤
-                      1 / 20)
+        IsProbabilityMeasure (fMeasure36 4 5) ∧
+          (∃ q_F : ℝ, IsQuantile (fMeasure36 4 5) (19 / 20) q_F) ∧
+            ∀ (q_F : ℝ), IsQuantile (fMeasure36 4 5) (19 / 20) q_F →
+              |q_F - 519 / 100| ≤ 1 / 100 ∧
+                rejectPrecisionNull36 q_F fStatObserved36 ∧
+                  (∀ (μ1 μ2 σ1sq σ2sq : ℝ), 0 < σ1sq → 0 < σ2sq →
+                      H0VarianceRatio36 σ1sq σ2sq →
+                        (twoSample36 μ1 μ2 σ1sq σ2sq).real
+                          {p : (Fin 5 → ℝ) × (Fin 6 → ℝ) |
+                            rejectPrecisionNull36 q_F (sampleVarianceRatio36 p)} ≤
+                          1 / 20)
 
 end
 

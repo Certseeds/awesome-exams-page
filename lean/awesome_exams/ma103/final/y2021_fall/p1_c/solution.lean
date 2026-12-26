@@ -2,7 +2,8 @@ module
 
 public import awesome_exams.ma103.final.y2021_fall.p1_c.statement
 import Mathlib.LinearAlgebra.Charpoly.ToMatrix
-import Mathlib.LinearAlgebra.Matrix.Charpoly.LinearMap
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 set_option linter.style.header false
 set_option linter.dupNamespace false

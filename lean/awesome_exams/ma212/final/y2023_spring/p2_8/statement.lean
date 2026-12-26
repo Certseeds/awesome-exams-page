@@ -31,13 +31,16 @@ $$T=\frac{Z}{\sqrt{V/2}}
 服从 $t(2)$；填空题标准答案取正值 $\frac{\sqrt2}{2}$，本命题即断言该正值成立。
 -/
 
-/-- 2-8 题：取 $C=\sqrt2/2$，题给统计量服从自由度为 $2$ 的 $t$ 分布。 -/
+/-- 2-8 题：题给统计量服从自由度为 $2$ 的 $t$ 分布，当且仅当 $C=\pm\sqrt2/2$
+（填空题标准答案取正值 $\frac{\sqrt2}{2}$）。 -/
 abbrev p2_8_stmt : Prop :=
   ∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (X : Fin 6 → Ω → ℝ),
     (∀ i : Fin 6, HasLaw (X i) (gaussianReal 0 1) P) →
     iIndepFun X P →
-    HasLaw (studentStat28 (Real.sqrt 2 / 2) X) studentT2Measure28 P
+    ∀ c : ℝ,
+      HasLaw (studentStat28 c X) studentT2Measure28 P ↔
+        c = Real.sqrt 2 / 2 ∨ c = -(Real.sqrt 2 / 2)
 
 end
 

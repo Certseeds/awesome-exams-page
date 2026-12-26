@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.MeasureTheory.Measure.OpenPos
-public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 set_option linter.style.header false
 

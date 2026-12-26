@@ -2,7 +2,6 @@ module
 
 public import awesome_exams.ma117.final.y2015_fall.p1_5.defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Convex.Function
 
 set_option linter.style.header false
 

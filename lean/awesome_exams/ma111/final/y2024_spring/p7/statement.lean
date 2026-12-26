@@ -26,7 +26,7 @@ Jordan–Chevalley 分解；`ad x : g → g` 为 `y ↦ [x,y] = xy - yx`。本�
 
 Jordan–Chevalley 分解的存在唯一性由 `s,n` 满足 `IsJC x s n` 的任意性捕获
 （Mathlib `Module.End.exists_isNilpotent_isSemisimple` 与
-`Module.End.isNilpotent_isSemisimple_unique`）；`s x_s`、`n x_n`。
+`Module.End.isNilpotent_isSemisimple_unique`）。
 -/
 
 /-- 第 7-1 题：对任意 `x ∈ g = End(M)`，`ad x : y ↦ x * y - y * x` 是线性的，

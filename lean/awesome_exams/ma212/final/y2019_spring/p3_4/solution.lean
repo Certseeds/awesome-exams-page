@@ -1,6 +1,7 @@
 module
 
 public import awesome_exams.ma212.final.y2019_spring.p3_4.statement
+import awesome_exams.ma212.sampling
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.Linter.HaveILetI
 
@@ -72,8 +73,50 @@ private lemma normal_law_real_map_Ici (n : ℕ) (μ : ℝ) (v : ℝ≥0) (d : �
   rw [hpre, measureReal_def, measureReal_def,
     Measure.map_apply (measurable_varPivot n v) measurableSet_Ici]
 
+private lemma meanPivot_hasLaw_t_local (n : ℕ) (hn2 : 2 ≤ n) (μ : ℝ) (v : ℝ≥0) (hv : 0 < v) :
+    Measure.map (meanPivot n μ) (normalSampleLaw n μ v) = tMeasure ((n : ℝ) - 1) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ n by omega)
+  have hm : 1 ≤ m := by omega
+  have hlaw := awesome_exams.ma212.sampling.meanPivot_hasLaw_t m hm μ v hv
+  have hfn : meanPivot (m + 1) μ = fun x : Fin (m + 1) → ℝ =>
+      (sampling.sampleMean (m + 1) x - μ) /
+        (Real.sqrt (sampling.sampleVar (m + 1) x) / Real.sqrt ((m : ℝ) + 1)) := by
+    ext x
+    have hmean : sampleMean34 (m + 1) x = sampling.sampleMean (m + 1) x := by
+      unfold sampleMean34 sampling.sampleMean; ring
+    have hvar : sampleVar34 (m + 1) x = sampling.sampleVar (m + 1) x := by
+      unfold sampleVar34 sampling.sampleVar; rw [hmean]; ring
+    unfold meanPivot sampleSd34
+    rw [hmean, hvar]
+    push_cast; rfl
+  have htm : sampling.tMeasure (m : ℝ) = tMeasure (((m + 1 : ℕ) : ℝ) - 1) := by
+    unfold sampling.tMeasure tMeasure sampling.tPDF tPDF
+    have hsub : ((m + 1 : ℕ) : ℝ) - 1 = (m : ℝ) := by push_cast; ring
+    have hmpos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast hm
+    rw [hsub]
+    congr 1; ext x; rw [ite_eq_left hmpos]
+  rw [normalSampleLaw, hfn, hlaw, htm]
+
+private lemma varPivot_hasLaw_chiSq_local (n : ℕ) (hn2 : 2 ≤ n) (μ : ℝ) (v : ℝ≥0) (hv : 0 < v) :
+    Measure.map (varPivot n v) (normalSampleLaw n μ v) = chiSqMeasure ((n : ℝ) - 1) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ n by omega)
+  have hm : 1 ≤ m := by omega
+  have hlaw := awesome_exams.ma212.sampling.varPivot_hasLaw_chiSq m hm μ v hv
+  have hfn : varPivot (m + 1) v = fun x : Fin (m + 1) → ℝ =>
+      (m : ℝ) * sampling.sampleVar (m + 1) x / (v : ℝ) := by
+    ext x
+    have hmean : sampleMean34 (m + 1) x = sampling.sampleMean (m + 1) x := by
+      unfold sampleMean34 sampling.sampleMean; ring
+    have hvar : sampleVar34 (m + 1) x = sampling.sampleVar (m + 1) x := by
+      unfold sampleVar34 sampling.sampleVar; rw [hmean]; ring
+    unfold varPivot
+    rw [hvar]; push_cast; ring
+  have hsub : ((m + 1 : ℕ) : ℝ) - 1 = (m : ℝ) := by push_cast; ring
+  rw [normalSampleLaw, hfn, hlaw, chiSqMeasure, hsub]
+
 theorem p3_4_1 : p3_4_1_stmt := by
-  intro n hn2 α μ v c hα0 hα1 hv hc hlaw
+  intro n hn2 α μ v c hα0 hα1 hv hc
+  have hlaw := meanPivot_hasLaw_t_local n hn2 μ v hv
   have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
   have hprob : (normalSampleLaw n μ v).real
       {x : Fin n → ℝ | meanPivot n μ x ≤ c} = 1 - α := by
@@ -108,7 +151,8 @@ theorem p3_4_1 : p3_4_1_stmt := by
   exact le_antisymm h2 h1
 
 theorem p3_4_2 : p3_4_2_stmt := by
-  intro n hn2 α μ v d hα0 hα1 hv hd hlaw
+  intro n hn2 α μ v d hα0 hα1 hv hd
+  have hlaw := varPivot_hasLaw_chiSq_local n hn2 μ v hv
   have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn2
   have hnu_pos : (0 : ℝ) < (n : ℝ) - 1 := by linarith
   rcases hd with ⟨hdpos, hdprob⟩

@@ -1,7 +1,6 @@
 module
 
 public import awesome_exams.ma102a.final.y2024_spring.p6.defs
-public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 set_option linter.style.header false
 
@@ -23,27 +22,26 @@ $$\left(\frac{\partial P}{\partial x}+\frac{\partial Q}{\partial y}
 
 形式化约定：
 
-- `Region` 抽象由正则封闭曲面围成的区域（开、连通、闭包紧、体积有限且为正）；
-- `BoundarySurface` 与 `surfaceFlux S P Q R` 通过参数曲面偏导叉积直接定义外法向
+- `dom : SmoothBallDomain` 表示由 $C^2$ 保定向微分同胚映射欧氏单位球得到的三维光滑正则区域；
+- `surfaceFlux dom P Q R` 通过球面参数边界的偏导叉积直接定义外法向
   第二型曲面积分 $\iint_{\partial\Omega} P\,dy\,dz+Q\,dz\,dx+R\,dx\,dy$；
-- 题面通量为零条件直接写作 `surfaceFlux S P Q R = 0`；
-- 由于 Mathlib 尚无一般三维正则闭曲面的散度定理，`GaussData Ω S P Q R` 显式列出
-  区域与外法向边界之间的 Gauss 散度公式；
-- `meanValue Ω f` 为 $M(f)=\dfrac{1}{V(\Omega)}\iiint_\Omega f$；
-- 结论中的点属 `closure Ω.carrier`。
+- 题面通量为零条件直接写作 `surfaceFlux dom P Q R = 0`；
+- 所需 Gauss 散度定理由 `awesome_exams.ma102a.vector_calculus.gauss_theorem_smoothBallDomain`
+  无条件给出，不再依赖外部 `GaussData` 假设；
+- `meanValue dom f` 为 $M(f)=\dfrac{1}{V(\Omega)}\iiint_\Omega f$；
+- 结论中的点属 `closure dom.Ω`。
 -/
 
 /-- 第 6 题：散度定理结合积分平均值定理。 -/
 abbrev p6_stmt : Prop :=
-  ∀ (Ω : Region) (S : BoundarySurface) (P Q R f : Point3 → ℝ),
+  ∀ (dom : SmoothBallDomain) (P Q R f : Point3 → ℝ),
     ContDiff ℝ 1 P →
     ContDiff ℝ 1 Q →
     ContDiff ℝ 1 R →
     Continuous f →
-    GaussData Ω S P Q R →
-    surfaceFlux S P Q R = 0 →
-    ∃ x0 ∈ closure Ω.carrier,
-      divergence P Q R x0 = f x0 - meanValue Ω f
+    surfaceFlux dom P Q R = 0 →
+    ∃ x0 ∈ closure dom.Ω,
+      divergence P Q R x0 = f x0 - meanValue dom f
 
 end
 
